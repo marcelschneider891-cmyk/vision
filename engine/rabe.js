@@ -193,6 +193,13 @@ export function bewegeRabe(rabe, modus, t, dt, laune) {
       schwanzWippen = Math.sin(t * 1.3) * 0.04;
   }
 
+  // Ab und zu streckt er die Flügel und schüttelt sich
+  if (ud.streckenBis && t < ud.streckenBis && modus !== 'schlafen' && modus !== 'fliegen') {
+    ausbreiten = 0.75;
+    schlagen = Math.sin(t * 14) * 0.35;
+    kopfNeigung = -0.2;
+  }
+
   rumpf.position.y = weich(rumpf.position.y, rumpfY + atem);
   rumpf.rotation.x = weich(rumpf.rotation.x, rumpfNeigung, 4);
   kopf.rotation.x = weich(kopf.rotation.x, kopfNeigung, 7);

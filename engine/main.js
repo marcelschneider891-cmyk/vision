@@ -166,18 +166,79 @@ function aktualisierePlan() {
   setzeStatus(p?.text ?? zustand.status);
 }
 
+// Sichtbares Schlafen: kleine „z“, die über seinem Kopf aufsteigen
+function zSprite() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#111114';
+  g.font = 'italic 48px Georgia, serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText('z', 32, 34);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  s.visible = false;
+  szene.add(s);
+  return s;
+}
+const zzz = [zSprite(), zSprite(), zSprite()];
+const kopfPos = new THREE.Vector3();
+function zeigeZzz(an, t) {
+  rabe.userData.teile.kopf.getWorldPosition(kopfPos);
+  zzz.forEach((s, i) => {
+    s.visible = an;
+    if (!an) return;
+    const phase = (t * 0.35 + i / 3) % 1;
+    s.position.set(kopfPos.x + 0.15 + phase * 0.35, kopfPos.y + 0.25 + phase * 1.1, kopfPos.z);
+    s.material.opacity = Math.sin(phase * Math.PI) * 0.85;
+    s.scale.setScalar(0.18 + phase * 0.22);
+  });
+}
+
+// Aktivitäten, bei denen er an einem Ort bleibt, aber zwischendurch ein paar Schritte macht
+const UNRUHIG = new Set(['nachdenken', 'arbeiten', 'sitzen']);
+let unruhe = 3;
+let kreisWinkel = 0;
+
 let hopfZeit = 0;
 let fliegt = false;
 function verhalte(t, dt) {
   const laune = zustand.gefuehle ?? {};
   const tempo = 0.55 + (laune.energie ?? 60) / 140;
+  const gewollt = MODUS[aktuellerPlan?.aktivitaet] ?? 'stehen';
+  const ort = aktuellerPlan?.ort ?? [0, 0];
+
+  // Wenn er fliegen will: Kreise über seinem Ort ziehen
+  if (gewollt === 'fliegen') {
+    kreisWinkel += dt * 0.45 * tempo;
+    ziel.set(ort[0] + Math.cos(kreisWinkel) * 3, 0, ort[1] + Math.sin(kreisWinkel) * 3);
+    fliegt = true;
+  }
+
+  // Ab und zu ein paar Schritte, damit er nie wie eingefroren wirkt
+  if (UNRUHIG.has(gewollt)) {
+    unruhe -= dt;
+    if (unruhe < 0) {
+      unruhe = 5 + Math.random() * 7;
+      const w = Math.random() * Math.PI * 2;
+      const r = 0.5 + Math.random() * 1.1;
+      ziel.set(ort[0] + Math.cos(w) * r, 0, ort[1] + Math.sin(w) * r);
+    }
+    if (Math.random() < dt / 14) rabe.userData.streckenBis = t + 1.3;
+  } else if (gewollt === 'stehen' && Math.random() < dt / 18) {
+    rabe.userData.streckenBis = t + 1.3;
+  }
+
   const weg = new THREE.Vector3(ziel.x - rabe.position.x, 0, ziel.z - rabe.position.z);
   const abstand = weg.length();
-  const gewollt = MODUS[aktuellerPlan?.aktivitaet] ?? 'stehen';
   let modus = gewollt;
 
-  if (abstand > 7 || (fliegt && abstand > 0.4)) fliegt = true;
-  if (fliegt) {
+  if (abstand > 7 || (fliegt && (abstand > 0.4 || gewollt === 'fliegen'))) fliegt = true;
+  if (fliegt && gewollt === 'fliegen') {
+    modus = 'fliegen';
+    rabe.position.y += (2.6 - rabe.position.y) * Math.min(1, dt * 1.2);
+    if (abstand > 0.05) rabe.position.addScaledVector(weg.normalize(), Math.min(abstand, 3.2 * tempo * dt));
+  } else if (fliegt) {
     modus = 'fliegen';
     const hoehe = abstand > 1.5 ? 2.6 : 0;
     rabe.position.y += (hoehe - rabe.position.y) * Math.min(1, dt * 1.6);
@@ -193,9 +254,10 @@ function verhalte(t, dt) {
     rabe.position.y += (0 - rabe.position.y) * Math.min(1, dt * 8);
     if (gewollt === 'stehen' && aktuellerPlan) {
       wanderPause -= dt;
-      if (wanderPause < 0) { wanderPause = 2 + Math.random() * 5; neuesWanderziel(aktuellerPlan.ort); }
+      if (wanderPause < 0) { wanderPause = 1.5 + Math.random() * 3.5; neuesWanderziel(aktuellerPlan.ort); }
     }
   }
+  zeigeZzz(modus === 'schlafen', t);
 
   if (modus === 'gehen' || modus === 'fliegen') {
     const richtung = Math.atan2(ziel.x - rabe.position.x, ziel.z - rabe.position.z);
