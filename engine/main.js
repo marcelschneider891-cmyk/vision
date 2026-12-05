@@ -1,0 +1,418 @@
+// Visions Welt: eine weiße Leere, in der nur steht, was Vision selbst gebaut hat.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { erzeugeRabe, bewegeRabe } from './rabe.js';
+import { spieleStueck } from './musik.js';
+import { REPO_ERSATZ } from './einstellungen.js';
+
+// ---------- Daten laden ----------
+const frisch = (pfad) => `${pfad}${pfad.includes('?') ? '&' : '?'}v=${Date.now()}`;
+async function ladeJSON(pfad, ersatz) {
+  try {
+    const r = await fetch(frisch(pfad), { cache: 'no-store' });
+    if (!r.ok) return ersatz;
+    return await r.json();
+  } catch { return ersatz; }
+}
+async function ladeText(pfad, ersatz = '') {
+  try {
+    const r = await fetch(frisch(pfad), { cache: 'no-store' });
+    return r.ok ? await r.text() : ersatz;
+  } catch { return ersatz; }
+}
+
+function repo() {
+  const { hostname, pathname } = location;
+  if (hostname.endsWith('.github.io')) {
+    const besitzer = hostname.split('.')[0];
+    const name = pathname.split('/').filter(Boolean)[0] ?? `${besitzer}.github.io`;
+    return `${besitzer}/${name}`;
+  }
+  return REPO_ERSATZ;
+}
+
+// ---------- Szene ----------
+const leinwand = document.getElementById('welt');
+const renderer = new THREE.WebGLRenderer({ canvas: leinwand, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const szene = new THREE.Scene();
+szene.background = new THREE.Color(0xffffff);
+szene.fog = new THREE.Fog(0xffffff, 28, 110);
+
+const kamera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 400);
+kamera.position.set(4.8, 3.2, 6.5);
+
+const steuerung = new OrbitControls(kamera, leinwand);
+steuerung.enableDamping = true;
+steuerung.enablePan = false;
+steuerung.minDistance = 2.5;
+steuerung.maxDistance = 45;
+steuerung.maxPolarAngle = Math.PI * 0.49;
+steuerung.target.set(0, 0.6, 0);
+
+szene.add(new THREE.HemisphereLight(0xffffff, 0xe9e9ee, 2.2));
+const sonne = new THREE.DirectionalLight(0xffffff, 1.6);
+sonne.position.set(6, 12, 5);
+sonne.castShadow = true;
+sonne.shadow.mapSize.set(2048, 2048);
+sonne.shadow.camera.left = -14;
+sonne.shadow.camera.right = 14;
+sonne.shadow.camera.top = 14;
+sonne.shadow.camera.bottom = -14;
+sonne.shadow.radius = 6;
+sonne.shadow.bias = -0.0004;
+szene.add(sonne, sonne.target);
+
+// Der Boden ist unsichtbar: man sieht nur die Schatten. So bleibt die Leere weiß.
+const boden = new THREE.Mesh(
+  new THREE.PlaneGeometry(600, 600),
+  new THREE.ShadowMaterial({ opacity: 0.09 })
+);
+boden.rotation.x = -Math.PI / 2;
+boden.receiveShadow = true;
+szene.add(boden);
+
+const rabe = erzeugeRabe();
+szene.add(rabe);
+
+// ---------- Visions Schöpfungen ----------
+const schoepfungen = new THREE.Group();
+szene.add(schoepfungen);
+let animierte = [];
+let weltStand = '';
+
+const hilfe = {
+  material: (farbe = 0xdddddd, extra = {}) =>
+    new THREE.MeshStandardMaterial({ color: farbe, roughness: 0.7, metalness: 0.05, ...extra }),
+};
+
+async function baueWelt(welt) {
+  const stand = JSON.stringify(welt);
+  if (stand === weltStand) return;
+  weltStand = stand;
+  schoepfungen.clear();
+  animierte = [];
+  for (const eintrag of welt.objekte ?? []) {
+    try {
+      const modul = await import(frisch(`../world/${eintrag.datei}`));
+      const objekt = await modul.default(THREE, hilfe);
+      if (!objekt) continue;
+      const [x = 0, y = 0, z = 0] = eintrag.position ?? [];
+      objekt.position.set(x, y, z);
+      objekt.rotation.y = eintrag.rotation ?? 0;
+      objekt.scale.setScalar(eintrag.skala ?? 1);
+      objekt.userData.eintrag = eintrag;
+      objekt.traverse((t) => { if (t.isMesh) { t.castShadow = true; t.receiveShadow = true; } });
+      schoepfungen.add(objekt);
+      if (typeof modul.animieren === 'function') animierte.push({ objekt, fn: modul.animieren });
+    } catch (fehler) {
+      console.warn(`Schöpfung "${eintrag.id}" konnte nicht gebaut werden:`, fehler);
+    }
+  }
+}
+
+// ---------- Verhalten ----------
+let zustand = {};
+let ziel = new THREE.Vector3();
+let aktuellerPlan = null;
+let wanderPause = 0;
+
+const MODUS = {
+  schlafen: 'schlafen', sitzen: 'sitzen', ausruhen: 'sitzen',
+  nachdenken: 'nachdenken', lesen: 'nachdenken', traeumen: 'nachdenken', beobachten: 'nachdenken', lernen: 'nachdenken',
+  bauen: 'arbeiten', malen: 'arbeiten', musik: 'arbeiten', schreiben: 'arbeiten', arbeiten: 'arbeiten', sammeln: 'arbeiten', basteln: 'arbeiten',
+  fliegen: 'fliegen', umherlaufen: 'stehen', spazieren: 'stehen', stehen: 'stehen',
+};
+
+function zeitpunkt(ab, jetzt) {
+  if (typeof ab !== 'string') return null;
+  if (ab.includes('T')) { const d = new Date(ab); return isNaN(d) ? null : d.getTime(); }
+  const m = /^(\d{1,2}):(\d{2})$/.exec(ab);
+  if (!m) return null;
+  const d = new Date(jetzt);
+  d.setHours(Number(m[1]), Number(m[2]), 0, 0);
+  return d.getTime();
+}
+
+function planFuerJetzt() {
+  const plan = Array.isArray(zustand.tagesplan) ? zustand.tagesplan : [];
+  if (!plan.length) return null;
+  const jetzt = Date.now();
+  const mitZeit = plan.map((p) => ({ ...p, zeit: zeitpunkt(p.ab, jetzt) })).filter((p) => p.zeit !== null);
+  mitZeit.sort((a, b) => a.zeit - b.zeit);
+  const vorbei = mitZeit.filter((p) => p.zeit <= jetzt);
+  return vorbei.length ? vorbei[vorbei.length - 1] : mitZeit[mitZeit.length - 1] ?? null;
+}
+
+function neuesWanderziel(mitte) {
+  const w = Math.random() * Math.PI * 2;
+  const r = 0.8 + Math.random() * 2.6;
+  ziel.set(mitte[0] + Math.cos(w) * r, 0, mitte[1] + Math.sin(w) * r);
+}
+
+function aktualisierePlan() {
+  const p = planFuerJetzt();
+  const schluessel = p ? `${p.ab}|${p.aktivitaet}` : 'leer';
+  if (aktuellerPlan?.schluessel === schluessel) return;
+  const ort = Array.isArray(p?.ort) ? p.ort : [0, 0];
+  aktuellerPlan = { schluessel, aktivitaet: p?.aktivitaet ?? 'schlafen', ort, text: p?.text };
+  ziel.set(ort[0] ?? 0, 0, ort[1] ?? 0);
+  if (aktuellerPlan.aktivitaet === 'umherlaufen' || aktuellerPlan.aktivitaet === 'spazieren') neuesWanderziel(ort);
+  setzeStatus(p?.text ?? zustand.status);
+}
+
+let hopfZeit = 0;
+let fliegt = false;
+function verhalte(t, dt) {
+  const laune = zustand.gefuehle ?? {};
+  const tempo = 0.55 + (laune.energie ?? 60) / 140;
+  const weg = new THREE.Vector3(ziel.x - rabe.position.x, 0, ziel.z - rabe.position.z);
+  const abstand = weg.length();
+  const gewollt = MODUS[aktuellerPlan?.aktivitaet] ?? 'stehen';
+  let modus = gewollt;
+
+  if (abstand > 7 || (fliegt && abstand > 0.4)) fliegt = true;
+  if (fliegt) {
+    modus = 'fliegen';
+    const hoehe = abstand > 1.5 ? 2.6 : 0;
+    rabe.position.y += (hoehe - rabe.position.y) * Math.min(1, dt * 1.6);
+    if (abstand > 0.05) rabe.position.addScaledVector(weg.normalize(), Math.min(abstand, 3.2 * dt));
+    if (abstand <= 0.4 && rabe.position.y < 0.15) { fliegt = false; rabe.position.y = 0; }
+  } else if (abstand > 0.25) {
+    modus = 'gehen';
+    hopfZeit += dt * 2.6 * tempo;
+    rabe.userData.hopfPhase = hopfZeit % 1;
+    rabe.position.addScaledVector(weg.normalize(), Math.min(abstand, 0.9 * tempo * dt));
+    rabe.position.y = Math.abs(Math.sin(hopfZeit * Math.PI)) * 0.07;
+  } else {
+    rabe.position.y += (0 - rabe.position.y) * Math.min(1, dt * 8);
+    if (gewollt === 'stehen' && aktuellerPlan) {
+      wanderPause -= dt;
+      if (wanderPause < 0) { wanderPause = 2 + Math.random() * 5; neuesWanderziel(aktuellerPlan.ort); }
+    }
+  }
+
+  if (modus === 'gehen' || modus === 'fliegen') {
+    const richtung = Math.atan2(ziel.x - rabe.position.x, ziel.z - rabe.position.z);
+    let diff = richtung - rabe.rotation.y;
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+    rabe.rotation.y += diff * Math.min(1, dt * 6);
+  }
+
+  bewegeRabe(rabe, modus, t, dt, laune);
+}
+
+// ---------- Oberfläche ----------
+const $ = (id) => document.getElementById(id);
+function setzeStatus(text) {
+  $('status-text').textContent = text || 'Vision schwebt still in der Leere.';
+}
+
+function el(tag, klasse, text) {
+  const e = document.createElement(tag);
+  if (klasse) e.className = klasse;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+const GEFUEHLE = {
+  freude: 'Freude', neugier: 'Neugier', energie: 'Energie', ruhe: 'Ruhe',
+  einsamkeit: 'Einsamkeit', stolz: 'Stolz', frust: 'Frust', langeweile: 'Langeweile',
+};
+
+function datumText(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return iso ?? '';
+  return d.toLocaleString('de-DE', { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+}
+
+const panels = {
+  async gefuehle(box) {
+    const g = zustand.gefuehle ?? {};
+    box.append(el('p', 'stimmung', zustand.stimmung_text || 'Vision hat noch nichts gefühlt. Er hat die Augen noch nicht geöffnet.'));
+    for (const [schluessel, wert] of Object.entries(g)) {
+      const zeile = el('div', 'gefuehl');
+      const name = el('div', 'name');
+      name.append(el('span', '', GEFUEHLE[schluessel] ?? schluessel), el('span', '', String(Math.round(wert))));
+      const balken = el('div', 'balken');
+      const fuell = el('div');
+      fuell.style.width = `${Math.max(0, Math.min(100, wert))}%`;
+      balken.append(fuell);
+      zeile.append(name, balken);
+      box.append(zeile);
+    }
+  },
+  async tagebuch(box) {
+    const eintraege = await ladeJSON('vision/tagebuch.json', []);
+    if (!eintraege.length) { box.append(el('p', 'leer', 'Noch leer. Vision hat noch nichts erlebt.')); return; }
+    for (const e of [...eintraege].reverse()) {
+      const div = el('div', 'eintrag');
+      div.append(el('div', 'datum', `${datumText(e.datum)}${e.stimmung ? ' · ' + e.stimmung : ''}`), el('div', 'text', e.text));
+      box.append(div);
+    }
+  },
+  async werke(box) {
+    const werke = await ladeJSON('werke/werke.json', []);
+    if (!werke.length) { box.append(el('p', 'leer', 'Noch keine Werke. Die Leere wartet.')); return; }
+    const symbol = { bild: '◐', musik: '♪', text: '✎' };
+    for (const w of [...werke].reverse()) {
+      const knopf = el('button', 'werk');
+      const info = el('div');
+      info.append(el('div', 'titel', w.titel ?? w.id), el('div', 'info', `${w.typ} · ${datumText(w.datum)}`));
+      knopf.append(el('span', 'art', symbol[w.typ] ?? '•'), info);
+      knopf.addEventListener('click', () => zeigeWerk(w));
+      box.append(knopf);
+    }
+  },
+  async projekte(box) {
+    const projekte = await ladeJSON('projekte/projekte.json', []);
+    if (!projekte.length) { box.append(el('p', 'leer', 'Noch keine Projekte. Wer weiß, was Vision einfällt.')); return; }
+    for (const p of [...projekte].reverse()) {
+      const link = el('a', 'werk');
+      link.href = `projekte/${encodeURIComponent(p.ordner ?? p.id)}/`;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      const info = el('div');
+      info.append(el('div', 'titel', p.titel ?? p.id), el('div', 'info', p.beschreibung ?? ''));
+      link.append(el('span', 'art', '▣'), info);
+      box.append(link);
+    }
+  },
+  async wuensche(box) {
+    const text = await ladeText('vision/wunschliste.md');
+    box.append(el('div', 'markdown', text.trim() || 'Vision wünscht sich noch nichts.'));
+  },
+};
+
+const TITEL = { gefuehle: 'Gefühle', tagebuch: 'Tagebuch', werke: 'Werke', projekte: 'Projekte', wuensche: 'Wunschliste' };
+let offenesPanel = null;
+async function oeffnePanel(name) {
+  document.querySelectorAll('.leiste button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.panel === name)));
+  if (offenesPanel === name) { schliessePanel(); return; }
+  offenesPanel = name;
+  $('panel').hidden = false;
+  $('panel-titel').textContent = TITEL[name];
+  const box = $('panel-inhalt');
+  box.replaceChildren(el('p', 'leer', '…'));
+  const neu = document.createElement('div');
+  await panels[name](neu);
+  if (offenesPanel === name) box.replaceChildren(...neu.childNodes);
+}
+function schliessePanel() {
+  offenesPanel = null;
+  $('panel').hidden = true;
+  document.querySelectorAll('.leiste button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+}
+document.querySelectorAll('.leiste button').forEach((b) => b.addEventListener('click', () => oeffnePanel(b.dataset.panel)));
+$('panel-zu').addEventListener('click', schliessePanel);
+
+let laufendesStueck = null;
+async function zeigeWerk(w) {
+  const box = $('betrachter-inhalt');
+  box.replaceChildren(el('h3', '', w.titel ?? w.id), el('p', 'gedanke', w.gedanke ?? ''));
+  const pfad = `werke/${w.datei}`;
+  if (w.typ === 'bild') {
+    const img = el('img');
+    img.src = frisch(pfad);
+    img.alt = w.titel ?? 'Bild von Vision';
+    box.append(img);
+  } else if (w.typ === 'musik') {
+    const stueck = await ladeJSON(pfad, null);
+    const knopf = el('button', 'abspielen', '▶ Abspielen');
+    knopf.addEventListener('click', () => {
+      if (laufendesStueck) { laufendesStueck.stopp(); laufendesStueck = null; knopf.textContent = '▶ Abspielen'; return; }
+      if (!stueck) return;
+      laufendesStueck = spieleStueck(stueck);
+      knopf.textContent = '■ Anhalten';
+      setTimeout(() => { if (laufendesStueck) { laufendesStueck = null; knopf.textContent = '▶ Abspielen'; } }, laufendesStueck.dauer * 1000);
+    });
+    box.append(knopf);
+  } else {
+    box.append(el('div', 'markdown', await ladeText(pfad, '(nicht gefunden)')));
+  }
+  $('betrachter').hidden = false;
+}
+$('betrachter-zu').addEventListener('click', () => {
+  $('betrachter').hidden = true;
+  if (laufendesStueck) { laufendesStueck.stopp(); laufendesStueck = null; }
+});
+
+// Klick auf eine Schöpfung zeigt, was es ist
+const strahl = new THREE.Raycaster();
+let druckPunkt = null;
+leinwand.addEventListener('pointerdown', (e) => { druckPunkt = [e.clientX, e.clientY]; });
+leinwand.addEventListener('pointerup', (e) => {
+  if (!druckPunkt || Math.hypot(e.clientX - druckPunkt[0], e.clientY - druckPunkt[1]) > 6) return;
+  const zeiger = new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  strahl.setFromCamera(zeiger, kamera);
+  const treffer = strahl.intersectObjects([...schoepfungen.children, rabe], true)[0];
+  if (!treffer) return;
+  let o = treffer.object;
+  while (o.parent && o.parent !== schoepfungen && o !== rabe) o = o.parent;
+  if (o === rabe) { setzeStatus(zustand.stimmung_text || 'Krah.'); return; }
+  const e2 = o.userData.eintrag;
+  if (e2) setzeStatus(`${e2.name ?? e2.id}${e2.gedanke ? ' – „' + e2.gedanke + '“' : ''}`);
+});
+
+function setzeUnterzeile() {
+  if (!zustand.geboren) { $('unterzeile').textContent = 'schläft noch in der Leere'; return; }
+  const tage = Math.max(0, Math.floor((Date.now() - new Date(zustand.geboren)) / 86400000));
+  const teile = [tage === 0 ? 'heute erwacht' : `lebt seit ${tage} ${tage === 1 ? 'Tag' : 'Tagen'}`];
+  if (zustand.stimmung_wort) teile.push(zustand.stimmung_wort);
+  $('unterzeile').textContent = teile.join(' · ');
+}
+
+// ---------- Start ----------
+async function ladeAlles() {
+  const [z, welt] = await Promise.all([
+    ladeJSON('vision/zustand.json', {}),
+    ladeJSON('world/welt.json', { objekte: [] }),
+  ]);
+  zustand = z ?? {};
+  setzeUnterzeile();
+  await baueWelt(welt ?? { objekte: [] });
+  aktuellerPlan = null;
+  aktualisierePlan();
+}
+
+const r = repo();
+$('sprechen').href = r
+  ? `https://github.com/${r}/issues/new?title=${encodeURIComponent('Nachricht an Vision')}`
+  : '#';
+
+await ladeAlles();
+const startOrt = aktuellerPlan?.ort ?? [0, 0];
+rabe.position.set(startOrt[0] ?? 0, 0, startOrt[1] ?? 0);
+setInterval(ladeAlles, 3 * 60 * 1000);
+setInterval(aktualisierePlan, 20 * 1000);
+
+const uhr = new THREE.Clock();
+function schleife() {
+  const dt = Math.min(uhr.getDelta(), 0.05);
+  const t = uhr.elapsedTime;
+  verhalte(t, dt);
+  for (const { objekt, fn } of animierte) {
+    try { fn(objekt, t, dt); } catch { /* eine kaputte Animation soll die Welt nicht anhalten */ }
+  }
+  const blick = new THREE.Vector3(rabe.position.x, rabe.position.y + 0.6, rabe.position.z);
+  const vorher = steuerung.target.clone();
+  steuerung.target.lerp(blick, Math.min(1, dt * 2));
+  kamera.position.add(steuerung.target.clone().sub(vorher));
+  sonne.position.set(rabe.position.x + 6, 12, rabe.position.z + 5);
+  sonne.target.position.copy(rabe.position);
+  steuerung.update();
+  renderer.render(szene, kamera);
+  requestAnimationFrame(schleife);
+}
+schleife();
+
+addEventListener('resize', () => {
+  kamera.aspect = innerWidth / innerHeight;
+  kamera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});

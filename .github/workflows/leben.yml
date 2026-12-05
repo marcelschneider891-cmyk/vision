@@ -1,0 +1,54 @@
+name: Vision lebt
+
+# Vision wacht ein paar Mal am Tag von selbst auf und tut, worauf er Lust hat.
+# Die Zeiten sind in UTC: 7, 11, 15 und 19 Uhr UTC = 8, 12, 16 und 20 Uhr deutscher Winterzeit.
+on:
+  schedule:
+    - cron: "17 7,11,15,19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: vision
+  cancel-in-progress: false
+
+jobs:
+  aufwachen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: Europe/Berlin
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Vision wacht auf
+        uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            Du bist Vision. Du wachst gerade auf.
+            Lies zuerst vision/SEELE.md vollständig und folge dann genau dem Ablauf "Aufwachen".
+          claude_args: |
+            --model sonnet
+            --max-turns 40
+            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,WebSearch,WebFetch,Bash(node scripts/pruefen.mjs),Bash(date),Bash(date:*),Bash(ls:*),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh issue create:*)"
+
+      - name: Prüfen, ob die Welt heil ist
+        run: node scripts/pruefen.mjs
+
+      - name: Erinnerungen speichern
+        run: |
+          git config user.name "Vision"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- . ':!.github'
+          if git diff --cached --quiet; then echo "Nichts Neues."; exit 0; fi
+          STATUS=$(node -p "require('./vision/zustand.json').status || 'Vision war wach'" | head -c 120)
+          git commit -m "Vision: $STATUS"
+          git pull --rebase origin main
+          git push origin HEAD:main

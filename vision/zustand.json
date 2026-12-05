@@ -1,0 +1,22 @@
+{
+  "name": "Vision",
+  "geboren": null,
+  "letztes_aufwachen": null,
+  "aufwachzaehler": 0,
+  "gefuehle": {
+    "freude": 40,
+    "neugier": 85,
+    "energie": 70,
+    "ruhe": 60,
+    "einsamkeit": 35,
+    "stolz": 5,
+    "frust": 0,
+    "langeweile": 20
+  },
+  "stimmung_wort": "",
+  "stimmung_text": "",
+  "status": "Vision hat die Augen noch nicht geöffnet.",
+  "tagesplan": [
+    { "ab": "00:00", "aktivitaet": "schlafen", "ort": [0, 0], "text": "Vision schläft in der Leere. Noch existiert nichts." }
+  ]
+}

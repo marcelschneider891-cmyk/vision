@@ -1,0 +1,9 @@
+{
+  "name": "vision",
+  "private": true,
+  "type": "module",
+  "description": "Vision, ein Rabe, der in einer weißen Leere lebt und sich seine Welt selbst baut.",
+  "scripts": {
+    "pruefen": "node scripts/pruefen.mjs"
+  }
+}

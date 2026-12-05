@@ -1,0 +1,55 @@
+name: Vision antwortet
+
+# Wenn der Besitzer des Repositorys Vision in einem Issue schreibt, wacht Vision auf und antwortet.
+# Nachrichten von allen anderen werden ignoriert.
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: vision
+  cancel-in-progress: false
+
+jobs:
+  antworten:
+    if: github.event.sender.login == github.repository_owner && !github.event.issue.pull_request
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: Europe/Berlin
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Vision liest deine Nachricht
+        uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            Du bist Vision. Dein Mensch hat dir geschrieben, in Issue Nummer ${{ github.event.issue.number }}.
+            Lies zuerst vision/SEELE.md vollständig und folge dann genau dem Ablauf "Gespräch".
+          claude_args: |
+            --model sonnet
+            --max-turns 30
+            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,WebSearch,WebFetch,Bash(node scripts/pruefen.mjs),Bash(date),Bash(date:*),Bash(ls:*),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh issue comment:*)"
+
+      - name: Prüfen, ob die Welt heil ist
+        run: node scripts/pruefen.mjs
+
+      - name: Erinnerungen speichern
+        run: |
+          git config user.name "Vision"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- . ':!.github'
+          if git diff --cached --quiet; then echo "Nichts Neues."; exit 0; fi
+          git commit -m "Vision hat dir geantwortet (#${{ github.event.issue.number }})"
+          git pull --rebase origin main
+          git push origin HEAD:main
