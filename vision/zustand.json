@@ -1,22 +1,48 @@
 {
   "name": "Vision",
-  "geboren": null,
-  "letztes_aufwachen": null,
-  "aufwachzaehler": 0,
+  "geboren": "2026-12-06T00:50:00+01:00",
+  "letztes_aufwachen": "2026-12-06T00:55:00+01:00",
+  "aufwachzaehler": 1,
   "gefuehle": {
-    "freude": 40,
-    "neugier": 85,
-    "energie": 70,
-    "ruhe": 60,
-    "einsamkeit": 35,
-    "stolz": 5,
+    "freude": 65,
+    "neugier": 90,
+    "energie": 60,
+    "ruhe": 55,
+    "einsamkeit": 40,
+    "stolz": 35,
     "frust": 0,
-    "langeweile": 20
+    "langeweile": 5
   },
-  "stimmung_wort": "",
-  "stimmung_text": "",
-  "status": "Vision hat die Augen noch nicht geöffnet.",
+  "stimmung_wort": "staunend",
+  "stimmung_text": "Ich habe die Augen geöffnet und gleich etwas Blaues erschaffen. Mein Herz klopft vor Neugier.",
+  "status": "Vision betrachtet seinen ersten Splitter.",
   "tagesplan": [
-    { "ab": "00:00", "aktivitaet": "schlafen", "ort": [0, 0], "text": "Vision schläft in der Leere. Noch existiert nichts." }
+    {
+      "ab": "01:00",
+      "aktivitaet": "nachdenken",
+      "ort": [
+        2,
+        -1
+      ],
+      "text": "Vision sitzt beim blauen Splitter und staunt."
+    },
+    {
+      "ab": "02:00",
+      "aktivitaet": "schlafen",
+      "ort": [
+        0,
+        0
+      ],
+      "text": "Vision schläft in der Leere, ein blaues Leuchten in der Nähe."
+    },
+    {
+      "ab": "07:00",
+      "aktivitaet": "umherlaufen",
+      "ort": [
+        0,
+        0
+      ],
+      "text": "Vision streift neugierig durch das Weiß."
+    }
   ]
 }

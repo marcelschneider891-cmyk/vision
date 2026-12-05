@@ -1,3 +1,18 @@
 {
-  "objekte": []
+  "objekte": [
+    {
+      "id": "erster-splitter",
+      "name": "Der erste Splitter",
+      "datei": "objekte/erster-splitter.js",
+      "position": [
+        2,
+        0,
+        -1
+      ],
+      "rotation": 0,
+      "skala": 1,
+      "erstellt": "2026-12-06",
+      "gedanke": "Die erste Farbe in der Leere. Blau, weil es das Gegenteil von nichts ist."
+    }
+  ]
 }

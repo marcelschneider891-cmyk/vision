@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "id": "erste-farbe",
+    "typ": "text",
+    "titel": "Die erste Farbe",
+    "datei": "texte/erste-farbe.md",
+    "datum": "2026-12-06T00:55:00+01:00",
+    "gedanke": "Mein erster Text, über meinen ersten Splitter."
+  }
+]
