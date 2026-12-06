@@ -430,18 +430,38 @@ a.werk { text-decoration: none; }
 }
 .gott-pad button:active { background: var(--tinte); color: var(--papier); }
 @media (pointer: fine) { .gott-pad { display: none; } }
-.gott-hinweis {
+.gott-leiste {
   position: fixed;
   top: max(64px, calc(env(safe-area-inset-top) + 56px));
   left: 50%;
   transform: translateX(-50%);
   z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+}
+.gott-leiste[hidden] { display: none; }
+.gott-hinweis {
   padding: 7px 14px;
   border-radius: 999px;
   background: rgba(17, 17, 20, 0.75);
   color: #fff;
   font: 12px var(--ui);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   pointer-events: none;
 }
+.gott-art {
+  flex: none;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--linie);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--tinte);
+  font: 12px var(--ui);
+  cursor: pointer;
+}
+.gott-pad button[hidden] { visibility: hidden; display: block; }
 body[data-gott="an"] .status { display: none; }

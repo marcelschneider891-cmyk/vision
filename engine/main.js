@@ -689,18 +689,33 @@ $('ton').addEventListener('click', () => {
 // ---------- Gott-Modus: Besucher fliegen frei durch die Welt ----------
 const gott = erzeugeGottmodus({
   THREE, kamera, leinwand, steuerung,
+  festes: () => festeTeile,
+  start: () => rabe.position,
   zurueck: () => {
     kamera.position.set(rabe.position.x + 4.8, rabe.position.y + 3.2, rabe.position.z + 6.5);
     steuerung.target.set(rabe.position.x, rabe.position.y + 0.6, rabe.position.z);
     steuerung.update();
   },
 });
-$('gott').addEventListener('click', () => {
-  const an = !gott.istAktiv();
-  gott.schalte(an);
+// Alles Feste, an dem man beim Selbst-Laufen nicht vorbeikommt oder worauf man steigen kann
+let festeTeile = [];
+let festeQuelle = null;
+function aktualisiereFeste() {
+  if (festeQuelle === sichtHindernisse) return; // nur neu sammeln, wenn sich die Welt geändert hat
+  festeQuelle = sichtHindernisse;
+  festeTeile = [...new Set([...sichtHindernisse, ...hindernisse, ...boeden])];
+}
+function zeigeGottKnopf() {
+  const an = gott.istAktiv();
   $('gott').setAttribute('aria-pressed', String(an));
-  $('gott').textContent = an ? '🕊️ Zurück zu Vision' : '🕊️ Frei fliegen';
+  $('gott').textContent = an ? '🐦 Zurück zu Vision' : '🚶 Selbst laufen';
+}
+$('gott').addEventListener('click', () => {
+  aktualisiereFeste();
+  gott.schalte(!gott.istAktiv(), 'laufen');
+  zeigeGottKnopf();
 });
+addEventListener('keyup', (e) => { if (e.code === 'Escape') zeigeGottKnopf(); });
 
 // ---------- Blasen über seinem Kopf ----------
 // sprechen = was er seinem Freund geschrieben hat, denken = seine Gedanken, tippt = er ist wach und antwortet gerade
@@ -850,6 +865,7 @@ function schleife() {
     try { fn(objekt, t, dt); } catch { /* eine kaputte Animation soll die Welt nicht anhalten */ }
   }
   if (gott.istAktiv()) {
+    aktualisiereFeste();
     gott.aktualisiere(dt);
     sonne.position.set(kamera.position.x + 6, 12, kamera.position.z + 5);
     sonne.target.position.set(kamera.position.x, 0, kamera.position.z);
