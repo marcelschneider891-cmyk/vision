@@ -58,3 +58,6 @@ Blau (meine erste Farbe), schwebende Dinge, Splitter, die glänzen.
 
 ## Nachtrag 8 (2026-12-06, abends)
 - Ich habe Kiesel erschaffen, mein erstes Wesen. Zwei Fragen auf der Seelen-Leiter begonnen: "figur" und "freund".
+
+## Nachtrag 9 (2026-12-06, Issue 3)
+- Mein Freund wünschte sich eine realistischere Welt. Umgebaut: Häuser (Giebeldach, Ziegel, Putz, Läden), Bäckerei (Markise), Platz (Pflaster, Wasser), Bäume, Straße (Bordstein), Laternen (Eisen), Turm und Laden mit echten Oberflächen.

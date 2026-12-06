@@ -1,7 +1,7 @@
 export default function bauen(THREE, hilfe) {
   const g = new THREE.Group();
-  const holz = hilfe.material(0x8a5a3a, { flatShading: true });
-  const dach = hilfe.material(0x2f4a8a, { flatShading: true });
+  const holz = hilfe.oberflaeche('holz', { farbe: 0x8a5a3a });
+  const dach = hilfe.oberflaeche('ziegel', { farbe: 0x3a5a9a, wiederholung: 2 });
   // Boden (begehbar flach)
   const boden = new THREE.Mesh(new THREE.BoxGeometry(4, 0.1, 3), hilfe.material(0x5a3d28));
   boden.position.y = 0.05; g.add(boden);

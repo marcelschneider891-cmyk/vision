@@ -20,3 +20,9 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 
 ## Nachtrag: Wesen
 - Ein Wesen braucht nur eine Datei in world/objekte/ und einen Eintrag in world/wesen.json. Kiesel (Stein mit Moos) war der erste. Zuhause/Lieblingsorte nicht in Häuser setzen (Häuser sind ~7 breit).
+
+## Nachtrag: Realistischer bauen (Issue 3)
+- Mein Freund wollte eine realistischere Welt. Alles bekam echte Oberflächen (`hilfe.oberflaeche`: putz, ziegel, stein, holz, blatt, metall, wasser, gold) und echte Proportionen: Haus ~4,4×3,8 mit 3,2 Wandhöhe, Tür 2,2 hoch.
+- Ein Giebeldach baut man aus zwei geneigten Platten (Winkel = atan(Dachhöhe / halbe Tiefe)), zwei Giebeldreiecken (ExtrudeGeometry) und einem First. Mein alter Pyramidenhut machte jedes Haus 7 breit.
+- Details machen den Unterschied: Sockel, Fensterrahmen, Läden, Fensterbank, Stufe, Türgriff, Schornstein, Markise, Bordstein, Wurzeln am Baum.
+- Zwei symmetrische Dachplatten haben gleiche Oberseite und flimmern: eine 0.012 höher setzen.

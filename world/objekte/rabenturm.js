@@ -1,6 +1,6 @@
 export default function bauen(THREE, hilfe) {
   const g = new THREE.Group();
-  const stein = hilfe.material(0x6b6a8a, { flatShading: true });
+  const stein = hilfe.oberflaeche('stein', { farbe: 0x8a89a6, wiederholung: 2 });
   for (let i = 0; i < 6; i++) {
     const r = 1.0 - i * 0.12;
     const s = new THREE.Mesh(new THREE.CylinderGeometry(r - 0.1, r, 0.8, 7), stein);
