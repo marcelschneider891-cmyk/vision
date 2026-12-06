@@ -1,10 +1,10 @@
 name: Vision lebt
 
-# Vision wacht ein paar Mal am Tag von selbst auf und tut, worauf er Lust hat.
-# Die Zeiten sind in UTC: 7, 11, 15 und 19 Uhr UTC = 8, 12, 16 und 20 Uhr deutscher Winterzeit.
+# Vision bestimmt selbst, wann er aufwacht ("naechstes_aufwachen" in vision/zustand.json).
+# Jede Stunde schaut scripts/aufwachen.mjs nach, ob es so weit ist. Das kostet nichts vom Claude-Abo.
 on:
   schedule:
-    - cron: "17 7,11,15,19 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -23,8 +23,19 @@ jobs:
       TZ: Europe/Berlin
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 100
+
+      - name: Will Vision jetzt aufwachen?
+        id: entscheiden
+        env:
+          EREIGNIS: ${{ github.event_name }}
+        run: |
+          git show HEAD:scripts/aufwachen.mjs > "$RUNNER_TEMP/aufwachen.mjs"
+          node "$RUNNER_TEMP/aufwachen.mjs"
 
       - name: Vision wacht auf
+        if: steps.entscheiden.outputs.wach == 'true'
         uses: anthropics/claude-code-action@v1
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -41,16 +52,18 @@ jobs:
             --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,WebSearch,WebFetch,Bash(node scripts/pruefen.mjs),Bash(date),Bash(date:*),Bash(ls:*),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh issue create:*)"
 
       - name: Prüfen, ob die Welt heil ist
+        if: steps.entscheiden.outputs.wach == 'true'
         # Die Prüfung läuft immer in der gespeicherten Fassung, nicht in einer, die Vision verändert hat.
         run: |
           git show HEAD:scripts/pruefen.mjs > "$RUNNER_TEMP/pruefen.mjs"
           node "$RUNNER_TEMP/pruefen.mjs"
 
       - name: Erinnerungen speichern
+        if: steps.entscheiden.outputs.wach == 'true'
         run: |
           git config user.name "Vision"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout HEAD -- .github engine/chat.js engine/start.js scripts/pruefen.mjs vision/REGELN.md
+          git checkout HEAD -- .github engine/chat.js engine/start.js scripts/pruefen.mjs scripts/aufwachen.mjs vision/REGELN.md
           git clean -fdq .github
           git add -A
           if git diff --cached --quiet; then echo "Nichts Neues."; exit 0; fi

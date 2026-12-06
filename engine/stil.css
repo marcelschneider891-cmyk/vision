@@ -357,3 +357,48 @@ a.werk { text-decoration: none; }
   box-shadow: 0 8px 24px rgba(42, 127, 255, 0.3);
   cursor: pointer;
 }
+
+/* ---------- Blasen über Visions Kopf ---------- */
+.kopfblase {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  max-width: min(280px, 72vw);
+  padding: 10px 14px;
+  border: 1px solid var(--linie);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.97);
+  color: var(--tinte);
+  font: 15px/1.45 var(--schrift);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  will-change: transform;
+  transition: opacity .2s;
+}
+.kopfblase::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border-right: 1px solid var(--linie);
+  border-bottom: 1px solid var(--linie);
+  transform: translateX(-50%) rotate(45deg);
+}
+/* Gedanken: Wolke mit kleinen Kreisen statt Spitze */
+.kopfblase.denken { font-style: italic; color: #55555c; border-radius: 22px; }
+.kopfblase.denken::after {
+  width: 10px; height: 10px; bottom: -14px; border-radius: 50%;
+  border: 1px solid var(--linie); transform: translateX(-50%);
+  box-shadow: 8px 10px 0 -2px rgba(255,255,255,.97), 8px 10px 0 -1px var(--linie);
+}
+.kopfblase.tippt { padding: 12px 16px; }
+.kopfblase.tippt .punkte { margin: 0; }
+.unterueberschrift { margin: 18px 0 8px; font: 500 12px var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--grau); }
+.gedankenliste { margin: 0 0 6px; padding-left: 18px; font: italic 15px/1.55 var(--schrift); }
+.gedankenliste li { margin-bottom: 6px; }
+.panel { z-index: 8; }

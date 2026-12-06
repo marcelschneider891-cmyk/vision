@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { erzeugeRabe, bewegeRabe } from './rabe.js';
 import { spieleStueck, weckeTon } from './musik.js';
 import { REPO_ERSATZ } from './einstellungen.js';
-import { einrichtenChat, zeigeChat, stoppeChat } from './chat.js';
+import { einrichtenChat, zeigeChat, stoppeChat, beobachteVision } from './chat.js';
 
 // ---------- Daten laden ----------
 // Pfade sind immer vom Hauptordner aus gemeint (z. B. "vision/zustand.json").
@@ -352,6 +352,14 @@ const panels = {
   async gefuehle(box) {
     const g = zustand.gefuehle ?? {};
     box.append(el('p', 'stimmung', zustand.stimmung_text || 'Vision hat noch nichts gefühlt. Er hat die Augen noch nicht geöffnet.'));
+    const gedanken = Array.isArray(zustand.gedanken) ? zustand.gedanken.filter(Boolean) : [];
+    if (gedanken.length) {
+      box.append(el('h3', 'unterueberschrift', 'Was er gerade denkt'));
+      const liste = el('ul', 'gedankenliste');
+      for (const g of gedanken) liste.append(el('li', '', g));
+      box.append(liste);
+      box.append(el('h3', 'unterueberschrift', 'Wie er sich fühlt'));
+    }
     for (const [schluessel, wert] of Object.entries(g)) {
       const zeile = el('div', 'gefuehl');
       const name = el('div', 'name');
@@ -475,7 +483,7 @@ leinwand.addEventListener('pointerup', (e) => {
   if (!treffer) return;
   let o = treffer.object;
   while (o.parent && o.parent !== schoepfungen && o !== rabe) o = o.parent;
-  if (o === rabe) { setzeStatus(zustand.stimmung_text || 'Krah.'); return; }
+  if (o === rabe) { zeigeGedanke(true); return; }
   const e2 = o.userData.eintrag;
   if (e2) setzeStatus(`${e2.name ?? e2.id}${e2.gedanke ? ' – „' + e2.gedanke + '“' : ''}`);
 });
@@ -534,6 +542,93 @@ $('ton').addEventListener('click', () => {
   schalteTon(!tonAn);
 });
 
+// ---------- Blasen über seinem Kopf ----------
+// sprechen = was er seinem Freund geschrieben hat, denken = seine Gedanken, tippt = er ist wach und antwortet gerade
+const blaseEl = $('kopfblase');
+const blaseText = $('kopfblase-text');
+let blaseArt = null;
+let blaseBis = 0;
+let zuletztGesagt = null;
+let ersteMeldung = true;
+let naechsterGedanke = performance.now() + 12000;
+
+function kurz(text, max = 170) {
+  const t = String(text ?? '').replace(/[#*`_>]/g, '').replace(/\s+/g, ' ').trim();
+  return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t;
+}
+function zeigeBlase(text, art, sekunden) {
+  blaseArt = art;
+  blaseEl.className = `kopfblase ${art}`;
+  blaseText.replaceChildren();
+  if (art === 'tippt') {
+    const punkte = el('span', 'punkte');
+    punkte.append(el('i'), el('i'), el('i'));
+    blaseText.append(punkte);
+  } else {
+    blaseText.textContent = text;
+  }
+  blaseEl.hidden = false;
+  blaseBis = sekunden ? performance.now() + sekunden * 1000 : Infinity;
+}
+function versteckeBlase() {
+  blaseEl.hidden = true;
+  blaseArt = null;
+}
+blaseEl.addEventListener('click', () => { if (offenesPanel !== 'chat') oeffnePanel('chat'); });
+
+beobachteVision(({ letzte, wach }) => {
+  if (wach) {
+    if (blaseArt !== 'sprechen') zeigeBlase('', 'tippt', 0);
+    return;
+  }
+  if (blaseArt === 'tippt') versteckeBlase();
+  if (!letzte) return;
+  const neu = !zuletztGesagt || new Date(letzte.zeit) > new Date(zuletztGesagt);
+  const kuerzlich = Date.now() - new Date(letzte.zeit) < 20 * 60 * 1000;
+  if (neu && (!ersteMeldung || kuerzlich)) zeigeBlase(kurz(letzte.text), 'sprechen', 22);
+  zuletztGesagt = letzte.zeit;
+  ersteMeldung = false;
+});
+
+// Er denkt laut: einer seiner Gedanken aus zustand.json ("gedanken") oder seine Stimmung.
+// Von selbst ab und zu, und sofort, wenn man ihn antippt.
+let letzterGedanke = -1;
+function zeigeGedanke(angetippt = false) {
+  if (aktuellerPlan?.aktivitaet === 'schlafen') {
+    if (angetippt) zeigeBlase('Zzz … (er schläft gerade)', 'denken', 4);
+    return;
+  }
+  const gedanken = Array.isArray(zustand.gedanken) ? zustand.gedanken.filter(Boolean) : [];
+  let gedanke = zustand.stimmung_text;
+  if (gedanken.length) {
+    let i = Math.floor(Math.random() * gedanken.length);
+    if (gedanken.length > 1 && i === letzterGedanke) i = (i + 1) % gedanken.length;
+    letzterGedanke = i;
+    gedanke = gedanken[i];
+  }
+  if (gedanke) zeigeBlase(kurz(gedanke, 130), 'denken', angetippt ? 7 : 9);
+  naechsterGedanke = performance.now() + 30000 + Math.random() * 40000;
+}
+setInterval(() => {
+  const jetzt = performance.now();
+  if (blaseArt && jetzt > blaseBis) versteckeBlase();
+  if (blaseArt || offenesPanel === 'chat') return;
+  if (jetzt >= naechsterGedanke) zeigeGedanke();
+}, 1000);
+
+const kopfWelt = new THREE.Vector3();
+function positioniereBlase() {
+  if (blaseEl.hidden) return;
+  rabe.userData.teile.kopf.getWorldPosition(kopfWelt);
+  kopfWelt.y += 0.5;
+  const v = kopfWelt.project(kamera);
+  if (v.z > 1) { blaseEl.style.opacity = '0'; return; }
+  blaseEl.style.opacity = '1';
+  const x = Math.max(90, Math.min(innerWidth - 90, ((v.x + 1) / 2) * innerWidth));
+  const y = Math.max(110, ((1 - v.y) / 2) * innerHeight);
+  blaseEl.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+}
+
 await ladeAlles();
 const startOrt = aktuellerPlan?.ort ?? [0, 0];
 rabe.position.set(startOrt[0] ?? 0, 0, startOrt[1] ?? 0);
@@ -556,6 +651,7 @@ function schleife() {
   sonne.target.position.copy(rabe.position);
   steuerung.update();
   renderer.render(szene, kamera);
+  positioniereBlase();
   requestAnimationFrame(schleife);
 }
 schleife();

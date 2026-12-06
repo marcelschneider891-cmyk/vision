@@ -19,6 +19,18 @@ let zwischenspeicher = new Map();
 let letzterStand = '';
 let wartetAufAntwort = false;
 let beiNeuem = () => {};
+let beobachter = () => {};
+
+// Sagt der Welt, was Vision zuletzt gesagt hat und ob er gerade wach ist (für die Sprechblasen).
+function melde(nachrichten, wach) {
+  const vonVision = [...nachrichten].reverse().find((n) => n.von === BOT);
+  try {
+    beobachter({
+      letzte: vonVision ? { text: vonVision.text, zeit: vonVision.zeit } : null,
+      wach: Boolean(wach || wartetAufAntwort),
+    });
+  } catch { /* die Welt soll den Chat nicht stören */ }
+}
 
 const schluessel = () => localStorage.getItem(SPEICHER) || '';
 
@@ -153,6 +165,7 @@ async function aktualisiere() {
     }
     if (letzte) localStorage.setItem(GELESEN, letzte.zeit);
     beiNeuem(false);
+    melde(nachrichten, wach);
     hinweisEl.textContent = '';
   } catch (e) {
     hinweisEl.textContent = e.status === 403
@@ -277,18 +290,24 @@ export function einrichtenChat(repoName, neuesSignal) {
   besitzer = repoName?.split('/')[0] ?? null;
   beiNeuem = neuesSignal ?? (() => {});
   if (!repo) return;
-  // Leise prüfen, ob Vision etwas Neues geschrieben hat
+  // Leise prüfen, ob Vision etwas Neues geschrieben hat oder gerade wach ist.
+  // Unveränderte Antworten (304) zählen bei GitHub nicht gegen das Anfrage-Limit.
   const pruefeNeues = async () => {
     if (verlaufEl) return;
     try {
-      const { nachrichten } = await ladeNachrichten();
+      const [{ nachrichten }, wach] = await Promise.all([ladeNachrichten(), istVisionWach()]);
       const letzte = nachrichten[nachrichten.length - 1];
       const gelesen = localStorage.getItem(GELESEN);
       beiNeuem(Boolean(letzte && letzte.von === BOT && (!gelesen || new Date(letzte.zeit) > new Date(gelesen))));
+      melde(nachrichten, wach);
     } catch { /* egal */ }
   };
   pruefeNeues();
-  setInterval(pruefeNeues, 5 * 60 * 1000);
+  setInterval(pruefeNeues, 60 * 1000);
+}
+
+export function beobachteVision(rueckruf) {
+  beobachter = rueckruf ?? (() => {});
 }
 
 export function zeigeChat(container) {
