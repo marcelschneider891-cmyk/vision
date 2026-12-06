@@ -63,24 +63,57 @@ export function erzeugeRabe() {
     augen.push(a);
   }
 
-  // Flügel: aussen = Flügelschlag (z), innen = Ausbreiten (y)
+  // Flügel: echte, flache Flügel mit Armteil, Handteil und gespreizten Schwungfedern ("Fingern", typisch für Raben).
+  // Gebaut für die rechte Seite (zeigt nach +x); die linke ist gespiegelt.
+  // schlag: Auf und Ab (z) · gier/rolle: Zusammenlegen an den Körper · hand: das äußere Stück schwingt etwas nach
   const fluegel = [];
+  const federStueck = (laenge, breite, mat) => {
+    const geo = new THREE.BoxGeometry(laenge, 0.014, breite);
+    geo.translate(laenge / 2, 0, 0);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) if (pos.getX(i) > laenge * 0.6) pos.setZ(i, pos.getZ(i) * 0.55); // spitz zulaufen
+    geo.computeVertexNormals();
+    return schatten(new THREE.Mesh(geo, mat));
+  };
   for (const seite of [-1, 1]) {
     const schlag = new THREE.Group();
-    schlag.position.set(seite * 0.3, 0.12, 0.12);
-    const schwenk = new THREE.Group();
-    schlag.add(schwenk);
-    const blatt = schatten(new THREE.Mesh(ei(0.5, 1), feder));
-    blatt.scale.set(0.12, 0.42, 1.0);
-    blatt.position.set(seite * 0.03, -0.02, -0.32);
-    blatt.rotation.x = -0.18;
-    schwenk.add(blatt);
-    const spitze = schatten(new THREE.Mesh(ei(0.5, 0), tief));
-    spitze.scale.set(0.08, 0.22, 0.6);
-    spitze.position.set(seite * 0.03, -0.06, -0.72);
-    schwenk.add(spitze);
-    rumpf.add(schlag);
-    fluegel.push({ seite, schlag, schwenk });
+    const wurzel = new THREE.Group(); // die linke Seite ist ein Spiegelbild der rechten (samt aller Bewegungen)
+    wurzel.position.set(seite * 0.24, 0.14, 0.1);
+    wurzel.scale.x = seite;
+    wurzel.add(schlag);
+    const gier = new THREE.Group();
+    const rolle = new THREE.Group();
+    schlag.add(gier);
+    gier.add(rolle);
+    // Armteil: Deckfedern vorne, Armschwingen hinten
+    const arm = schatten(new THREE.Mesh(ei(0.5, 1), feder));
+    arm.scale.set(0.52, 0.08, 0.38);
+    arm.position.set(0.24, 0, -0.04);
+    rolle.add(arm);
+    for (let i = 0; i < 5; i++) {
+      const f = federStueck(0.3, 0.13, i % 2 ? tief : feder);
+      f.position.set(0.05 + i * 0.085, -0.004, -0.08);
+      f.rotation.y = Math.PI / 2 - 0.1 - i * 0.05;
+      rolle.add(f);
+    }
+    // Handteil mit fünf gespreizten Handschwingen
+    const hand = new THREE.Group();
+    hand.position.set(0.47, 0, -0.02);
+    rolle.add(hand);
+    const handDecke = schatten(new THREE.Mesh(ei(0.5, 1), feder));
+    handDecke.scale.set(0.32, 0.07, 0.28);
+    handDecke.position.set(0.12, 0.004, -0.03);
+    hand.add(handDecke);
+    const schwingen = [];
+    for (let i = 0; i < 5; i++) {
+      const f = federStueck(0.38 - i * 0.03, 0.1, tief);
+      f.position.set(0.16 + i * 0.015, -0.006, 0.02 - i * 0.05);
+      f.rotation.y = 0.05 + i * 0.17;
+      hand.add(f);
+      schwingen.push(f);
+    }
+    rumpf.add(wurzel);
+    fluegel.push({ seite, schlag, gier, rolle, hand, schwingen });
   }
 
   // Schwanz: ein Fächer, beim Raben keilförmig
@@ -181,12 +214,18 @@ export function bewegeRabe(rabe, modus, t, dt, laune) {
       schwanzWippen = pick * 0.15;
       break;
     }
-    case 'fliegen':
+    case 'fliegen': {
       ausbreiten = 1;
-      schlagen = Math.sin(t * 9 * tempo);
-      rumpfNeigung = 0.1;
-      kopfNeigung = -0.1;
+      // Steigt er, schlägt er kräftig. Fliegt er geradeaus, gleitet er und schlägt nur ab und zu.
+      const steigt = (rabe.position.y - (ud.letzteHoehe ?? rabe.position.y)) / Math.max(dt, 0.001);
+      ud.letzteHoehe = rabe.position.y;
+      ud.kraft = weich(ud.kraft ?? 1, Math.abs(steigt) > 0.3 ? 1 : 0.35 + 0.65 * Math.max(0, Math.sin(t * 0.9)) ** 6, 2);
+      ud.flugPhase = (ud.flugPhase ?? 0) + dt * 7.5 * tempo * (0.6 + 0.4 * ud.kraft);
+      schlagen = Math.sin(ud.flugPhase) * ud.kraft;
+      rumpfNeigung = 0.08 - schlagen * 0.04;
+      kopfNeigung = -0.12;
       break;
+    }
     default:
       kopfNeigung = blick.neig;
       kopfDrehung = blick.dreh;
@@ -209,9 +248,23 @@ export function bewegeRabe(rabe, modus, t, dt, laune) {
 
   for (const a of augen) a.scale.y = weich(a.scale.y, augenZu ? 0.1 : 1, 25);
 
+  // Flügel: zusammengelegt liegen sie flach am Körper und zeigen nach hinten, ausgebreitet bilden sie eine breite Fläche
+  ud.offen = weich(ud.offen ?? 0, ausbreiten, 5);
+  const offen = ud.offen, zu = 1 - offen;
   for (const f of fluegel) {
-    f.schwenk.rotation.y = weich(f.schwenk.rotation.y, f.seite * ausbreiten * 1.35, 5);
-    f.schlag.rotation.z = weich(f.schlag.rotation.z, f.seite * (ausbreiten ? 0.15 + schlagen * 0.7 : 0.02), 14);
+    f.gier.rotation.y = zu * 1.5;
+    f.rolle.rotation.x = zu * -1.45;
+    f.gier.position.x = zu * 0.1;
+    f.gier.rotation.z = zu * -0.12;
+    const hoch = offen * (0.12 + schlagen * 0.62);
+    f.schlag.rotation.z = weich(f.schlag.rotation.z, hoch, 16);
+    f.schlag.rotation.x = offen * schlagen * 0.08;
+    // das Handteil schwingt hinterher und knickt beim Zusammenlegen ein
+    const nachschwingen = offen * Math.sin((ud.flugPhase ?? t * 7) - 0.9) * 0.3 * (modus === 'fliegen' ? (ud.kraft ?? 1) : 0.6);
+    f.hand.rotation.z = weich(f.hand.rotation.z, nachschwingen, 16);
+    f.hand.rotation.y = zu * 0.25;
+    // zusammengelegt liegen die Schwungfedern übereinander, ausgebreitet spreizen sie sich wie Finger
+    f.schwingen.forEach((s, i) => { s.rotation.y = 0.05 + i * (0.03 + 0.14 * offen); });
   }
 
   beine.forEach((b, i) => {
