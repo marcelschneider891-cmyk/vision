@@ -335,7 +335,7 @@ function neueStrecke(eintrag) {
   const modus = MODUS[aktivitaet] ?? 'stehen';
   const ort = Array.isArray(eintrag?.ort) ? eintrag.ort : [0, 0];
   const vorOrt = Array.isArray(eintrag?.vorOrt) ? eintrag.vorOrt : ort;
-  const tempo = 0.55 + ((zustand.gefuehle ?? {}).energie ?? 60) / 140;
+  const tempo = 1; // feste Geschwindigkeit, damit sich sein Weg nicht bei jeder Gefühlsänderung neu berechnet
   const start = eintrag?.zeit ?? Date.now();
   const zufall = zufallsQuelle(samen(`${eintrag?.ab}|${aktivitaet}|${ort}|${new Date(start).toDateString()}|${weltVersion}`));
   const segmente = [];
@@ -806,7 +806,7 @@ setInterval(aktualisierePlan, 20 * 1000);
 
 // engine/start.js meldet, wenn Vision etwas Neues gemacht hat: Welt und offenes Panel sofort neu aufbauen.
 addEventListener('vision-neu', async () => {
-  weltStand = ''; // auch geänderte Dinge neu laden, nicht nur neue
+  // Die Welt wird nur neu gebaut, wenn sich world/welt.json wirklich geändert hat (baueWelt vergleicht selbst)
   await ladeAlles();
   if (offenesPanel && offenesPanel !== 'chat') {
     const name = offenesPanel;
@@ -835,6 +835,7 @@ function passeQualitaetAn(dtEcht) {
   sonne.shadow.map = null;
 }
 
+let sichtAbstand = 999;
 const sichtStrahl = new THREE.Ray();
 const sichtTreffer = new THREE.Vector3();
 const echteKameraPos = new THREE.Vector3();
@@ -884,7 +885,10 @@ function schleife() {
     if (b.containsPoint(steuerung.target)) continue;
     if (sichtStrahl.intersectBox(b, sichtTreffer)) frei = Math.min(frei, sichtTreffer.distanceTo(steuerung.target));
   }
-  if (frei < kameraAbstand) kamera.position.copy(steuerung.target).addScaledVector(sichtStrahl.direction, Math.max(1.2, frei - 0.4));
+  // sofort heran, wenn etwas im Weg ist, aber nur langsam wieder zurück: so springt die Kamera nicht hin und her
+  const sichtZiel = frei < kameraAbstand ? Math.max(1.2, frei - 0.4) : kameraAbstand;
+  sichtAbstand = sichtZiel < sichtAbstand ? sichtZiel : sichtAbstand + (sichtZiel - sichtAbstand) * Math.min(1, dt * 1.5);
+  if (sichtAbstand < kameraAbstand - 0.01) kamera.position.copy(steuerung.target).addScaledVector(sichtStrahl.direction, sichtAbstand);
   renderer.render(szene, kamera);
   positioniereBlase();
   kamera.position.copy(echteKameraPos);

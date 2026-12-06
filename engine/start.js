@@ -21,25 +21,29 @@ document.head.append(stil);
 await import(`./main.js?v=${V}`);
 
 // ---------- Selbst aktualisieren ----------
-// Alle 20 Sekunden fragen wir GitHub Pages nur nach dem „Fingerabdruck“ (ETag) einiger Dateien. Das ist winzig.
-// Ändern sich Visions Daten, wird die Welt sofort neu aufgebaut, ohne die Seite neu zu laden.
-// Ändert sich die Technik (engine/…), muss die Seite neu geladen werden.
+// Wichtig: GitHub Pages gibt bei jeder Veröffentlichung ALLEN Dateien einen neuen Zeitstempel, auch unveränderten.
+// Darum vergleichen wir den echten Inhalt (Daten) bzw. die Dateigröße (Technik), nicht den Zeitstempel.
+// - Visions Daten geändert: Die Welt aktualisiert sich sofort, ohne Neuladen (Ereignis "vision-neu").
+// - Visions Technik geändert: Während man die Seite benutzt, wird NIE automatisch neu geladen.
+//   Es erscheint nur ein Hinweis zum Antippen. Erst wenn man später zur Seite zurückkommt, lädt sie sich neu.
 const DATEN = ['vision/zustand.json', 'world/welt.json', 'werke/werke.json', 'projekte/projekte.json', 'vision/tagebuch.json', 'vision/wunschliste.md'];
 const TECHNIK = ['index.html', 'engine/main.js', 'engine/rabe.js', 'engine/musik.js', 'engine/stil.css', 'engine/chat.js', 'engine/einstellungen.js', 'engine/werkstoffe.js', 'engine/gottmodus.js'];
 
-async function abdruck(pfade) {
+async function inhalt(pfade) {
+  const teile = await Promise.all(pfade.map(async (pfad) => {
+    const r = await fetch(`${basis}${pfad}?v=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error(`${pfad}: ${r.status}`);
+    return r.text();
+  }));
+  return teile.join('\u0000');
+}
+async function groessen(pfade) {
   const teile = await Promise.all(pfade.map(async (pfad) => {
     const r = await fetch(`${basis}${pfad}?v=${Date.now()}`, { method: 'HEAD', cache: 'no-store' });
-    return `${pfad}:${r.status}:${r.headers.get('ETag') ?? r.headers.get('Last-Modified') ?? r.headers.get('Content-Length')}`;
+    if (!r.ok) throw new Error(`${pfad}: ${r.status}`);
+    return `${pfad}:${r.headers.get('Content-Length')}`;
   }));
   return teile.join('|');
-}
-
-function beschaeftigt() {
-  return Boolean(
-    document.querySelector('#panel:not([hidden]), #betrachter:not([hidden])') ||
-    document.body.dataset.ton === 'an'
-  );
 }
 
 let hinweis = null;
@@ -47,36 +51,47 @@ function zeigeHinweis() {
   if (hinweis) return;
   hinweis = document.createElement('button');
   hinweis.className = 'neu-hinweis';
-  hinweis.textContent = 'Vision hat etwas Neues gemacht · antippen';
+  hinweis.textContent = 'Vision hat seine Welt-Technik verbessert · antippen zum Laden';
   hinweis.addEventListener('click', () => location.reload());
   document.body.append(hinweis);
 }
 
-let technikNeu = false;
-function vielleichtNeuLaden() {
-  if (!technikNeu || document.hidden) return; // versteckt: beim nächsten Hinschauen
-  if (beschaeftigt()) zeigeHinweis();
-  else location.reload();
-}
-
 let datenStand = null;
 let technikStand = null;
-let pruefeLaeuft = false;
-async function pruefe() {
-  if (pruefeLaeuft || document.hidden) return;
-  pruefeLaeuft = true;
+let technikKandidat = null;
+let technikNeu = false;
+let warVersteckt = false;
+
+async function pruefeDaten() {
+  if (document.hidden) return;
   try {
-    const [daten, technik] = await Promise.all([abdruck(DATEN), abdruck(TECHNIK)]);
-    if (technikStand !== null && technik !== technikStand) { technikNeu = true; vielleichtNeuLaden(); }
+    const daten = await inhalt(DATEN);
     if (datenStand !== null && daten !== datenStand) window.dispatchEvent(new Event('vision-neu'));
     datenStand = daten;
-    technikStand = technik;
   } catch { /* nächstes Mal */ }
-  pruefeLaeuft = false;
 }
-pruefe();
-setInterval(pruefe, 20 * 1000);
-// Kommt man zurück zur Seite (Handy entsperrt, Tab gewechselt), sofort nachschauen
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { pruefe(); vielleichtNeuLaden(); } });
-window.addEventListener('pageshow', () => pruefe());
-window.addEventListener('focus', () => pruefe());
+async function pruefeTechnik() {
+  if (document.hidden) return;
+  try {
+    const technik = await groessen(TECHNIK);
+    if (technikStand === null) { technikStand = technik; return; }
+    if (technik === technikStand) { technikKandidat = null; return; }
+    // erst glauben, wenn es zweimal hintereinander so aussieht
+    if (technikKandidat === technik) { technikNeu = true; zeigeHinweis(); }
+    technikKandidat = technik;
+  } catch { /* nächstes Mal */ }
+}
+
+pruefeDaten();
+pruefeTechnik();
+setInterval(pruefeDaten, 20 * 1000);
+setInterval(pruefeTechnik, 60 * 1000);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { warVersteckt = true; return; }
+  // Zurück auf der Seite: Ist neue Technik da und läuft gerade nichts, jetzt neu laden
+  const beschaeftigt = document.querySelector('#panel:not([hidden]), #betrachter:not([hidden])') ||
+    document.body.dataset.ton === 'an' || document.body.dataset.gott === 'an';
+  if (warVersteckt && technikNeu && !beschaeftigt) { location.reload(); return; }
+  pruefeDaten();
+  pruefeTechnik();
+});
