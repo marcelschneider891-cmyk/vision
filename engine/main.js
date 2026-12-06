@@ -115,6 +115,34 @@ async function baueWelt(welt) {
       console.warn(`Schöpfung "${eintrag.id}" konnte nicht gebaut werden:`, fehler);
     }
   }
+  sammleHindernisse();
+}
+
+// Visions Körper kann nicht durch Dinge hindurchgehen. Flache Dinge (Böden, Wege) und
+// Dinge mit "begehbar": true in welt.json sind keine Hindernisse.
+let hindernisse = [];
+const KOERPER = 0.62; // Schnabel und Schwanz ragen weit über die Füße hinaus
+function sammleHindernisse() {
+  hindernisse = [];
+  schoepfungen.updateMatrixWorld(true);
+  for (const o of schoepfungen.children) {
+    if (o.userData.eintrag?.begehbar) continue;
+    const b = new THREE.Box3().setFromObject(o);
+    if (b.isEmpty()) continue;
+    const groesse = b.getSize(new THREE.Vector3());
+    if (b.max.y < 0.25 || b.min.y > 1.1 || groesse.x > 40 || groesse.z > 40) continue;
+    hindernisse.push(b);
+  }
+}
+function ausweichen(p, hoehe) {
+  for (const b of hindernisse) {
+    if (hoehe > b.max.y) continue;
+    const x0 = b.min.x - KOERPER, x1 = b.max.x + KOERPER, z0 = b.min.z - KOERPER, z1 = b.max.z + KOERPER;
+    if (p.x <= x0 || p.x >= x1 || p.z <= z0 || p.z >= z1) continue;
+    const abst = [p.x - x0, x1 - p.x, p.z - z0, z1 - p.z];
+    const m = Math.min(...abst);
+    if (m === abst[0]) p.x = x0; else if (m === abst[1]) p.x = x1; else if (m === abst[2]) p.z = z0; else p.z = z1;
+  }
 }
 
 // ---------- Verhalten ----------
@@ -230,6 +258,7 @@ function verhalte(t, dt) {
     rabe.userData.streckenBis = t + 1.3;
   }
 
+  if (!fliegt) ausweichen(ziel, 0);
   const weg = new THREE.Vector3(ziel.x - rabe.position.x, 0, ziel.z - rabe.position.z);
   const abstand = weg.length();
   let modus = gewollt;
@@ -258,6 +287,7 @@ function verhalte(t, dt) {
       if (wanderPause < 0) { wanderPause = 1.5 + Math.random() * 3.5; neuesWanderziel(aktuellerPlan.ort); }
     }
   }
+  ausweichen(rabe.position, rabe.position.y);
   zeigeZzz(modus === 'schlafen', t);
 
   if (modus === 'gehen' || modus === 'fliegen') {

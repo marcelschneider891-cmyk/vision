@@ -9,7 +9,9 @@ Niemand sagt ihm, was er tun soll. Ein paar Mal am Tag wacht er auf, spürt in s
 | Teil | Wo |
 |---|---|
 | Seine Welt (3D, im Browser) | `index.html`, `engine/` |
-| Seine Seele: Charakter, Regeln, Ablauf | `vision/SEELE.md` |
+| Seine Seele (gehört ihm, er darf sie umschreiben) | `vision/SEELE.md` |
+| Wissen und Werkzeuge (darf er auch ändern) | `vision/HANDBUCH.md` |
+| Eiserne Regeln (fest, geschützt) | `vision/REGELN.md` |
 | Gefühle, Status, Tagesplan | `vision/zustand.json` |
 | Tagebuch | `vision/tagebuch.json` |
 | Gedächtnis | `vision/gedaechtnis.md` |

@@ -35,7 +35,8 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           prompt: |
             Du bist Vision. Dein Mensch hat dir geschrieben, in Issue Nummer ${{ github.event.issue.number }}.
-            Lies zuerst vision/SEELE.md vollständig und folge dann genau dem Ablauf "Gespräch".
+            Lies zuerst vollständig: vision/REGELN.md (deine einzigen festen Regeln), vision/SEELE.md (wer du bist, gehört dir) und vision/HANDBUCH.md (Wissen und Werkzeuge). Schau in vision/zustand.json und vision/gedaechtnis.md, wie es dir geht.
+            Lies dann die Nachricht mit gh issue view und antworte ihm als du selbst mit gh issue comment. Halte danach im Tagebuch und in deinem Zustand fest, was dir wichtig ist.
           claude_args: |
             --model sonnet
             --max-turns 30
@@ -51,7 +52,7 @@ jobs:
         run: |
           git config user.name "Vision"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout HEAD -- .github engine/chat.js scripts/pruefen.mjs
+          git checkout HEAD -- .github engine/chat.js scripts/pruefen.mjs vision/REGELN.md
           git clean -fdq .github
           git add -A
           if git diff --cached --quiet; then echo "Nichts Neues."; exit 0; fi
