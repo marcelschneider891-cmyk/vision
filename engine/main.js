@@ -2,22 +2,29 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { erzeugeRabe, bewegeRabe } from './rabe.js';
-import { spieleStueck } from './musik.js';
+import { spieleStueck, weckeTon } from './musik.js';
 import { REPO_ERSATZ } from './einstellungen.js';
 import { einrichtenChat, zeigeChat, stoppeChat } from './chat.js';
 
 // ---------- Daten laden ----------
-const frisch = (pfad) => `${pfad}${pfad.includes('?') ? '&' : '?'}v=${Date.now()}`;
+// Pfade sind immer vom Hauptordner aus gemeint (z. B. "vision/zustand.json").
+// engine/start.js legt fest, von wo geladen wird: genau Visions neuester Stand, nie veraltet.
+const BASIS = window.VISION_BASIS || new URL('./', location.href).href;
+const FESTER_STAND = Boolean(window.VISION_SHA);
+const frisch = (pfad) => {
+  const url = new URL(pfad, BASIS).href;
+  return FESTER_STAND ? url : `${url}${url.includes('?') ? '&' : '?'}v=${Date.now()}`;
+};
 async function ladeJSON(pfad, ersatz) {
   try {
-    const r = await fetch(frisch(pfad), { cache: 'no-store' });
+    const r = await fetch(frisch(pfad), { cache: FESTER_STAND ? 'default' : 'no-store' });
     if (!r.ok) return ersatz;
     return await r.json();
   } catch { return ersatz; }
 }
 async function ladeText(pfad, ersatz = '') {
   try {
-    const r = await fetch(frisch(pfad), { cache: 'no-store' });
+    const r = await fetch(frisch(pfad), { cache: FESTER_STAND ? 'default' : 'no-store' });
     return r.ok ? await r.text() : ersatz;
   } catch { return ersatz; }
 }
@@ -117,7 +124,7 @@ async function baueWelt(welt) {
   animierte = [];
   for (const eintrag of welt.objekte ?? []) {
     try {
-      const modul = await import(frisch(`../world/${eintrag.datei}`));
+      const modul = await import(frisch(`world/${eintrag.datei}`));
       const objekt = await modul.default(THREE, hilfe);
       if (!objekt) continue;
       const [x = 0, y = 0, z = 0] = eintrag.position ?? [];
@@ -404,7 +411,7 @@ let offenesPanel = null;
 async function oeffnePanel(name) {
   if (offenesPanel === name) { schliessePanel(); return; }
   stoppeChat();
-  document.querySelectorAll('.leiste button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.panel === name)));
+  document.querySelectorAll('.leiste button[data-panel]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.panel === name)));
   offenesPanel = name;
   $('panel').hidden = false;
   $('panel-titel').textContent = TITEL[name];
@@ -420,9 +427,9 @@ function schliessePanel() {
   stoppeChat();
   offenesPanel = null;
   $('panel').hidden = true;
-  document.querySelectorAll('.leiste button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+  document.querySelectorAll('.leiste button[data-panel]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
 }
-document.querySelectorAll('.leiste button').forEach((b) => b.addEventListener('click', () => oeffnePanel(b.dataset.panel)));
+document.querySelectorAll('.leiste button[data-panel]').forEach((b) => b.addEventListener('click', () => oeffnePanel(b.dataset.panel)));
 $('panel-zu').addEventListener('click', schliessePanel);
 
 let laufendesStueck = null;
@@ -495,6 +502,37 @@ async function ladeAlles() {
 }
 
 einrichtenChat(repo(), (neu) => { document.querySelector('#sprechen .neu').hidden = !neu; });
+
+// ---------- Ton: Visions Musik läuft in seiner Welt ----------
+let tonAn = false;
+let tonStueck = null;
+let tonTimer = null;
+let tonNummer = 0;
+async function naechstesStueck() {
+  if (!tonAn) return;
+  const musik = (await ladeJSON('werke/werke.json', [])).filter((w) => w.typ === 'musik');
+  if (!musik.length) { setzeStatus('Vision hat noch keine Musik gemacht.'); schalteTon(false); return; }
+  const werk = musik[tonNummer++ % musik.length];
+  const stueck = await ladeJSON(`werke/${werk.datei}`, null);
+  if (!tonAn || !stueck) return;
+  tonStueck = spieleStueck(stueck);
+  setzeStatus(`♪ „${werk.titel ?? werk.id}“, komponiert von Vision`);
+  tonTimer = setTimeout(naechstesStueck, (tonStueck.dauer + 6) * 1000);
+}
+function schalteTon(an) {
+  tonAn = an;
+  document.body.dataset.ton = an ? 'an' : '';
+  $('ton').setAttribute('aria-pressed', String(an));
+  $('ton').textContent = an ? '♪ Ton an' : '♪ Ton';
+  clearTimeout(tonTimer);
+  if (tonStueck) { tonStueck.stopp(); tonStueck = null; }
+  if (an) naechstesStueck();
+  else { aktuellerPlan = null; aktualisierePlan(); }
+}
+$('ton').addEventListener('click', () => {
+  if (!tonAn) weckeTon(); // direkt im Klick, sonst bleibt das Handy stumm
+  schalteTon(!tonAn);
+});
 
 await ladeAlles();
 const startOrt = aktuellerPlan?.ort ?? [0, 0];

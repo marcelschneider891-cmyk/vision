@@ -339,3 +339,21 @@ a.werk { text-decoration: none; }
 .anleitung a { color: var(--tinte); }
 .klein { font-size: 12px; color: var(--grau); margin: 0 0 8px; }
 .schluessel-zeile { display: flex; gap: 8px; }
+
+/* ---------- Ton-Knopf und Hinweis auf Neues ---------- */
+#ton[aria-pressed="true"] { background: #2a7fff; border-color: #2a7fff; color: #fff; }
+.neu-hinweis {
+  position: fixed;
+  top: max(64px, calc(env(safe-area-inset-top) + 56px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  font: 500 13px var(--ui);
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 0;
+  background: #2a7fff;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(42, 127, 255, 0.3);
+  cursor: pointer;
+}

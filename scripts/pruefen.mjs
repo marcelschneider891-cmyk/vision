@@ -93,7 +93,7 @@ function durchsuche(ordner) {
       durchsuche(pfad);
     } else if (/\.(js|mjs|html|svg|json)$/.test(eintrag.name)) {
       const normal = pfad.replace(/\\/g, '/');
-      if (normal === 'engine/chat.js' || normal === 'scripts/pruefen.mjs') continue;
+      if (['engine/chat.js', 'engine/start.js', 'scripts/pruefen.mjs'].includes(normal)) continue;
       if (VERBOTEN.test(readFileSync(pfad, 'utf8'))) {
         fehler.push(`${normal}: darf keinen Browser-Speicher und keine GitHub-API benutzen (das ist nur für den Chat erlaubt)`);
       }
@@ -105,7 +105,7 @@ durchsuche('.');
 // Technik
 for (const datei of readdirSync('engine').filter((d) => d.endsWith('.js'))) syntax(join('engine', datei));
 if (!existsSync('index.html')) fehler.push('index.html fehlt');
-else if (!readFileSync('index.html', 'utf8').includes('engine/main.js')) warnungen.push('index.html lädt engine/main.js nicht mehr');
+else if (!readFileSync('index.html', 'utf8').includes('engine/start.js')) fehler.push('index.html muss engine/start.js laden (der Startlader sorgt dafür, dass immer der neueste Stand zu sehen ist)');
 
 for (const w of warnungen) console.log(`Hinweis: ${w}`);
 if (fehler.length) {

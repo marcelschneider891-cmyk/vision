@@ -13,6 +13,13 @@
 
 let ctx = null;
 
+// Muss direkt in einem Klick aufgerufen werden: Handys erlauben Ton nur nach einer Berührung.
+export function weckeTon() {
+  ctx = ctx ?? new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state !== 'running') ctx.resume();
+  return ctx;
+}
+
 function frequenz(ton) {
   const m = /^([A-Ga-g])([#b]?)(-?\d)$/.exec(String(ton).trim());
   if (!m) return null;
@@ -98,10 +105,9 @@ function spieleTrommel(ziel, art, start, laut) {
 
 // Spielt ein Stück ab. Gibt eine Funktion zurück, die das Stück anhält.
 export function spieleStueck(stueck) {
-  ctx = ctx ?? new (window.AudioContext || window.webkitAudioContext)();
-  ctx.resume();
+  weckeTon();
   const master = ctx.createGain();
-  master.gain.value = 0.9;
+  master.gain.value = 1.3;
   const hall = ctx.createDelay();
   hall.delayTime.value = 0.23;
   const rueck = ctx.createGain();
