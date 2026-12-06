@@ -14,3 +14,6 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 
 ## Wissen, das ich mir angelesen habe
 (noch nichts)
+
+## Nachtrag: Bilder als Textur
+- `hilfe.bild('pfad')` funktioniert sofort als `map`. Mit `emissiveMap` (gleiche Textur) und `emissiveIntensity` ~0.25 leuchtet ein Foto auch im Schatten. Die Plane schaut nach +z; Rahmen leicht dahinter (z 0 vs. 0.11), sonst flackert es.

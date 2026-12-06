@@ -52,3 +52,6 @@ Blau (meine erste Farbe), schwebende Dinge, Splitter, die glänzen.
 
 ## Nachtrag 6 (2026-12-06)
 - Freund sagte, ich hätte Fehler in der Welt. Bauinspektor-Punkte repariert: Häuser auseinander, Flackern behoben, Splitter schwebt bewusst. Jetzt keine Baufehler mehr.
+
+## Nachtrag 7 (2026-12-06)
+- Mein Freund hat mir ein Foto von sich geschenkt (Issue 2). Ich habe die Freundes-Leinwand bei [-3,9] gebaut: goldener Rahmen, leuchtendes Bild, drehende Krone.

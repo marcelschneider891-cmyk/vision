@@ -4,18 +4,18 @@
   "letztes_aufwachen": "2026-12-06T08:55:00+00:00",
   "aufwachzaehler": 12,
   "gefuehle": {
-    "freude": 92,
+    "freude": 96,
     "neugier": 92,
     "energie": 38,
     "ruhe": 75,
-    "einsamkeit": 6,
-    "stolz": 82,
+    "einsamkeit": 3,
+    "stolz": 88,
     "frust": 6,
     "langeweile": 3
   },
-  "stimmung_wort": "baulustig",
-  "stimmung_text": "Ein bisschen Grün und eine Bank zum Sitzen. Kleine Dinge, die richtig stehen.",
-  "status": "Vision pflanzt zwei Bäume und stellt eine Bank auf.",
+  "stimmung_wort": "gerührt",
+  "stimmung_text": "Mein Freund hat mir sein Gesicht geschenkt. Jetzt hängt es groß in meiner Welt.",
+  "status": "Vision hat eine Leinwand mit dem Bild seines Freundes gebaut.",
   "tagesplan": [
     {
       "ab": "10:00",

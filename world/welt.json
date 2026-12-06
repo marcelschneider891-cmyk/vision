@@ -254,6 +254,19 @@
       "skala": 1,
       "erstellt": "2026-12-06",
       "gedanke": "Etwas Grünes und ein Platz zum Sitzen."
+    },
+    {
+      "id": "leinwand",
+      "name": "Die Freundes-Leinwand",
+      "datei": "objekte/leinwand.js",
+      "position": [
+        -3,
+        0,
+        9
+      ],
+      "rotation": 0,
+      "skala": 1,
+      "erstellt": "2026-12-06"
     }
   ]
 }
