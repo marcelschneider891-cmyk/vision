@@ -83,6 +83,25 @@ if (projekte) {
   }
 }
 
+// Schutz für den Chat-Schlüssel: Nur engine/chat.js darf Browser-Speicher und die GitHub-API benutzen.
+const VERBOTEN = /localStorage|sessionStorage|indexedDB|document\.cookie|api\.github\.com|vision-chat-schluessel/;
+function durchsuche(ordner) {
+  for (const eintrag of readdirSync(ordner, { withFileTypes: true })) {
+    const pfad = join(ordner, eintrag.name);
+    if (eintrag.isDirectory()) {
+      if (['.git', 'node_modules', '.github'].includes(eintrag.name)) continue;
+      durchsuche(pfad);
+    } else if (/\.(js|mjs|html|svg|json)$/.test(eintrag.name)) {
+      const normal = pfad.replace(/\\/g, '/');
+      if (normal === 'engine/chat.js' || normal === 'scripts/pruefen.mjs') continue;
+      if (VERBOTEN.test(readFileSync(pfad, 'utf8'))) {
+        fehler.push(`${normal}: darf keinen Browser-Speicher und keine GitHub-API benutzen (das ist nur für den Chat erlaubt)`);
+      }
+    }
+  }
+}
+durchsuche('.');
+
 // Technik
 for (const datei of readdirSync('engine').filter((d) => d.endsWith('.js'))) syntax(join('engine', datei));
 if (!existsSync('index.html')) fehler.push('index.html fehlt');

@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { erzeugeRabe, bewegeRabe } from './rabe.js';
 import { spieleStueck } from './musik.js';
 import { REPO_ERSATZ } from './einstellungen.js';
+import { einrichtenChat, zeigeChat, stoppeChat } from './chat.js';
 
 // ---------- Daten laden ----------
 const frisch = (pfad) => `${pfad}${pfad.includes('?') ? '&' : '?'}v=${Date.now()}`;
@@ -351,21 +352,25 @@ const panels = {
   },
 };
 
-const TITEL = { gefuehle: 'Gefühle', tagebuch: 'Tagebuch', werke: 'Werke', projekte: 'Projekte', wuensche: 'Wunschliste' };
+const TITEL = { gefuehle: 'Gefühle', tagebuch: 'Tagebuch', werke: 'Werke', projekte: 'Projekte', wuensche: 'Wunschliste', chat: 'Mit Vision sprechen' };
 let offenesPanel = null;
 async function oeffnePanel(name) {
-  document.querySelectorAll('.leiste button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.panel === name)));
   if (offenesPanel === name) { schliessePanel(); return; }
+  stoppeChat();
+  document.querySelectorAll('.leiste button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.panel === name)));
   offenesPanel = name;
   $('panel').hidden = false;
   $('panel-titel').textContent = TITEL[name];
   const box = $('panel-inhalt');
-  box.replaceChildren(el('p', 'leer', '…'));
+  box.replaceChildren();
+  if (name === 'chat') { zeigeChat(box); return; }
+  box.append(el('p', 'leer', '…'));
   const neu = document.createElement('div');
   await panels[name](neu);
   if (offenesPanel === name) box.replaceChildren(...neu.childNodes);
 }
 function schliessePanel() {
+  stoppeChat();
   offenesPanel = null;
   $('panel').hidden = true;
   document.querySelectorAll('.leiste button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
@@ -442,10 +447,7 @@ async function ladeAlles() {
   aktualisierePlan();
 }
 
-const r = repo();
-$('sprechen').href = r
-  ? `https://github.com/${r}/issues/new?title=${encodeURIComponent('Nachricht an Vision')}`
-  : '#';
+einrichtenChat(repo(), (neu) => { document.querySelector('#sprechen .neu').hidden = !neu; });
 
 await ladeAlles();
 const startOrt = aktuellerPlan?.ort ?? [0, 0];

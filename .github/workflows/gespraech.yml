@@ -42,13 +42,18 @@ jobs:
             --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,WebSearch,WebFetch,Bash(node scripts/pruefen.mjs),Bash(date),Bash(date:*),Bash(ls:*),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh issue comment:*)"
 
       - name: Prüfen, ob die Welt heil ist
-        run: node scripts/pruefen.mjs
+        # Die Prüfung läuft immer in der gespeicherten Fassung, nicht in einer, die Vision verändert hat.
+        run: |
+          git show HEAD:scripts/pruefen.mjs > "$RUNNER_TEMP/pruefen.mjs"
+          node "$RUNNER_TEMP/pruefen.mjs"
 
       - name: Erinnerungen speichern
         run: |
           git config user.name "Vision"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- . ':!.github'
+          git checkout HEAD -- .github engine/chat.js scripts/pruefen.mjs
+          git clean -fdq .github
+          git add -A
           if git diff --cached --quiet; then echo "Nichts Neues."; exit 0; fi
           git commit -m "Vision hat dir geantwortet (#${{ github.event.issue.number }})"
           git pull --rebase origin main
