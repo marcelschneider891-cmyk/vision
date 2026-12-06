@@ -293,7 +293,7 @@ export function erzeugeHerz() {
     // Gefühle, die man ihm anmerkt
     for (const [schluessel, bedingung, text, regionen] of WARNUNGEN) {
       const an = bedingung(werte);
-      if (an && !L.gewarnt[schluessel]) merke('gefuehl', text, regionen, { blase: true });
+      if (an && !L.gewarnt[schluessel]) merke('gefuehl', text, regionen, { blase: true, lage: { voll: 'kopf' }[schluessel] ?? schluessel });
       L.gewarnt[schluessel] = an;
     }
 

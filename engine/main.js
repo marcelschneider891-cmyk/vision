@@ -216,11 +216,16 @@ const kaputteSchoepfungen = [];
 let hindernisse = [];
 let boeden = [];
 let sichtHindernisse = []; // alles Feste, auch Dächer: die Kamera soll nicht darin landen
+let sichtTeile = []; // dieselben Teile mit ihrem 3D-Körper, um sie durchsichtig zu machen, wenn sie Vision verdecken
+const verdeckt = new Set();
+const verblasst = new Map(); // Teil -> { original, kopie }
 const KOERPER = 0.5; // Schnabel und Schwanz ragen über die Füße hinaus
 function sammleHindernisse() {
   hindernisse = [];
   boeden = [];
   sichtHindernisse = [];
+  sichtTeile = [];
+  verblasst.clear();
   schoepfungen.updateMatrixWorld(true);
   for (const o of schoepfungen.children) {
     const begehbar = Boolean(o.userData.eintrag?.begehbar);
@@ -231,7 +236,7 @@ function sammleHindernisse() {
       const groesse = b.getSize(new THREE.Vector3());
       if (groesse.x > 60 || groesse.z > 60) return;
       if (b.max.y <= 0.3 && groesse.y < 0.3) { boeden.push(b); return; } // flach und niedrig: darauf laufen
-      if (Math.max(groesse.x, groesse.z) > 0.6 && groesse.y > 0.3) sichtHindernisse.push(b);
+      if (Math.max(groesse.x, groesse.z) > 0.6 && groesse.y > 0.3) { sichtHindernisse.push(b); sichtTeile.push({ box: b, teil }); }
       if (begehbar || b.max.y < 0.25 || b.min.y > 1.1) return;
       hindernisse.push(b);
     });
@@ -480,6 +485,8 @@ function zeigeZzz(an, t) {
 
 // Zum Nachprüfen: window.visionLage(zeit) sagt, wo Vision zu dieser Zeit ist (auf allen Geräten gleich)
 window.visionLage = (zeit = Date.now()) => (strecke ? lageZurZeit(zeit) : null);
+// Zum Nachprüfen: Abstand der Kamera zu Vision und wie viele Teile gerade durchsichtig sind
+window.visionKamera = () => ({ abstand: kamera.position.distanceTo(steuerung.target), durchsichtig: verblasst.size });
 
 function verhalte(t, dt) {
   const laune = zustand.gefuehle ?? {};
@@ -534,7 +541,7 @@ const panels = {
     if (gedanken.length) {
       box.append(el('h3', 'unterueberschrift', 'Was er gerade denkt'));
       const liste = el('ul', 'gedankenliste');
-      for (const g of gedanken) liste.append(el('li', '', g));
+      for (const g of gedanken) liste.append(el('li', '', typeof g === 'string' ? g : g.text ?? ''));
       box.append(liste);
       box.append(el('h3', 'unterueberschrift', 'Wie er sich fühlt'));
     }
@@ -628,7 +635,14 @@ const gehirn = erzeugeGehirn({
   leiter: () => berechneLeiter(seeleDaten),
   oeffne: (name) => oeffnePanel(name),
   // Gefühle aus dem Herzschlag zeigen sich als Denkblase, wenn gerade keine andere Blase da ist
-  beiGedanke: (text) => { if (!blaseArt && offenesPanel !== 'chat') zeigeBlase(text, 'denken', 7); },
+  // Hat Vision selbst einen Gedanken für diese Lage geschrieben (z. B. "wenn": "hunger"), nimmt er seinen eigenen
+  beiGedanke: (text, e) => {
+    if (blaseArt || offenesPanel === 'chat') return;
+    const eigene = e?.lage ? gedankenVorrat().filter((g) => g.wenn && [].concat(g.wenn).includes(e.lage)) : [];
+    const g = eigene.length ? eigene[Math.floor(Math.random() * eigene.length)].text : text;
+    gezeigteGedanken.set(g, performance.now());
+    zeigeBlase(kurz(g, 130), 'denken', 7);
+  },
   // Trifft Vision ein Wesen, sagt es etwas (oder die beiden reden miteinander)
   beiBegegnung: (e) => {
     const zeilen = Array.isArray(e.gespraech) ? e.gespraech : null;
@@ -848,21 +862,56 @@ beobachteVision(({ letzte, wach }) => {
 // Er denkt laut: einer seiner Gedanken aus zustand.json ("gedanken") oder seine Stimmung.
 // Von selbst ab und zu, und sofort, wenn man ihn antippt.
 let letzterGedanke = -1;
+// ---------- Gedanken ----------
+// Vision schreibt beim Aufwachen einen Vorrat an Gedanken (vision/zustand.json, "gedanken"). Ein Gedanke kann an eine
+// Lage gebunden sein ("wenn": z. B. "hunger", "muede", "allein", "langweilig", "kopf", "froh", "morgen", "abend",
+// "nacht", eine Aktivität wie "sitzen" oder die id eines Dings, bei dem er gerade ist). Gezeigt wird nur, was gerade
+// passt, und kein Gedanke kommt zweimal kurz hintereinander. Ist nichts Neues da, schweigt er lieber.
+const gezeigteGedanken = new Map(); // Text -> wann zuletzt gezeigt
+const GEDANKE_PAUSE = 45 * 60000;
+function gedankenVorrat() {
+  let liste = Array.isArray(zustand.gedanken) ? zustand.gedanken : [];
+  if (!liste.length && zustand.stimmung_text) liste = [zustand.stimmung_text];
+  return liste.map((g) => (typeof g === 'string' ? { text: g, wenn: null }
+    : g && typeof g.text === 'string' ? { text: g.text, wenn: g.wenn ?? null } : null)).filter((g) => g?.text?.trim());
+}
+function lageJetzt() {
+  const w = herz.jetzt().werte;
+  const lage = new Set([aktuellerPlan?.aktivitaet]);
+  if (w.satt < 35) lage.add('hunger');
+  if (w.energie < 28) lage.add('muede');
+  if (w.einsamkeit > 60) lage.add('allein');
+  if (w.langeweile > 60) lage.add('langweilig');
+  if (w.kopf > 75) lage.add('kopf');
+  if (w.freude > 75) lage.add('froh');
+  const h = new Date().getHours();
+  lage.add(h < 6 || h >= 21 ? 'nacht' : h < 11 ? 'morgen' : h < 17 ? 'tag' : 'abend');
+  for (const o of schoepfungen.children) {
+    const e = o.userData.eintrag;
+    if (e && Math.hypot(o.position.x - rabe.position.x, o.position.z - rabe.position.z) < 4) lage.add(e.id);
+  }
+  return lage;
+}
 function zeigeGedanke(angetippt = false) {
+  naechsterGedanke = performance.now() + 60000 + Math.random() * 90000;
   if (aktuellerPlan?.aktivitaet === 'schlafen') {
     if (angetippt) zeigeBlase('Zzz … (er schläft gerade)', 'denken', 4);
     return;
   }
-  const gedanken = Array.isArray(zustand.gedanken) ? zustand.gedanken.filter(Boolean) : [];
-  let gedanke = zustand.stimmung_text;
-  if (gedanken.length) {
-    let i = Math.floor(Math.random() * gedanken.length);
-    if (gedanken.length > 1 && i === letzterGedanke) i = (i + 1) % gedanken.length;
-    letzterGedanke = i;
-    gedanke = gedanken[i];
+  const lage = lageJetzt();
+  const jetzt = performance.now();
+  const passt = (g) => !g.wenn || [].concat(g.wenn).some((t) => lage.has(t));
+  const frisch = (g) => !gezeigteGedanken.has(g.text) || jetzt - gezeigteGedanken.get(g.text) > GEDANKE_PAUSE;
+  let auswahl = gedankenVorrat().filter((g) => passt(g) && frisch(g));
+  const genau = auswahl.filter((g) => g.wenn); // was genau zur Lage passt, kommt zuerst
+  if (genau.length) auswahl = genau;
+  if (!auswahl.length) {
+    if (angetippt) zeigeBlase('…', 'denken', 3); // er ist gerade still in Gedanken
+    return;
   }
-  if (gedanke) zeigeBlase(kurz(gedanke, 130), 'denken', angetippt ? 7 : 9);
-  naechsterGedanke = performance.now() + 30000 + Math.random() * 40000;
+  const g = auswahl[Math.floor(Math.random() * auswahl.length)];
+  gezeigteGedanken.set(g.text, jetzt);
+  zeigeBlase(kurz(g.text, 130), 'denken', angetippt ? 7 : 9);
 }
 setInterval(() => {
   const jetzt = performance.now();
@@ -956,6 +1005,32 @@ function passeSchattenAn(abstand) {
   c.updateProjectionMatrix();
 }
 
+// Durchsichtig machen, was die Sicht auf Vision versperrt (mit eigener Kopie des Materials, damit sonst nichts verblasst)
+function blendeVerdeckte(dt) {
+  for (const teil of verdeckt) {
+    if (verblasst.has(teil) || !teil.parent) continue;
+    const original = teil.material;
+    const kopiere = (m) => { const k = m.clone(); k.transparent = true; k.depthWrite = false; k.userData.zielDeckkraft = m.opacity ?? 1; return k; };
+    const kopie = Array.isArray(original) ? original.map(kopiere) : kopiere(original);
+    teil.material = kopie;
+    verblasst.set(teil, { original, kopie });
+  }
+  const schritt = Math.min(1, dt * 6);
+  for (const [teil, { original, kopie }] of verblasst) {
+    const ziel = verdeckt.has(teil) ? 0.22 : 1;
+    let fertig = true;
+    for (const m of Array.isArray(kopie) ? kopie : [kopie]) {
+      const voll = m.userData.zielDeckkraft ?? 1;
+      m.opacity += (ziel * voll - m.opacity) * schritt;
+      if (Math.abs(m.opacity - voll) > 0.02) fertig = false;
+    }
+    if (ziel === 1 && fertig) {
+      teil.material = original;
+      for (const m of Array.isArray(kopie) ? kopie : [kopie]) m.dispose();
+      verblasst.delete(teil);
+    }
+  }
+}
 let sichtAbstand = 999;
 let himmelBlick = 0;
 const sichtStrahl = new THREE.Ray();
@@ -1015,16 +1090,13 @@ function schleife() {
   sichtStrahl.direction.copy(kamera.position).sub(steuerung.target);
   const kameraAbstand = sichtStrahl.direction.length();
   sichtStrahl.direction.normalize();
-  let frei = kameraAbstand;
-  for (const b of sichtHindernisse) {
-    if (b.containsPoint(steuerung.target)) continue;
-    if (sichtStrahl.intersectBox(b, sichtTreffer)) frei = Math.min(frei, sichtTreffer.distanceTo(steuerung.target));
+  // Steht etwas zwischen Kamera und Vision, wird es halb durchsichtig. Der Zoom bleibt, wie man ihn eingestellt hat.
+  verdeckt.clear();
+  for (const s of sichtTeile) {
+    if (s.box.containsPoint(steuerung.target)) continue;
+    if (sichtStrahl.intersectBox(s.box, sichtTreffer) && sichtTreffer.distanceTo(steuerung.target) < kameraAbstand) verdeckt.add(s.teil);
   }
-  // zügig (aber gleitend) heran, wenn etwas im Weg ist, und nur langsam wieder zurück: so springt die Kamera nicht
-  const sichtZiel = frei < kameraAbstand ? Math.max(1.2, frei - 0.4) : kameraAbstand;
-  if (sichtAbstand > kameraAbstand) sichtAbstand = kameraAbstand;
-  sichtAbstand += (sichtZiel - sichtAbstand) * Math.min(1, dt * (sichtZiel < sichtAbstand ? 9 : 1.5));
-  if (sichtAbstand < kameraAbstand - 0.01) kamera.position.copy(steuerung.target).addScaledVector(sichtStrahl.direction, sichtAbstand);
+  blendeVerdeckte(dt);
   // Blick in den Himmel: nur die Kamera neigt sich (die Steuerung richtet sie jedes Bild neu aus, nichts schaukelt sich auf)
   if (himmelBlick > 0.001) kamera.rotateX(himmelBlick * himmelBlick * (3 - 2 * himmelBlick) * 1.05); // sanfter Übergang
   renderer.render(szene, kamera);

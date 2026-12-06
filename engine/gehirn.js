@@ -194,7 +194,7 @@ export function erzeugeGehirn({ herz, leiter, oeffne, beiGedanke, beiBegegnung }
     const neu = r.protokoll.filter((e) => e.zeit > gesehenBis && e.zeit <= Date.now());
     gesehenBis = Date.now();
     for (const e of neu) {
-      if (e.blase) beiGedanke?.(e.text);
+      if (e.blase) beiGedanke?.(e.text, e);
       if (e.art === 'begegnung') beiBegegnung?.(e);
     }
     let weg;
