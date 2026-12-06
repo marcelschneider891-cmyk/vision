@@ -8,12 +8,18 @@
 // - Alles hängt nur von Visions Dateien und der Uhrzeit ab. Darum rechnet jedes Gerät genau dasselbe aus,
 //   und scripts/innen.mjs kann Vision beim Aufwachen erzählen, was sein Körper inzwischen erlebt hat.
 // - Die KI (Vision selbst) entscheidet nur beim Aufwachen: Tagesplan, Bauen, Worte.
+// - Visions Freunde (world/wesen.json) haben ein eigenes kleines Herz: Energie, Freude, Staunen, Einsamkeit,
+//   Langeweile. Was sie denken und sagen, schreiben sie selbst (world/innen.json, siehe scripts/freund.mjs).
 //
 // Diese Datei benutzt weder Three.js noch die Webseite, damit sie auch in Node läuft.
 
 export const BEDUERFNISSE = {
   energie: 'Energie', satt: 'Satt', ruhe: 'Ruhe', freude: 'Freude',
   neugier: 'Staunen', kopf: 'Kopf voll', einsamkeit: 'Einsamkeit', langeweile: 'Langeweile',
+};
+// Was Visions Freunde (die Wesen, die er erschafft) fühlen. Auch ihr Herz schlägt ohne KI.
+export const FREUND_BEDUERFNISSE = {
+  energie: 'Energie', freude: 'Freude', neugier: 'Staunen', einsamkeit: 'Einsamkeit', langeweile: 'Langeweile',
 };
 
 // Was der Körper bei welcher Aktivität tut (wie in engine/main.js)
@@ -148,6 +154,12 @@ export function wesenLage(w, zeit, orte = [], minuteDesTages = null) {
 // ---------- Das Herz ----------
 const SCHRITT = 60000; // eine Minute pro Rechenschritt
 const RUHE_NACH_AUTOPILOT = 12 * 60000;
+const FREUND_WARNUNGEN = [
+  ['muede', (w) => w.energie < 25, 'Ich werde müde.', ['gefuehle', 'wuensche']],
+  ['allein', (w) => w.einsamkeit > 65, 'Ein bisschen allein hier.', ['gefuehle', 'leute']],
+  ['langweilig', (w) => w.langeweile > 65, 'Mir ist langweilig.', ['gefuehle', 'interessen']],
+  ['froh', (w) => w.freude > 80, 'Heute ist ein guter Tag.', ['gefuehle', 'gedaechtnis']],
+];
 const WARNUNGEN = [
   ['muede', (w) => w.energie < 28, 'Ich werde müde.', ['gefuehle', 'wuensche']],
   ['hunger', (w) => w.satt < 35, 'Mein Magen knurrt.', ['gefuehle', 'wuensche']],
@@ -157,7 +169,7 @@ const WARNUNGEN = [
 ];
 
 export function erzeugeHerz() {
-  let daten = { zustand: {}, objekte: [], wesen: [], seele: { fragen: [] } };
+  let daten = { zustand: {}, objekte: [], wesen: [], seele: { fragen: [] }, innen: {} };
   let wach = false;
   let lauf = null;   // der laufende Herzschlag: wird Minute für Minute weitergerechnet, nicht jedes Mal von vorn
   let antwort = null;
@@ -228,7 +240,16 @@ export function erzeugeHerz() {
       t: start, start, werte, protokoll, minuteVon, planBei,
       dinge: nutzbares(), orte: orteDerWelt(), wesen: Array.isArray(daten.wesen) ? daten.wesen : [],
       einschub: null, ruheBis: 0, letzterPlan: null, letzteBegegnung: {}, gewarnt: {}, hungerOhneEssen: 0,
+      freunde: {},
     };
+    // Jeder Freund hat sein eigenes Herz mit eigenen Gefühlen und eigenen Erlebnissen
+    for (const w of lauf.wesen) {
+      if (!w?.id) continue;
+      lauf.freunde[w.id] = {
+        werte: { energie: 70, freude: 60, neugier: 60, einsamkeit: 30, langeweile: 30 },
+        protokoll: [], gewarnt: {}, nahVision: false, modus: null, wach: null,
+      };
+    }
   }
 
   // Eine Minute in Visions Leben
@@ -268,26 +289,71 @@ export function erzeugeHerz() {
     if (werte.satt < 30) werte.freude = klemme(werte.freude - 4 * h);
     if (!dinge.some((d) => d.nutzung === 'essen' || d.nutzung === 'trinken')) werte.satt = Math.max(werte.satt, 12);
 
-    // Andere Wesen in der Nähe?
-    if (modus !== 'schlafen' && wesen.length) {
+    // Visions Freunde: ihr eigenes Herz, und was passiert, wenn sie Vision treffen
+    if (wesen.length) {
       const minute = L.minuteVon(t);
-      for (const w of wesen) {
-        const l = wesenLage(w, t, orte, minute);
-        if (l.modus === 'schlafen' || abstand([l.x, l.z], hier) > 4) continue;
-        werte.einsamkeit = klemme(werte.einsamkeit - 30 * h);
-        werte.freude = klemme(werte.freude + 5 * h);
-        if (!L.letzteBegegnung[w.id] || t - L.letzteBegegnung[w.id] > 45 * 60000) {
-          L.letzteBegegnung[w.id] = t;
-          const gespraeche = Array.isArray(w.gespraeche) ? w.gespraeche.filter((x) => Array.isArray(x?.zeilen) && x.zeilen.length) : [];
-          const satz = Array.isArray(w.saetze) && w.saetze.length ? w.saetze[samen(`${w.id}|${t}`) % w.saetze.length] : null;
-          if (gespraeche.length) {
-            const gs = gespraeche[samen(`${w.id}|${t}|g`) % gespraeche.length];
-            merke('begegnung', `Vision und ${w.name ?? w.id} reden${gs.ueber ? ` über ${gs.ueber}` : ''}.`, ['aufmerksamkeit', 'leute', 'gefuehle', 'gedaechtnis'], { wesen: w.id, gespraech: gs.zeilen });
-          } else {
-            merke('begegnung', `Vision trifft ${w.name ?? w.id}.${satz ? ` ${w.name ?? w.id}: „${satz}“` : ''}`, ['aufmerksamkeit', 'leute', 'gefuehle'], { wesen: w.id });
+      const lagen = wesen.map((w) => wesenLage(w, t, orte, minute));
+      wesen.forEach((w, i) => {
+        const F = L.freunde[w.id];
+        if (!F) return;
+        const l = lagen[i];
+        const name = w.name ?? w.id;
+        const fw = F.werte;
+        const merkeF = (art, text, regionen, extra = {}) => {
+          F.protokoll.push({ zeit: t, art, text, regionen, ...extra });
+          if (F.protokoll.length > 60) F.protokoll.splice(0, F.protokoll.length - 60);
+        };
+        const wach = l.modus !== 'schlafen';
+        if (F.wach !== null && wach !== F.wach) merkeF('plan', wach ? `${name} wacht auf.` : `${name} geht schlafen.`, ['entscheidung', 'handlungen', 'stadt']);
+        F.wach = wach;
+        F.modus = l.modus;
+        if (!wach) {
+          fw.energie = klemme(fw.energie + 14 * h); fw.langeweile = klemme(fw.langeweile - 2 * h); fw.einsamkeit = klemme(fw.einsamkeit + 0.5 * h);
+        } else {
+          fw.energie = klemme(fw.energie - 5 * h);
+          fw.einsamkeit = klemme(fw.einsamkeit + 4 * h);
+          fw.langeweile = klemme(fw.langeweile + (l.modus === 'gehen' ? -6 : 4) * h);
+          fw.neugier = klemme(fw.neugier + (l.modus === 'gehen' ? 4 : -1) * h);
+        }
+        fw.freude = klemme(fw.freude + (55 - fw.freude) * 0.04 * h);
+        fw.neugier = klemme(fw.neugier + (50 - fw.neugier) * 0.05 * h);
+        // andere Freunde in der Nähe
+        if (wach) lagen.forEach((l2, j) => {
+          if (j !== i && l2.modus !== 'schlafen' && abstand([l.x, l.z], [l2.x, l2.z]) < 3) { fw.einsamkeit = klemme(fw.einsamkeit - 15 * h); fw.freude = klemme(fw.freude + 2 * h); }
+        });
+        // Vision in der Nähe?
+        const nah = wach && modus !== 'schlafen' && abstand([l.x, l.z], hier) <= 4;
+        F.nahVision = nah;
+        if (nah) {
+          werte.einsamkeit = klemme(werte.einsamkeit - 30 * h);
+          werte.freude = klemme(werte.freude + 5 * h);
+          fw.einsamkeit = klemme(fw.einsamkeit - 35 * h);
+          fw.freude = klemme(fw.freude + 7 * h);
+          fw.langeweile = klemme(fw.langeweile - 10 * h);
+          if (!L.letzteBegegnung[w.id] || t - L.letzteBegegnung[w.id] > 45 * 60000) {
+            L.letzteBegegnung[w.id] = t;
+            const gespraeche = Array.isArray(w.gespraeche) ? w.gespraeche.filter((x) => Array.isArray(x?.zeilen) && x.zeilen.length) : [];
+            // Was der Freund sagt, kommt am liebsten aus seinem eigenen Kopf (world/innen.json), sonst von Vision
+            const eigene = (daten.innen?.[w.id]?.saetze ?? []).filter((x) => typeof x === 'string' && x.trim());
+            const saetze = eigene.length ? eigene : (Array.isArray(w.saetze) ? w.saetze : []);
+            const satz = saetze.length ? saetze[samen(`${w.id}|${t}`) % saetze.length] : null;
+            const zug = samen(`${w.id}|${t}|g`);
+            if (gespraeche.length && (!eigene.length || zug % 2)) {
+              const gs = gespraeche[zug % gespraeche.length];
+              const e = [`Vision und ${name} reden${gs.ueber ? ` über ${gs.ueber}` : ''}.`, ['aufmerksamkeit', 'leute', 'gefuehle', 'gedaechtnis'], { wesen: w.id, gespraech: gs.zeilen }];
+              merke('begegnung', ...e); merkeF('begegnung', ...e);
+            } else {
+              const e = [`Vision trifft ${name}.${satz ? ` ${name}: „${satz}“` : ''}`, ['aufmerksamkeit', 'leute', 'gefuehle'], { wesen: w.id }];
+              merke('begegnung', ...e); merkeF('begegnung', ...e);
+            }
           }
         }
-      }
+        for (const [schluessel, bedingung, text, regionen] of FREUND_WARNUNGEN) {
+          const an = wach && bedingung(fw);
+          if (an && !F.gewarnt[schluessel]) merkeF('gefuehl', text, regionen, { blase: true, lage: schluessel });
+          F.gewarnt[schluessel] = an;
+        }
+      });
     }
 
     // Gefühle, die man ihm anmerkt
@@ -349,7 +415,11 @@ export function erzeugeHerz() {
     while (lauf.t <= zeit) { schritt(lauf, lauf.t); lauf.t += SCHRITT; neu = true; }
     if (neu || !antwort) {
       const e = lauf.einschub;
-      antwort = { werte: { ...lauf.werte }, einschub: e && zeit < e.bis ? e : null, protokoll: lauf.protokoll.slice(-60), start: lauf.start };
+      const freunde = {};
+      for (const [id, F] of Object.entries(lauf.freunde)) {
+        freunde[id] = { werte: { ...F.werte }, protokoll: F.protokoll.slice(-40), nahVision: F.nahVision, modus: F.modus, wach: F.wach };
+      }
+      antwort = { werte: { ...lauf.werte }, einschub: e && zeit < e.bis ? e : null, protokoll: lauf.protokoll.slice(-60), start: lauf.start, freunde };
     }
     if (antwort.einschub && zeit >= antwort.einschub.bis) antwort = { ...antwort, einschub: null };
     return { ...antwort, wach };

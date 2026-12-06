@@ -601,6 +601,15 @@ body[data-gott="an"] .erlebnis-chips { display: none; }
   text-overflow: ellipsis;
 }
 .wesen-schild.redet { white-space: normal; border-radius: 14px; font: italic 13px var(--schrift); padding: 8px 12px; background: #fff; }
+.wesen-schild.denkt { background: rgba(255, 255, 255, 0.93); border-style: dashed; color: #4a4a4a; }
+.wesen-wahl { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+.wesen-wahl button { font: 13px var(--ui); padding: 5px 12px; border-radius: 999px; border: 1px solid var(--linie); background: transparent; color: inherit; cursor: pointer; }
+.wesen-wahl button[aria-pressed="true"] { background: var(--tinte); color: #fff; border-color: var(--tinte); }
+@media (min-width: 900px) {
+  .panel.voll .wesen-wahl button { border-color: #555; }
+  .panel.voll .wesen-wahl button[aria-pressed="true"] { background: #e8e2d4; color: #111; }
+}
+.freund-ich { font: italic 14px var(--schrift); margin: 0 0 10px; opacity: 0.9; }
 #panel:not([hidden]) ~ .erlebnis-chips { display: none; }
 /* Viele Knöpfe: lieber umbrechen als über den Schriftzug VISION schieben */
 @media (min-width: 641px) {

@@ -43,7 +43,19 @@ export function erzeugeWesen({ THREE, szene, hilfe, frisch, gueltig, bodenHoehe,
   // Was ein Wesen gerade sagt (z. B. bei einer Begegnung mit Vision)
   const sagt = new Map();
   function sage(id, text, sekunden = 8) {
-    sagt.set(id, { text, bis: performance.now() + sekunden * 1000 });
+    sagt.set(id, { text, bis: performance.now() + sekunden * 1000, art: 'redet' });
+  }
+  // Ein eigener Gedanke des Wesens (aus world/innen.json), als Denkblase über seinem Kopf
+  function denke(id, text, sekunden = 9) {
+    const da = sagt.get(id);
+    if (da && da.art === 'redet' && performance.now() < da.bis) return false; // Reden geht vor
+    sagt.set(id, { text, bis: performance.now() + sekunden * 1000, art: 'denkt' });
+    return true;
+  }
+  // Wo ist ein Wesen gerade, und was tut es?
+  function wo(id) {
+    const k = gruppe.children.find((c) => c.userData.wesen?.id === id);
+    return k ? { x: k.position.x, z: k.position.z, modus: k.userData.modus ?? null } : null;
   }
 
   const v = new THREE.Vector3();
@@ -76,12 +88,14 @@ export function erzeugeWesen({ THREE, szene, hilfe, frisch, gueltig, bodenHoehe,
       const sichtbar = v.z < 1 && (nah || redet);
       schild.hidden = !sichtbar;
       if (!sichtbar) continue;
-      const text = redet ? `${w.name ?? w.id}: ${rede.text}` : `${w.name ?? w.id}${lage.modus === 'schlafen' ? ' · schläft' : ''}`;
+      const denkt = redet && rede.art === 'denkt';
+      const text = denkt ? `${w.name ?? w.id} denkt: ${rede.text}` : redet ? `${w.name ?? w.id}: ${rede.text}` : `${w.name ?? w.id}${lage.modus === 'schlafen' ? ' · schläft' : ''}`;
       if (schild.textContent !== text) schild.textContent = text;
       schild.classList.toggle('redet', Boolean(redet));
+      schild.classList.toggle('denkt', Boolean(denkt));
       schild.style.transform = `translate(${((v.x + 1) / 2) * innerWidth}px, ${((1 - v.y) / 2) * innerHeight}px) translate(-50%, -100%)`;
     }
   }
 
-  return { baue, aktualisiere, sage, gruppe, anzahl: () => gruppe.children.length };
+  return { baue, aktualisiere, sage, denke, wo, gruppe, anzahl: () => gruppe.children.length };
 }

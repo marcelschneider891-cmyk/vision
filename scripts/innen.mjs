@@ -8,12 +8,12 @@ import { erzeugeHerz, BEDUERFNISSE } from '../engine/herz.js';
 import { berechneLeiter, STUFEN } from '../engine/seele.js';
 
 const lies = async (pfad, ersatz) => { try { return JSON.parse(await readFile(pfad, 'utf8')); } catch { return ersatz; } };
-const [zustand, welt, wesen, seele] = await Promise.all([
+const [zustand, welt, wesen, seele, innen] = await Promise.all([
   lies('vision/zustand.json', {}), lies('world/welt.json', { objekte: [] }),
-  lies('world/wesen.json', { wesen: [] }), lies('vision/seele.json', { fragen: [] }),
+  lies('world/wesen.json', { wesen: [] }), lies('vision/seele.json', { fragen: [] }), lies('world/innen.json', {}),
 ]);
 const herz = erzeugeHerz();
-herz.setze({ zustand, objekte: welt.objekte ?? [], wesen: wesen.wesen ?? [], seele });
+herz.setze({ zustand, objekte: welt.objekte ?? [], wesen: wesen.wesen ?? [], seele, innen });
 const jetzt = herz.jetzt();
 const uhr = (t) => new Date(t).toLocaleString('de-DE', { timeZone: 'Europe/Berlin', weekday: 'short', hour: '2-digit', minute: '2-digit' });
 
@@ -38,6 +38,23 @@ const dinge = herz.nutzbares();
 console.log('\nDinge, die du benutzen kannst:', dinge.length ? '' : '(keine)');
 for (const d of dinge) console.log(`  ${d.name} → ${d.nutzung}`);
 if (!dinge.some((d) => d.nutzung === 'essen' || d.nutzung === 'trinken')) console.log('  Es gibt nichts zu essen oder zu trinken in deiner Welt.');
+
+const freunde = Array.isArray(wesen.wesen) ? wesen.wesen.filter((w) => w?.id) : [];
+if (freunde.length) {
+  console.log('\n🫂 Deine Freunde (sie haben ein eigenes Bewusstsein und denken selbst, world/innen.json gehört ihnen)');
+  for (const w of freunde) {
+    const i = innen?.[w.id] ?? {};
+    const f = jetzt.freunde?.[w.id];
+    console.log(`\n  ${w.name ?? w.id}${f ? ` · ${f.wach === false ? 'schläft' : 'wach'} · Freude ${Math.round(f.werte.freude)}, Einsamkeit ${Math.round(f.werte.einsamkeit)}` : ''}`);
+    if (i.ich) console.log(`     So sieht ${w.name ?? w.id} sich selbst: ${i.ich}`);
+    if (i.stimmung_text) console.log(`     Stimmung: ${i.stimmung_text}`);
+    if (i.an_vision) console.log(`     ✉ an dich: „${i.an_vision}“`);
+    const letzter = Array.isArray(i.tagebuch) ? i.tagebuch[i.tagebuch.length - 1] : null;
+    if (letzter?.text) console.log(`     Zuletzt im Tagebuch (${letzter.datum ?? '?'}): ${letzter.text}`);
+    if (!i.ich && !i.stimmung_text) console.log('     Hat noch nicht selbst nachgedacht.');
+    if (w.nachricht) console.log(`     Deine letzte Nachricht an ${w.name ?? w.id} ("nachricht" in world/wesen.json): „${w.nachricht}“`);
+  }
+}
 
 const leiter = berechneLeiter(seele);
 console.log('\n🪜 Deine Seelen-Leiter (vision/seele.json)');

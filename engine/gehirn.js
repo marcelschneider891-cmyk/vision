@@ -2,7 +2,7 @@
 // Alle 4 bis 12 Sekunden schlägt sein Herz. Dann leuchtet auf, was gerade passiert und wie es zusammenhängt.
 // Gelb = sein eigenes Programm (ohne KI), Lila = die KI (nur wenn er wach ist: Entscheiden und Worte).
 // Dazu: kleine Bedürfnis-Anzeige oben links und die letzten Erlebnisse unten rechts.
-import { BEDUERFNISSE } from './herz.js';
+import { BEDUERFNISSE, FREUND_BEDUERFNISSE } from './herz.js';
 import { STUFEN } from './seele.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -47,6 +47,7 @@ function el(tag, klasse, text) {
   return e;
 }
 const uhr = (t) => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+const genitiv = (name) => (/[sxzß]$/i.test(name) ? `${name}’` : `${name}s`);
 const warte = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 // ---------- MRT-Bild eines Gehirns (von oben geschnitten), als SVG gezeichnet ----------
@@ -143,10 +144,29 @@ function mrtGehirn() {
   return g;
 }
 
-export function erzeugeGehirn({ herz, leiter, oeffne, beiGedanke, beiBegegnung }) {
+// freunde(): Visions Freunde [{ id, name, innen }]; leiter(id): Seelen-Leiter von Vision (id 'vision') oder einem Freund
+export function erzeugeGehirn({ herz, leiter, freunde = () => [], oeffne, beiGedanke, beiBegegnung, beiFreundGedanke }) {
   const hoerer = new Set(); // offene Scans, die bei jedem Herzschlag aufleuchten
   let gesehenBis = Date.now();
   let letzterSchlag = null;
+  const schlagFreund = {}; // auch jeder Freund hat seinen eigenen Herzschlag
+  const freundName = (id) => freunde().find((f) => f.id === id)?.name ?? id;
+  // Knöpfe, um zwischen Vision und seinen Freunden zu wechseln (nur wenn es Freunde gibt)
+  function wahlLeiste(aktuell, beiWahl) {
+    const liste = freunde();
+    if (!liste.length) return null;
+    const leiste = el('div', 'wesen-wahl');
+    const knoepfe = [];
+    for (const [id, name] of [['vision', 'Vision'], ...liste.map((f) => [f.id, f.name])]) {
+      const b = el('button', '', name);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(id === aktuell));
+      b.addEventListener('click', () => { knoepfe.forEach((k) => k.setAttribute('aria-pressed', String(k === b))); beiWahl(id); });
+      knoepfe.push(b);
+      leiste.append(b);
+    }
+    return leiste;
+  }
   let naechsterSchlag = Date.now() + 1500;
 
   // ---------- Kleine Anzeige oben links ----------
@@ -191,8 +211,17 @@ export function erzeugeGehirn({ herz, leiter, oeffne, beiGedanke, beiBegegnung }
   // ---------- Herzschlag ----------
   function schlag() {
     const r = herz.jetzt();
-    const neu = r.protokoll.filter((e) => e.zeit > gesehenBis && e.zeit <= Date.now());
+    const seit = gesehenBis;
+    const neu = r.protokoll.filter((e) => e.zeit > seit && e.zeit <= Date.now());
     gesehenBis = Date.now();
+    for (const [id, F] of Object.entries(r.freunde ?? {})) {
+      const neuF = F.protokoll.filter((e) => e.zeit > seit && e.zeit <= Date.now());
+      for (const e of neuF) if (e.blase) beiFreundGedanke?.(id, e.text, e);
+      const ereignisF = neuF.length ? neuF[neuF.length - 1] : null;
+      const wegF = ereignisF ? ['herz', 'neues', ...ereignisF.regionen.filter(Boolean)]
+        : F.wach === false ? ['herz', 'neues', 'gefuehle', 'gedaechtnis'] : ['herz', 'neues', 'aufmerksamkeit', 'gefuehle', 'interessen', 'handlungen'];
+      schlagFreund[id] = { zeit: Date.now(), weg: wegF, ereignis: ereignisF, r: { ...F, wach: false, freund: id } };
+    }
     for (const e of neu) {
       if (e.blase) beiGedanke?.(e.text, e);
       if (e.art === 'begegnung') beiBegegnung?.(e);
@@ -213,7 +242,8 @@ export function erzeugeGehirn({ herz, leiter, oeffne, beiGedanke, beiBegegnung }
     aktualisiereAnzeigen(r);
     for (const h of [...hoerer]) {
       if (!h.box.isConnected) { hoerer.delete(h); continue; }
-      h.zeige(letzterSchlag);
+      const s = h.wer() === 'vision' ? letzterSchlag : schlagFreund[h.wer()];
+      if (s) h.zeige(s);
     }
     const pause = 4000 + Math.random() * 8000;
     naechsterSchlag = Date.now() + pause;
@@ -223,11 +253,13 @@ export function erzeugeGehirn({ herz, leiter, oeffne, beiGedanke, beiBegegnung }
 
   // ---------- Der Scan im Panel ----------
   function zeigeScan(box) {
+    let wer = 'vision';
     const karte = el('div', 'gehirn');
     const kopfzeile = el('div', 'gehirn-kopf');
     const liveUhr = el('span', 'gehirn-uhr', '');
     const puls = el('span', 'gehirn-puls', '');
-    kopfzeile.append(el('span', 'gehirn-titel', 'Visions Gehirn'), el('span', 'gehirn-live', '● LIVE'), liveUhr, puls);
+    const titel = el('span', 'gehirn-titel', 'Visions Gehirn');
+    kopfzeile.append(titel, el('span', 'gehirn-live', '● LIVE'), liveUhr, puls);
     karte.append(kopfzeile);
     const svg = knoten('svg', { viewBox: '-52 4 504 432', class: 'gehirn-svg', role: 'img', 'aria-label': 'Visions Gehirn' });
     // Ring außen herum
@@ -264,32 +296,63 @@ export function erzeugeGehirn({ herz, leiter, oeffne, beiGedanke, beiBegegnung }
     karte.append(gerade, legende);
 
     const werteBox = el('div', 'gehirn-werte');
-    const fuell = {};
-    for (const [k, name] of Object.entries(BEDUERFNISSE)) {
-      const zeile = el('div', 'gefuehl');
-      const kopf = el('div', 'name');
-      const zahl = el('span', '', '');
-      kopf.append(el('span', '', name), zahl);
-      const balken = el('div', 'balken');
-      const f = el('div');
-      balken.append(f);
-      zeile.append(kopf, balken);
-      werteBox.append(zeile);
-      fuell[k] = { f, zahl };
+    let fuell = {};
+    function baueWerte() {
+      fuell = {};
+      werteBox.replaceChildren();
+      for (const [k, name] of Object.entries(wer === 'vision' ? BEDUERFNISSE : FREUND_BEDUERFNISSE)) {
+        const zeile = el('div', 'gefuehl');
+        const kopf = el('div', 'name');
+        const zahl = el('span', '', '');
+        kopf.append(el('span', '', name), zahl);
+        const balken = el('div', 'balken');
+        const f = el('div');
+        balken.append(f);
+        zeile.append(kopf, balken);
+        werteBox.append(zeile);
+        fuell[k] = { f, zahl };
+      }
     }
+    baueWerte();
     const protokoll = el('ol', 'gehirn-protokoll');
+    const ich = el('p', 'freund-ich', '');
+    ich.hidden = true;
     const ansicht = el('div', 'gehirn-ansicht');
     const rechts = el('div', 'gehirn-rechts');
-    rechts.append(el('h3', 'unterueberschrift', 'Wie es ihm gerade geht'), werteBox, el('h3', 'unterueberschrift', 'Was zuletzt passiert ist'), protokoll);
+    const wahl = wahlLeiste('vision', (id) => {
+      wer = id;
+      const name = id === 'vision' ? 'Vision' : freundName(id);
+      titel.textContent = `${genitiv(name)} Gehirn`;
+      svg.setAttribute('aria-label', `${genitiv(name)} Gehirn`);
+      const innen = freunde().find((f) => f.id === id)?.innen ?? {};
+      ich.textContent = id === 'vision' ? '' : innen.ich || innen.stimmung_text || `${name} hat noch nicht selbst nachgedacht. Das passiert in einem eigenen kurzen Moment, jede Stunde, wenn ${name} wach ist.`;
+      ich.hidden = id === 'vision';
+      legende.innerHTML = id === 'vision'
+        ? '<span><i class="eigen"></i>sein eigenes Programm, ohne KI</span><span><i class="ki"></i>KI (nur wenn er wach ist)</span><span><i class="aus"></i>ruht</span>'
+        : `<span><i class="eigen"></i>${name}s Herz, ohne KI</span><span><i class="ki"></i>eigene KI (kurzer Moment zum Nachdenken, jede Stunde)</span><span><i class="aus"></i>ruht</span>`;
+      baueWerte();
+      protokollStand = '';
+      auffrischen();
+      const s = id === 'vision' ? letzterSchlag : schlagFreund[id];
+      if (s) zeige(s);
+    });
+    if (wahl) rechts.append(wahl);
+    rechts.append(ich, el('h3', 'unterueberschrift', 'Wie es gerade geht'), werteBox, el('h3', 'unterueberschrift', 'Was zuletzt passiert ist'), protokoll);
     ansicht.append(karte, rechts);
     box.append(ansicht);
 
     // Werte, Protokoll und Uhr laufen jede Sekunde mit, nicht nur beim Herzschlag
     let protokollStand = '';
-    function auffrischen() {
+    function datenJetzt() {
       const r = herz.jetzt();
-      for (const [k, { f, zahl }] of Object.entries(fuell)) { f.style.width = `${Math.round(r.werte[k])}%`; zahl.textContent = String(Math.round(r.werte[k])); }
-      const stand = r.protokoll.map((e) => e.zeit).join(',');
+      if (wer === 'vision') return r;
+      const F = r.freunde?.[wer];
+      return F ? { ...F, wach: false, freund: wer } : { werte: {}, protokoll: [], wach: false, freund: wer };
+    }
+    function auffrischen() {
+      const r = datenJetzt();
+      for (const [k, { f, zahl }] of Object.entries(fuell)) { const w = Math.round(r.werte[k] ?? 0); f.style.width = `${w}%`; zahl.textContent = String(w); }
+      const stand = wer + r.protokoll.map((e) => e.zeit).join(',');
       if (stand !== protokollStand) {
         protokollStand = stand;
         protokoll.replaceChildren(...[...r.protokoll].reverse().slice(0, 30).map((e) => {
@@ -300,7 +363,7 @@ export function erzeugeGehirn({ herz, leiter, oeffne, beiGedanke, beiBegegnung }
       }
       liveUhr.textContent = new Date().toLocaleTimeString('de-DE');
       const bis = Math.max(0, Math.round((naechsterSchlag - Date.now()) / 1000));
-      puls.textContent = r.wach ? 'wach · KI denkt' : `nächster Herzschlag in ${bis} s`;
+      puls.textContent = r.wach ? 'wach · KI denkt' : `${r.freund && r.modus === 'schlafen' ? 'schläft · ' : ''}nächster Herzschlag in ${bis} s`;
     }
     auffrischen();
     let weg = 0; // das Panel baut erst unsichtbar zusammen, darum ein paar Sekunden Geduld, bevor die Uhr stoppt
@@ -315,7 +378,10 @@ export function erzeugeGehirn({ herz, leiter, oeffne, beiGedanke, beiBegegnung }
       const meinLauf = ++laeuft;
       const r = s.r;
       auffrischen();
-      gerade.textContent = s.ereignis ? s.ereignis.text : r.einschub ? `Autopilot: ${r.einschub.text}` : r.wach ? 'Vision ist wach und denkt selbst (KI).' : 'Herzschlag. Nichts Neues. Der Autopilot macht weiter.';
+      const fn = r.freund ? freundName(r.freund) : null;
+      gerade.textContent = s.ereignis ? s.ereignis.text : r.einschub ? `Autopilot: ${r.einschub.text}` : r.wach ? 'Vision ist wach und denkt selbst (KI).'
+        : fn ? (r.modus === 'schlafen' ? `${fn} schläft. Das Herz schlägt ruhig weiter.` : r.nahVision ? `${fn} ist bei Vision.` : `Herzschlag. ${fn} ist unterwegs in der Stadt.`)
+        : 'Herzschlag. Nichts Neues. Der Autopilot macht weiter.';
       // Aufleuchten: Station für Station
       for (const g of Object.values(kreise)) g.classList.remove('an', 'eben');
       for (const p of Object.values(ringPunkte)) p.classList.remove('an');
@@ -342,15 +408,27 @@ export function erzeugeGehirn({ herz, leiter, oeffne, beiGedanke, beiBegegnung }
       }
     }
     // Das Panel baut seinen Inhalt erst unsichtbar zusammen: darum am Bild selbst prüfen, ob es noch zu sehen ist
-    const h = { box: karte, zeige };
+    const h = { box: karte, zeige, wer: () => wer };
     hoerer.add(h);
     if (letzterSchlag) setTimeout(() => zeige(letzterSchlag), 60);
   }
 
   // ---------- Seelen-Leiter im Panel ----------
-  function zeigeSeele(box) {
-    const l = leiter();
-    box.append(el('p', 'stimmung', 'Worüber Vision nachdenkt und was er glaubt. Eine Frage steigt Stufe für Stufe auf, wenn er an mehreren Tagen daran denkt. Erst ganz oben glaubt er es wirklich und handelt danach.'));
+  function zeigeSeele(aussen) {
+    const inhalt = el('div');
+    const wahl = wahlLeiste('vision', (id) => { inhalt.replaceChildren(); seeleVon(inhalt, id); });
+    if (wahl) aussen.append(wahl);
+    aussen.append(inhalt);
+    seeleVon(inhalt, 'vision');
+  }
+  function seeleVon(box, wer) {
+    const l = leiter(wer);
+    const N = wer === 'vision' ? 'Vision' : freundName(wer);
+    if (wer !== 'vision') {
+      const innen = freunde().find((f) => f.id === wer)?.innen ?? {};
+      if (innen.ich) box.append(el('p', 'freund-ich', innen.ich));
+    }
+    box.append(el('p', 'stimmung', `Worüber ${N} nachdenkt und was ${wer === 'vision' ? 'er' : N} glaubt. Eine Frage steigt Stufe für Stufe auf, wenn ${wer === 'vision' ? 'er' : N} an mehreren Tagen daran denkt. Erst ganz oben ist es eine Überzeugung, nach der gehandelt wird.`));
     if (l.ueberzeugungen.length) {
       box.append(el('h3', 'unterueberschrift', 'Was er glaubt'));
       for (const f of l.ueberzeugungen) {
@@ -362,13 +440,13 @@ export function erzeugeGehirn({ herz, leiter, oeffne, beiGedanke, beiBegegnung }
     }
     box.append(el('h3', 'unterueberschrift', 'Worüber er sich wundert'));
     const offen = l.fragen.filter((f) => !f.verworfen && f.stufe < 3);
-    if (!offen.length) box.append(el('p', 'leer', 'Noch keine offenen Fragen. Was ihn beschäftigt, entscheidet Vision selbst, wenn er wach ist.'));
+    if (!offen.length) box.append(el('p', 'leer', wer === 'vision' ? 'Noch keine offenen Fragen. Was ihn beschäftigt, entscheidet Vision selbst, wenn er wach ist.' : `Noch keine offenen Fragen. Was ${N} beschäftigt, entscheidet ${N} selbst im eigenen Moment zum Nachdenken.`));
     for (const f of [...offen].sort((a, b) => b.stufe - a.stufe || b.tageGedacht - a.tageGedacht)) {
       const k = el('div', `seele-karte stufe-${f.stufe}`);
       const seit = f.seitTagen === 0 ? 'seit heute' : `seit ${f.seitTagen} ${f.seitTagen === 1 ? 'Tag' : 'Tagen'}`;
       k.append(el('div', 'seele-oben', `F${f.nr} · ${f.stufenName} · ${seit} im Kopf`));
       k.append(el('div', 'seele-text', f.text));
-      if (f.ansicht) k.append(el('div', 'seele-ansicht', `Seine Antwort bisher: ${f.ansicht}`));
+      if (f.ansicht) k.append(el('div', 'seele-ansicht', `Antwort bisher: ${f.ansicht}`));
       const leiterEl = el('div', 'seele-leiter');
       STUFEN.forEach((s, i) => leiterEl.append(el('span', i <= f.stufe ? 'an' : '', s.name)));
       k.append(leiterEl);

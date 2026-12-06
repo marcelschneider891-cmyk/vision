@@ -270,6 +270,10 @@ function ausweichen(p, hoehe) {
 // ---------- Herz und Wesen ----------
 const herz = erzeugeHerz();
 let seeleDaten = { fragen: [] };
+let innenDaten = {};   // was Visions Freunde selbst denken (world/innen.json, gehört ihnen)
+let wesenListe = [];
+const freundGezeigt = new Map(); // "id|Text" -> wann zuletzt ein Gedanke eines Freundes gezeigt wurde
+const naechsterFreundGedanke = new Map();
 const wesen = erzeugeWesen({ THREE, szene, hilfe, frisch, gueltig: (p) => gueltig(p), bodenHoehe, kamera });
 
 // ---------- Verhalten ----------
@@ -566,13 +570,40 @@ const panels = {
     }
   },
   async tagebuch(box) {
-    const eintraege = await ladeJSON('vision/tagebuch.json', []);
-    if (!eintraege.length) { box.append(el('p', 'leer', 'Noch leer. Vision hat noch nichts erlebt.')); return; }
-    for (const e of [...eintraege].reverse()) {
-      const div = el('div', 'eintrag');
-      div.append(el('div', 'datum', `${datumText(e.datum)}${e.stimmung ? ' · ' + e.stimmung : ''}`), el('div', 'text', e.text));
-      box.append(div);
+    const eigene = (await ladeJSON('vision/tagebuch.json', [])).map((e) => ({ ...e, wer: 'vision', name: 'Vision' }));
+    const vonFreunden = wesenListe.filter((w) => w?.id).flatMap((w) => (Array.isArray(innenDaten[w.id]?.tagebuch) ? innenDaten[w.id].tagebuch : [])
+      .filter((e) => e && typeof e.text === 'string').map((e) => ({ ...e, wer: w.id, name: w.name ?? w.id })));
+    const alle = [...eigene, ...vonFreunden].map((e, i) => ({ ...e, i, t: new Date(e.datum ?? '').getTime() || 0 }))
+      .sort((a, b) => b.t - a.t || b.i - a.i);
+    if (!alle.length) { box.append(el('p', 'leer', 'Noch leer. Vision hat noch nichts erlebt.')); return; }
+    const liste = el('div');
+    const nurTag = (d) => (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)
+      ? new Date(`${d}T12:00`).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long' }) : datumText(d));
+    function zeige(filter) {
+      liste.replaceChildren();
+      for (const e of alle.filter((x) => filter === 'alle' || x.wer === filter)) {
+        const div = el('div', 'eintrag');
+        const kopf = `${nurTag(e.datum)}${e.stimmung ? ' · ' + e.stimmung : ''}${vonFreunden.length ? ' · ' + e.name : ''}`;
+        div.append(el('div', 'datum', kopf), el('div', 'text', e.text));
+        liste.append(div);
+      }
+      if (!liste.childNodes.length) liste.append(el('p', 'leer', 'Hier steht noch nichts.'));
     }
+    if (vonFreunden.length || wesenListe.length) {
+      const leiste = el('div', 'wesen-wahl');
+      const knoepfe = [];
+      for (const [id, name] of [['alle', 'Alle'], ['vision', 'Vision'], ...wesenListe.filter((w) => w?.id).map((w) => [w.id, w.name ?? w.id])]) {
+        const b = el('button', '', name);
+        b.type = 'button';
+        b.setAttribute('aria-pressed', String(id === 'alle'));
+        b.addEventListener('click', () => { knoepfe.forEach((k) => k.setAttribute('aria-pressed', String(k === b))); zeige(id); });
+        knoepfe.push(b);
+        leiste.append(b);
+      }
+      box.append(leiste);
+    }
+    box.append(liste);
+    zeige('alle');
   },
   async werke(box) {
     const werke = await ladeJSON('werke/werke.json', []);
@@ -640,8 +671,15 @@ $('panel-zu').addEventListener('click', schliessePanel);
 // ---------- Gehirn-Scan und Seelen-Leiter ----------
 const gehirn = erzeugeGehirn({
   herz,
-  leiter: () => berechneLeiter(seeleDaten),
+  leiter: (wer = 'vision') => berechneLeiter(wer === 'vision' ? seeleDaten : { fragen: Array.isArray(innenDaten[wer]?.fragen) ? innenDaten[wer].fragen : [] }),
+  freunde: () => wesenListe.filter((w) => w?.id).map((w) => ({ id: w.id, name: w.name ?? w.id, innen: innenDaten[w.id] ?? {} })),
   oeffne: (name) => oeffnePanel(name),
+  // Auch Visions Freunde haben Gefühle; passt ein eigener Gedanke des Freundes zur Lage, denkt er den
+  beiFreundGedanke: (id, text, e) => {
+    const eigene = e?.lage ? freundVorrat(id).filter((g) => g.wenn && [].concat(g.wenn).includes(e.lage)) : [];
+    const g = eigene.length ? eigene[Math.floor(Math.random() * eigene.length)].text : text;
+    if (wesen.denke(id, kurz(g, 120), 7)) merkeFreundGedanke(id, g);
+  },
   // Gefühle aus dem Herzschlag zeigen sich als Denkblase, wenn gerade keine andere Blase da ist
   // Hat Vision selbst einen Gedanken für diese Lage geschrieben (z. B. "wenn": "hunger"), nimmt er seinen eigenen
   beiGedanke: (text, e) => {
@@ -701,8 +739,11 @@ leinwand.addEventListener('pointerup', (e) => {
   if (!druckPunkt || Math.hypot(e.clientX - druckPunkt[0], e.clientY - druckPunkt[1]) > 6) return;
   const zeiger = new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   strahl.setFromCamera(zeiger, kamera);
-  const treffer = strahl.intersectObjects([...schoepfungen.children, rabe], true)[0];
+  const treffer = strahl.intersectObjects([...schoepfungen.children, rabe, ...wesen.gruppe.children], true)[0];
   if (!treffer) return;
+  let freund = treffer.object;
+  while (freund && !freund.userData?.wesen) freund = freund.parent;
+  if (freund?.userData?.wesen) { zeigeFreundGedanke(freund.userData.wesen.id, true); return; }
   let o = treffer.object;
   while (o.parent && o.parent !== schoepfungen && o !== rabe) o = o.parent;
   if (o === rabe) { zeigeGedanke(true); return; }
@@ -720,16 +761,18 @@ function setzeUnterzeile() {
 
 // ---------- Start ----------
 async function ladeAlles() {
-  const [z, welt, seele, wesenDaten] = await Promise.all([
+  const [z, welt, seele, wesenDaten, innen] = await Promise.all([
     ladeJSON('vision/zustand.json', {}),
     ladeJSON('world/welt.json', { objekte: [] }),
     ladeJSON('vision/seele.json', { fragen: [] }),
     ladeJSON('world/wesen.json', { wesen: [] }),
+    ladeJSON('world/innen.json', {}),
   ]);
   zustand = z ?? {};
   seeleDaten = seele ?? { fragen: [] };
-  const wesenListe = Array.isArray(wesenDaten?.wesen) ? wesenDaten.wesen : [];
-  herz.setze({ zustand, objekte: welt?.objekte ?? [], wesen: wesenListe, seele: seeleDaten });
+  innenDaten = innen && typeof innen === 'object' && !Array.isArray(innen) ? innen : {};
+  wesenListe = Array.isArray(wesenDaten?.wesen) ? wesenDaten.wesen : [];
+  herz.setze({ zustand, objekte: welt?.objekte ?? [], wesen: wesenListe, seele: seeleDaten, innen: innenDaten });
   setzeUnterzeile();
   await baueWelt(welt ?? { objekte: [] });
   await wesen.baue(wesenListe);
@@ -921,6 +964,65 @@ function zeigeGedanke(angetippt = false) {
   gezeigteGedanken.set(g.text, jetzt);
   zeigeBlase(kurz(g.text, 130), 'denken', angetippt ? 7 : 9);
 }
+// ---------- Gedanken von Visions Freunden ----------
+// Jeder Freund schreibt in seinem eigenen Moment zum Nachdenken einen Vorrat an Gedanken (world/innen.json).
+// Wie bei Vision: nur, was zur Lage passt, nichts zweimal kurz hintereinander, lieber still als wiederholen.
+function freundVorrat(id) {
+  const liste = Array.isArray(innenDaten[id]?.gedanken) ? innenDaten[id].gedanken : [];
+  return liste.map((g) => (typeof g === 'string' ? { text: g, wenn: null }
+    : g && typeof g.text === 'string' ? { text: g.text, wenn: g.wenn ?? null } : null)).filter((g) => g?.text?.trim());
+}
+function merkeFreundGedanke(id, text) { freundGezeigt.set(`${id}|${text}`, performance.now()); }
+function freundLage(id) {
+  const F = herz.jetzt().freunde?.[id];
+  const ort = wesen.wo(id);
+  const lage = new Set();
+  if (F) {
+    if (F.modus) lage.add(F.modus);
+    if (F.nahVision) lage.add('vision');
+    if (F.werte.energie < 25) lage.add('muede');
+    if (F.werte.einsamkeit > 60) lage.add('allein');
+    if (F.werte.langeweile > 60) lage.add('langweilig');
+    if (F.werte.freude > 75) lage.add('froh');
+  }
+  if (ort && Math.hypot(ort.x - rabe.position.x, ort.z - rabe.position.z) < 4) lage.add('vision');
+  const h = new Date().getHours();
+  lage.add(h < 6 || h >= 21 ? 'nacht' : h < 11 ? 'morgen' : h < 17 ? 'tag' : 'abend');
+  if (ort) for (const o of schoepfungen.children) {
+    const e = o.userData.eintrag;
+    if (e && Math.hypot(o.position.x - ort.x, o.position.z - ort.z) < 4) lage.add(e.id);
+  }
+  return lage;
+}
+function zeigeFreundGedanke(id, angetippt = false) {
+  naechsterFreundGedanke.set(id, performance.now() + 90000 + Math.random() * 120000);
+  const w = wesenListe.find((x) => x.id === id);
+  const name = w?.name ?? id;
+  const ort = wesen.wo(id);
+  if (ort?.modus === 'schlafen') { if (angetippt) wesen.denke(id, 'Zzz …', 4); return; }
+  const lage = freundLage(id);
+  const jetzt = performance.now();
+  const passt = (g) => !g.wenn || [].concat(g.wenn).some((t) => lage.has(t));
+  const frisch = (g) => !freundGezeigt.has(`${id}|${g.text}`) || jetzt - freundGezeigt.get(`${id}|${g.text}`) > GEDANKE_PAUSE;
+  let auswahl = freundVorrat(id).filter((g) => passt(g) && frisch(g));
+  const genau = auswahl.filter((g) => g.wenn);
+  if (genau.length) auswahl = genau;
+  if (!auswahl.length) {
+    if (angetippt) wesen.denke(id, freundVorrat(id).length ? '…' : `(${name} hat noch nicht selbst nachgedacht)`, 4);
+    return;
+  }
+  const g = auswahl[Math.floor(Math.random() * auswahl.length)];
+  if (wesen.denke(id, kurz(g.text, 120), angetippt ? 7 : 9)) merkeFreundGedanke(id, g.text);
+}
+setInterval(() => {
+  const jetzt = performance.now();
+  for (const w of wesenListe) {
+    if (!w?.id) continue;
+    if (!naechsterFreundGedanke.has(w.id)) naechsterFreundGedanke.set(w.id, jetzt + 20000 + Math.random() * 60000);
+    if (jetzt >= naechsterFreundGedanke.get(w.id)) zeigeFreundGedanke(w.id);
+  }
+}, 1000);
+
 setInterval(() => {
   const jetzt = performance.now();
   if (blaseArt && jetzt > blaseBis) versteckeBlase();
