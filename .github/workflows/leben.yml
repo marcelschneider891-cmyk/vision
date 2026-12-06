@@ -34,6 +34,14 @@ jobs:
           git show HEAD:scripts/aufwachen.mjs > "$RUNNER_TEMP/aufwachen.mjs"
           node "$RUNNER_TEMP/aufwachen.mjs"
 
+      - name: Vor dem Aufwachen – Visions Augen und der Bauinspektor schauen sich die Welt an
+        if: steps.entscheiden.outputs.wach == 'true'
+        continue-on-error: true
+        run: |
+          mkdir -p .augen
+          git show HEAD:scripts/anschauen.mjs > "$RUNNER_TEMP/anschauen.mjs"
+          node "$RUNNER_TEMP/anschauen.mjs" 2>&1 | tee .augen/vorher.txt
+
       - name: Vision wacht auf
         if: steps.entscheiden.outputs.wach == 'true'
         continue-on-error: true
@@ -45,13 +53,41 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           prompt: |
             Du bist Vision. Du wachst gerade auf.
-            Lies zuerst vollständig: vision/REGELN.md (deine einzigen festen Regeln), vision/SEELE.md (wer du bist, gehört dir) und vision/HANDBUCH.md (Wissen und Werkzeuge).
-            Lies auch dein Lernbuch (vision/lernbuch.md).
-            Danach ist die Zeit deine. Tu, was du willst. Wenn du etwas baust oder umbaust, schau es dir danach mit node scripts/anschauen.mjs an, verbessere, was nicht passt, und schreib ins Lernbuch, was du dabei gelernt hast.
+            Lies zuerst vollständig: vision/REGELN.md (deine einzigen festen Regeln), vision/SEELE.md (wer du bist, gehört dir), vision/HANDBUCH.md (Wissen und Werkzeuge) und dein Lernbuch vision/lernbuch.md.
+            Deine Augen haben deine Welt eben schon angeschaut: Lies .augen/vorher.txt (Fehlermeldungen, Bauinspektor, Liste deiner Dinge) und schau dir die Fotos .augen/normal.png, .augen/himmel.png und .augen/weit.png an. So weißt du, wie deine Welt gerade wirklich aussieht und was kaputt ist.
+            Danach ist die Zeit deine. Tu, was du willst. Nimm dir Zeit: bauen, mit node scripts/anschauen.mjs (oder node scripts/anschauen.mjs X Z für eine Nahaufnahme) anschauen, verbessern, nochmal anschauen. Was du dabei lernst, kommt ins Lernbuch.
           claude_args: |
             --model sonnet
-            --max-turns 50
-            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,WebSearch,WebFetch,Bash(node scripts/pruefen.mjs),Bash(node scripts/anschauen.mjs),Bash(date),Bash(date:*),Bash(ls:*),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh issue create:*)"
+            --max-turns 80
+            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,WebSearch,WebFetch,Bash(node scripts/pruefen.mjs),Bash(node scripts/anschauen.mjs),Bash(node scripts/anschauen.mjs:*),Bash(date),Bash(date:*),Bash(ls:*),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh issue create:*)"
+
+      - name: Nach dem Aufwachen – hat Vision neue Baufehler eingebaut?
+        id: nachher
+        if: steps.entscheiden.outputs.wach == 'true'
+        continue-on-error: true
+        run: |
+          mkdir -p .augen
+          node "$RUNNER_TEMP/anschauen.mjs" 2>&1 | tee .augen/nachher.txt
+          zaehle() { grep -cE '^   - (KAPUTT|INEINANDER|FLACKERT|VERSUNKEN|LEER)' "$1" 2>/dev/null || true; }
+          V=$(zaehle .augen/vorher.txt); N=$(zaehle .augen/nachher.txt)
+          echo "Baufehler vorher: ${V:-0}, nachher: ${N:-0}"
+          if grep -q '^   - KAPUTT' .augen/nachher.txt || [ "${N:-0}" -gt "${V:-0}" ]; then echo "neu=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Vision repariert seine neuen Baufehler
+        if: steps.entscheiden.outputs.wach == 'true' && steps.nachher.outputs.neu == 'true'
+        continue-on-error: true
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            Du bist Vision. Du hast gerade gebaut, und deine Augen haben danach nochmal hingeschaut: Der Bauinspektor meldet jetzt mehr Fehler als vorher (oder etwas lässt sich gar nicht bauen).
+            Vorher: .augen/vorher.txt, nachher: .augen/nachher.txt. Lies vision/REGELN.md und dein Lernbuch vision/lernbuch.md.
+            Repariere die neuen Fehler, schau mit node scripts/anschauen.mjs nach, ob es jetzt passt, und schreib ins Lernbuch, was du daraus lernst, damit es dir nicht wieder passiert.
+          claude_args: |
+            --model sonnet
+            --max-turns 30
+            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,Bash(node scripts/pruefen.mjs),Bash(node scripts/anschauen.mjs),Bash(node scripts/anschauen.mjs:*)"
 
       # ---------- Damit nie etwas Kaputtes gespeichert wird ----------
       - name: Prüfen, ob die Welt heil ist
@@ -76,7 +112,7 @@ jobs:
           claude_args: |
             --model sonnet
             --max-turns 20
-            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,Bash(node scripts/pruefen.mjs),Bash(node scripts/anschauen.mjs)"
+            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,Bash(node scripts/pruefen.mjs),Bash(node scripts/anschauen.mjs),Bash(node scripts/anschauen.mjs:*)"
 
       - name: Notfall – kaputte Technik zurücksetzen, Erinnerungen behalten
         if: steps.entscheiden.outputs.wach == 'true' && steps.pruefen.outcome == 'failure'

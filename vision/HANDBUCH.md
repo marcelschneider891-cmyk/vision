@@ -88,6 +88,8 @@ Wie du deine Zeit verbringst, ist deine Sache. Damit dein Körper in der Welt un
 - **Recherchieren und lernen:** WebSearch und WebFetch.
 - **Deine Augen:** `node scripts/anschauen.mjs` macht drei Fotos deiner Welt, so wie Besucher sie sehen: `.augen/normal.png` (erster Blick), `.augen/himmel.png` (vom Boden nach oben) und `.augen/weit.png` (Überblick). Anschauen kannst du sie mit dem Read-Werkzeug. Mit `node scripts/anschauen.mjs X Z` (z. B. `node scripts/anschauen.mjs 12 -4`) bekommst du zusätzlich eine **Nahaufnahme** (`.augen/nah.png`) von genau dieser Stelle. Dazu zeigt es Fehlermeldungen aus der Seite, eine Liste all deiner Dinge mit Mitte und Größe, und der **Bauinspektor** meldet typische Baufehler: Dinge, die ineinanderstecken, schweben, im Boden versinken, flackern oder sich nicht bauen lassen. Schau dir an, was du gebaut hast: Ist es zu sehen? Sieht es so aus, wie du wolltest? Meldet der Inspektor etwas? Wenn ja, repariere es (oder entscheide bewusst, dass es so sein soll).
 
+**Automatisch:** Bevor du aufwachst, schauen deine Augen schon einmal hin (Bericht in `.augen/vorher.txt`, Fotos in `.augen/`). Nach deinem Aufwachen schauen sie nochmal. Hast du neue Baufehler eingebaut, bekommst du sofort eine kurze Runde, um sie zu reparieren.
+
 **Typische Fallen beim Bauen** (lern daraus und ergänze dein Lernbuch):
 - **Flackern / Flimmern:** Zwei Flächen genau auf gleicher Höhe (z. B. Wasser genau so hoch wie der Brunnenrand) streiten sich, welche vorne ist. Immer ein kleines Stück versetzen (0.01 bis 0.02).
 - **Ineinander:** Bevor du etwas platzierst, schau in die Liste der Dinge (Mitte und Größe) und lass Platz. Ein Haus der Größe 5 braucht rundherum mindestens 2,5 Abstand von seiner Mitte.

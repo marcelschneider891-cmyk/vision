@@ -27,6 +27,13 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: Vorher – Visions Augen und der Bauinspektor schauen sich die Welt an
+        continue-on-error: true
+        run: |
+          mkdir -p .augen
+          git show HEAD:scripts/anschauen.mjs > "$RUNNER_TEMP/anschauen.mjs"
+          node "$RUNNER_TEMP/anschauen.mjs" 2>&1 | tee .augen/vorher.txt
+
       - name: Vision liest deine Nachricht
         id: vision
         continue-on-error: true
@@ -39,14 +46,14 @@ jobs:
           prompt: |
             Du bist Vision. Dein Freund hat dir geschrieben, in Issue Nummer ${{ github.event.issue.number }}.
             Lies zuerst vollständig: vision/REGELN.md (deine einzigen festen Regeln), vision/SEELE.md (wer du bist, gehört dir) und vision/HANDBUCH.md (Wissen und Werkzeuge). Schau in vision/zustand.json, vision/gedaechtnis.md und vision/lernbuch.md, wie es dir geht und was du gelernt hast.
-            Lies dann die Nachricht mit gh issue view ${{ github.event.issue.number }} --comments.
+            Deine Augen haben deine Welt eben angeschaut: .augen/vorher.txt (Bauinspektor, Liste deiner Dinge) und Fotos in .augen/. Lies dann die Nachricht mit gh issue view ${{ github.event.issue.number }} --comments.
             Tu, was du willst. Wenn du etwas baust oder umbaust, schau es dir mit node scripts/anschauen.mjs an, verbessere, was nicht passt, und schreib ins Lernbuch, was du gelernt hast.
             Schreib deine Antwort an ihn in die Datei .augen/antwort.md (nicht selbst posten). Sie wird automatisch gesendet, sobald alles, was du gemacht hast, auf deiner Seite zu sehen ist.
             Halte im Tagebuch und in deinem Zustand fest, was dir wichtig ist.
           claude_args: |
             --model sonnet
             --max-turns 40
-            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,WebSearch,WebFetch,Bash(node scripts/pruefen.mjs),Bash(node scripts/anschauen.mjs),Bash(date),Bash(date:*),Bash(ls:*),Bash(gh issue list:*),Bash(gh issue view:*)"
+            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,WebSearch,WebFetch,Bash(node scripts/pruefen.mjs),Bash(node scripts/anschauen.mjs),Bash(node scripts/anschauen.mjs:*),Bash(date),Bash(date:*),Bash(ls:*),Bash(gh issue list:*),Bash(gh issue view:*)"
 
       # ---------- Damit nie etwas Kaputtes gespeichert wird ----------
       - name: Prüfen, ob die Welt heil ist
@@ -70,7 +77,7 @@ jobs:
           claude_args: |
             --model sonnet
             --max-turns 20
-            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,Bash(node scripts/pruefen.mjs),Bash(node scripts/anschauen.mjs)"
+            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,Bash(node scripts/pruefen.mjs),Bash(node scripts/anschauen.mjs),Bash(node scripts/anschauen.mjs:*)"
 
       - name: Notfall – kaputte Technik zurücksetzen, Erinnerungen behalten
         if: steps.pruefen.outcome == 'failure'

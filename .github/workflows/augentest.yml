@@ -1,0 +1,11 @@
+name: Augen-Test (vorübergehend)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: node scripts/anschauen.mjs 12 -4

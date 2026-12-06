@@ -186,7 +186,10 @@ async function baueWelt(welt) {
     }
   }
   sammleHindernisse();
+  weltVersion = samen(stand); // aus dem Inhalt der Welt, damit alle Geräte denselben Wert haben
+  strecke = null; // Weg neu berechnen, die Welt hat sich geändert
 }
+let weltVersion = 0;
 const kaputteSchoepfungen = [];
 
 // Visions Körper kann nicht durch Dinge hindurchgehen. Jedes Teil eines Bauwerks wird einzeln betrachtet:
@@ -237,7 +240,6 @@ function ausweichen(p, hoehe) {
 let zustand = {};
 let ziel = new THREE.Vector3();
 let aktuellerPlan = null;
-let wanderPause = 0;
 
 const MODUS = {
   schlafen: 'schlafen', sitzen: 'sitzen', ausruhen: 'sitzen',
@@ -263,7 +265,14 @@ function planFuerJetzt() {
   const mitZeit = plan.map((p) => ({ ...p, zeit: zeitpunkt(p.ab, jetzt) })).filter((p) => p.zeit !== null);
   mitZeit.sort((a, b) => a.zeit - b.zeit);
   const vorbei = mitZeit.filter((p) => p.zeit <= jetzt);
-  return vorbei.length ? vorbei[vorbei.length - 1] : mitZeit[mitZeit.length - 1] ?? null;
+  if (vorbei.length) {
+    const i = mitZeit.indexOf(vorbei[vorbei.length - 1]);
+    return { ...mitZeit[i], vorOrt: mitZeit[i - 1]?.ort ?? mitZeit[mitZeit.length - 1].ort };
+  }
+  // Alles liegt noch vor uns: dann gilt der letzte Eintrag, und zwar seit gestern
+  const letzter = mitZeit[mitZeit.length - 1];
+  if (!letzter) return null;
+  return { ...letzter, zeit: letzter.zeit - 86400000, vorOrt: mitZeit[mitZeit.length - 2]?.ort ?? letzter.ort };
 }
 
 // Orte, die er besuchen kann: alles, was er gebaut hat.
@@ -276,31 +285,137 @@ function weltRadius() {
   const weitester = orte.reduce((m, [x, z]) => Math.max(m, Math.hypot(x, z)), 0);
   return Math.max(10, weitester + 8);
 }
-function punktNahe([x, z], rMin, rMax) {
-  const w = Math.random() * Math.PI * 2;
-  const r = rMin + Math.random() * (rMax - rMin);
+
+// ---------- Fahrplan: wo Vision wann ist ----------
+// Alle Geräte rechnen denselben Weg aus. Er hängt nur von Visions Tagesplan, seiner Welt und der Uhrzeit ab,
+// nicht vom Zufall des einzelnen Geräts. Darum sehen Handy und PC immer dasselbe.
+function samen(text) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function zufallsQuelle(start) {
+  let x = start || 1;
+  return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; };
+}
+function punktNahe(zufall, [x, z], rMin, rMax) {
+  const w = zufall() * Math.PI * 2;
+  const r = rMin + zufall() * (rMax - rMin);
   return [x + Math.cos(w) * r, z + Math.sin(w) * r];
 }
-// Beim Herumstreifen geht er überall hin: zu seinen Bauwerken, weit hinaus oder in die Nähe.
-function neuesWanderziel(mitte) {
+const hilfsPunkt = new THREE.Vector3();
+function gueltig([x, z]) {
+  hilfsPunkt.set(x, 0, z);
+  ausweichen(hilfsPunkt, 0);
+  return [hilfsPunkt.x, hilfsPunkt.z];
+}
+// Führt der gerade Weg durch ein Hindernis? Dann fliegt er drüber.
+function wegVersperrt(a, b) {
+  const laenge = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const schritte = Math.ceil(laenge / 0.5);
+  for (let i = 1; i < schritte; i++) {
+    const x = a[0] + (b[0] - a[0]) * (i / schritte), z = a[1] + (b[1] - a[1]) * (i / schritte);
+    for (const h of hindernisse) if (x > h.min.x - KOERPER && x < h.max.x + KOERPER && z > h.min.z - KOERPER && z < h.max.z + KOERPER) return true;
+  }
+  return false;
+}
+function wanderZiel(zufall, mitte) {
   const orte = sehenswertes();
-  const wahl = Math.random();
-  let p;
-  if (orte.length && wahl < 0.45) p = punktNahe(orte[Math.floor(Math.random() * orte.length)], 1.4, 2.6);
-  else if (wahl < 0.75) p = punktNahe([0, 0], 2, weltRadius());
-  else p = punktNahe(mitte, 1, 5);
-  ziel.set(p[0], 0, p[1]);
+  const wahl = zufall();
+  if (orte.length && wahl < 0.45) return punktNahe(zufall, orte[Math.floor(zufall() * orte.length)], 1.4, 2.6);
+  if (wahl < 0.75) return punktNahe(zufall, [0, 0], 2, weltRadius());
+  return punktNahe(zufall, mitte, 1, 5);
+}
+
+const UNRUHIG = new Set(['nachdenken', 'arbeiten', 'sitzen']);
+let strecke = null;
+
+function neueStrecke(eintrag) {
+  const aktivitaet = eintrag?.aktivitaet ?? 'schlafen';
+  const modus = MODUS[aktivitaet] ?? 'stehen';
+  const ort = Array.isArray(eintrag?.ort) ? eintrag.ort : [0, 0];
+  const vorOrt = Array.isArray(eintrag?.vorOrt) ? eintrag.vorOrt : ort;
+  const tempo = 0.55 + ((zustand.gefuehle ?? {}).energie ?? 60) / 140;
+  const start = eintrag?.zeit ?? Date.now();
+  const zufall = zufallsQuelle(samen(`${eintrag?.ab}|${aktivitaet}|${ort}|${new Date(start).toDateString()}|${weltVersion}`));
+  const segmente = [];
+  let t = start;
+  let hier = gueltig(vorOrt);
+
+  const geh = (nach) => {
+    nach = gueltig(nach);
+    const laenge = Math.hypot(nach[0] - hier[0], nach[1] - hier[1]);
+    if (laenge < 0.05) return;
+    const fliegt = laenge > 7 || wegVersperrt(hier, nach);
+    const dauer = (fliegt ? laenge / 3.2 + 2.4 : laenge / (0.9 * tempo)) * 1000;
+    segmente.push({ art: 'weg', t0: t, t1: t + dauer, von: hier, nach, fliegt });
+    t += dauer;
+    hier = nach;
+  };
+  const bleib = (sekunden, m) => {
+    segmente.push({ art: 'bleiben', t0: t, t1: t + sekunden * 1000, bei: hier, modus: m });
+    t += sekunden * 1000;
+  };
+
+  // Der Plan wird Stück für Stück verlängert, solange die Seite offen ist
+  const verlaengere = (bis) => {
+    if (!segmente.length) geh(modus === 'stehen' ? wanderZiel(zufall, ort) : ort);
+    while (t < bis) {
+      if (modus === 'schlafen') { geh(ort); bleib(3600, 'schlafen'); }
+      else if (modus === 'stehen') { bleib(1.5 + zufall() * 3.5, 'stehen'); geh(wanderZiel(zufall, ort)); }
+      else if (modus === 'fliegen') { bleib(3600, 'fliegen'); }
+      else {
+        bleib(5 + zufall() * 7, modus);
+        const orte = sehenswertes();
+        if (orte.length && zufall() < 0.22) {
+          geh(punktNahe(zufall, orte[Math.floor(zufall() * orte.length)], 1.4, 2.4));
+          bleib(18 + zufall() * 20, modus);
+        }
+        geh(punktNahe(zufall, ort, 0.5, 1.6));
+      }
+    }
+  };
+  return { segmente, verlaengere, ort, modus, tempo, start, schluessel: `${eintrag?.ab}|${aktivitaet}|${ort}|${weltVersion}|${tempo}` };
+}
+
+// Wo ist Vision zu diesem Zeitpunkt, und was tut er?
+function lageZurZeit(jetzt) {
+  const s = strecke;
+  if (s.modus === 'fliegen') {
+    const w = ((jetzt - s.start) / 1000) * 0.45 * s.tempo;
+    return { x: s.ort[0] + Math.cos(w) * 3, z: s.ort[1] + Math.sin(w) * 3, y: 2.6, modus: 'fliegen', richtung: w + Math.PI };
+  }
+  s.verlaengere(jetzt + 60000);
+  // vorne abschneiden, was längst vorbei ist
+  while (s.segmente.length > 2 && s.segmente[1].t1 < jetzt) s.segmente.shift();
+  const seg = s.segmente.find((g) => g.t0 <= jetzt && jetzt < g.t1) ?? s.segmente[s.segmente.length - 1];
+  if (seg.art === 'bleiben') {
+    return { x: seg.bei[0], z: seg.bei[1], y: bodenHoehe(seg.bei[0], seg.bei[1]), modus: seg.modus, richtung: null };
+  }
+  const f = Math.min(1, Math.max(0, (jetzt - seg.t0) / (seg.t1 - seg.t0)));
+  const x = seg.von[0] + (seg.nach[0] - seg.von[0]) * f;
+  const z = seg.von[1] + (seg.nach[1] - seg.von[1]) * f;
+  const richtung = Math.atan2(seg.nach[0] - seg.von[0], seg.nach[1] - seg.von[1]);
+  const boden = bodenHoehe(x, z);
+  if (seg.fliegt) {
+    const sek = (seg.t1 - seg.t0) / 1000;
+    const vergangen = f * sek;
+    const steigen = Math.min(1, vergangen / 1.2, (sek - vergangen) / 1.2);
+    return { x, z, y: boden + Math.max(0, steigen) * 2.6, modus: 'fliegen', richtung };
+  }
+  const phase = (jetzt / 1000) * 2.6 * s.tempo;
+  rabe.userData.hopfPhase = phase % 1;
+  return { x, z, y: boden + Math.abs(Math.sin(phase * Math.PI)) * 0.07, modus: 'gehen', richtung };
 }
 
 function aktualisierePlan() {
   const p = planFuerJetzt();
-  const schluessel = p ? `${p.ab}|${p.aktivitaet}` : 'leer';
-  if (aktuellerPlan?.schluessel === schluessel) return;
-  const ort = Array.isArray(p?.ort) ? p.ort : [0, 0];
-  aktuellerPlan = { schluessel, aktivitaet: p?.aktivitaet ?? 'schlafen', ort, text: p?.text };
-  ziel.set(ort[0] ?? 0, 0, ort[1] ?? 0);
-  if (aktuellerPlan.aktivitaet === 'umherlaufen' || aktuellerPlan.aktivitaet === 'spazieren') neuesWanderziel(ort);
-  setzeStatus(p?.text ?? zustand.status);
+  const neu = neueStrecke(p);
+  if (strecke?.schluessel === neu.schluessel && aktuellerPlan) return;
+  const textGeaendert = !aktuellerPlan || aktuellerPlan.schluessel !== `${p?.ab}|${p?.aktivitaet}`;
+  strecke = neu;
+  aktuellerPlan = { schluessel: `${p?.ab}|${p?.aktivitaet}`, aktivitaet: p?.aktivitaet ?? 'schlafen', ort: neu.ort, text: p?.text };
+  if (textGeaendert) setzeStatus(p?.text ?? zustand.status);
 }
 
 // Sichtbares Schlafen: kleine „z“, die über seinem Kopf aufsteigen
@@ -332,99 +447,25 @@ function zeigeZzz(an, t) {
   });
 }
 
-// Aktivitäten, bei denen er an einem Ort bleibt, aber zwischendurch ein paar Schritte macht
-const UNRUHIG = new Set(['nachdenken', 'arbeiten', 'sitzen']);
-let unruhe = 3;
-let kreisWinkel = 0;
+// Zum Nachprüfen: window.visionLage(zeit) sagt, wo Vision zu dieser Zeit ist (auf allen Geräten gleich)
+window.visionLage = (zeit = Date.now()) => (strecke ? lageZurZeit(zeit) : null);
 
-let hopfZeit = 0;
-let fliegt = false;
-let festSeit = 0;
-let letzterAbstand = 0;
 function verhalte(t, dt) {
   const laune = zustand.gefuehle ?? {};
-  const tempo = 0.55 + (laune.energie ?? 60) / 140;
-  const gewollt = MODUS[aktuellerPlan?.aktivitaet] ?? 'stehen';
-  const ort = aktuellerPlan?.ort ?? [0, 0];
-
-  // Wenn er fliegen will: Kreise über seinem Ort ziehen
-  if (gewollt === 'fliegen') {
-    kreisWinkel += dt * 0.45 * tempo;
-    ziel.set(ort[0] + Math.cos(kreisWinkel) * 3, 0, ort[1] + Math.sin(kreisWinkel) * 3);
-    fliegt = true;
-  }
-
-  // Ab und zu ein paar Schritte, damit er nie wie eingefroren wirkt
-  if (UNRUHIG.has(gewollt)) {
-    unruhe -= dt;
-    if (unruhe < 0) {
-      const orte = sehenswertes();
-      if (orte.length && Math.random() < 0.22) {
-        // kleiner Ausflug zu einem seiner Bauwerke, eine Weile dort bleiben, dann zurück
-        const p = punktNahe(orte[Math.floor(Math.random() * orte.length)], 1.4, 2.4);
-        ziel.set(p[0], 0, p[1]);
-        unruhe = 18 + Math.random() * 20;
-      } else {
-        const p = punktNahe(ort, 0.5, 1.6);
-        ziel.set(p[0], 0, p[1]);
-        unruhe = 5 + Math.random() * 7;
-      }
-    }
-    if (Math.random() < dt / 14) rabe.userData.streckenBis = t + 1.3;
-  } else if (gewollt === 'stehen' && Math.random() < dt / 18) {
-    rabe.userData.streckenBis = t + 1.3;
-  }
-
-  if (gewollt !== 'fliegen') ausweichen(ziel, 0); // nie ein Ziel mitten in einem Hindernis
-  const boden = bodenHoehe(rabe.position.x, rabe.position.z);
-  const weg = new THREE.Vector3(ziel.x - rabe.position.x, 0, ziel.z - rabe.position.z);
-  const abstand = weg.length();
-  let modus = gewollt;
-
-  // Steckt er fest (läuft, kommt aber nicht voran)? Dann sucht er sich ein anderes Ziel.
-  festSeit = abstand > 0.25 && gewollt !== 'fliegen' && Math.abs(abstand - letzterAbstand) < 0.002 ? festSeit + dt : 0;
-  letzterAbstand = abstand;
-  if (festSeit > 1.5) {
-    festSeit = 0;
-    if (fliegt || abstand < 3) { ziel.set(rabe.position.x, 0, rabe.position.z); } // hier bleiben bzw. hier landen
-    else fliegt = true; // weit weg und kein Durchkommen: drüberfliegen
-  }
-
-  if (abstand > 7 || (fliegt && (abstand > 0.4 || gewollt === 'fliegen'))) fliegt = true;
-  if (fliegt && gewollt === 'fliegen') {
-    modus = 'fliegen';
-    rabe.position.y += (2.6 - rabe.position.y) * Math.min(1, dt * 1.2);
-    if (abstand > 0.05) rabe.position.addScaledVector(weg.normalize(), Math.min(abstand, 3.2 * tempo * dt));
-  } else if (fliegt) {
-    modus = 'fliegen';
-    const hoehe = abstand > 1.5 ? 2.6 : boden;
-    rabe.position.y += (hoehe - rabe.position.y) * Math.min(1, dt * 1.6);
-    if (abstand > 0.05) rabe.position.addScaledVector(weg.normalize(), Math.min(abstand, 3.2 * dt));
-    if (abstand <= 0.4 && rabe.position.y < boden + 0.15) { fliegt = false; rabe.position.y = boden; }
-  } else if (abstand > 0.25) {
-    modus = 'gehen';
-    hopfZeit += dt * 2.6 * tempo;
-    rabe.userData.hopfPhase = hopfZeit % 1;
-    rabe.position.addScaledVector(weg.normalize(), Math.min(abstand, 0.9 * tempo * dt));
-    rabe.position.y = boden + Math.abs(Math.sin(hopfZeit * Math.PI)) * 0.07;
-  } else {
-    rabe.position.y += (boden - rabe.position.y) * Math.min(1, dt * 8);
-    if (gewollt === 'stehen' && aktuellerPlan) {
-      wanderPause -= dt;
-      if (wanderPause < 0) { wanderPause = 1.5 + Math.random() * 3.5; neuesWanderziel(aktuellerPlan.ort); }
-    }
-  }
+  if (!strecke) aktualisierePlan();
+  const lage = lageZurZeit(Date.now());
+  rabe.position.set(lage.x, lage.y, lage.z);
   ausweichen(rabe.position, rabe.position.y);
-  zeigeZzz(modus === 'schlafen', t);
-
-  if (modus === 'gehen' || modus === 'fliegen') {
-    const richtung = Math.atan2(ziel.x - rabe.position.x, ziel.z - rabe.position.z);
-    let diff = richtung - rabe.rotation.y;
+  if (lage.richtung !== null) {
+    let diff = lage.richtung - rabe.rotation.y;
     diff = Math.atan2(Math.sin(diff), Math.cos(diff));
     rabe.rotation.y += diff * Math.min(1, dt * 6);
   }
-
-  bewegeRabe(rabe, modus, t, dt, laune);
+  if (lage.modus !== 'schlafen' && lage.modus !== 'fliegen' && lage.modus !== 'gehen' && Math.random() < dt / 16) {
+    rabe.userData.streckenBis = t + 1.3;
+  }
+  zeigeZzz(lage.modus === 'schlafen', t);
+  bewegeRabe(rabe, lage.modus, t, dt, laune);
 }
 
 // ---------- Oberfläche ----------
