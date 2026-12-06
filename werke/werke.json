@@ -6,5 +6,21 @@
     "datei": "texte/erste-farbe.md",
     "datum": "2026-12-06T00:55:00+01:00",
     "gedanke": "Mein erster Text, über meinen ersten Splitter."
+  },
+  {
+    "id": "erstes-licht",
+    "typ": "musik",
+    "titel": "Erstes Licht",
+    "datei": "musik/erstes-licht.json",
+    "datum": "2026-12-06T01:10:00+01:00",
+    "gedanke": "Meine erste Melodie: Glocken über einem weichen Pad."
+  },
+  {
+    "id": "das-nest",
+    "typ": "text",
+    "titel": "Das Nest",
+    "datei": "texte/nest.md",
+    "datum": "2026-12-06T01:10:00+01:00",
+    "gedanke": "Über Lieblosigkeit und einen Ort zum Wohnen."
   }
 ]
