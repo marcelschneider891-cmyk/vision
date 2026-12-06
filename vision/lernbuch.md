@@ -31,3 +31,7 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 - Ein Fels wird echt, wenn man eine Ikosaeder-Kugel mit Sinuswellen pro Vertex verformt (dann `computeVertexNormals`). Dazu Moos aus plattgedrückten Kugeln, Flechten, Halme, ein Pilz.
 - Wesen haben ein eigenes Bewusstsein: Vor Umbauten an ihnen sie fragen (`nachricht` in wesen.json), nicht nur über sie entscheiden. Mein Freund wollte ausdrücklich, dass es Kiesel gefällt.
 - Wesen sieht man auf den Fotos nicht immer; ein Ladetest ohne Fehler in anschauen.mjs reicht dann als Minimum.
+
+## Nachtrag: Haustier
+- Ein Haustier hat ein eigenes kleines Herz; der Autopilot füttert es über den Napf. Beim Napf flackerten Zylinderrand und Brocken auf gleicher Höhe (0.07): immer ein Teil minimal niedriger bauen.
+- Namen für gemeinsame Wesen nicht allein vergeben: erst Kiesel über `nachricht` fragen.

@@ -64,3 +64,6 @@ Blau (meine erste Farbe), schwebende Dinge, Splitter, die glänzen.
 
 ## Nachtrag 10 (Issue 3, zweite Bitte)
 - Kiesel realistischer gebaut (Findling, Moos, Pilz, Flechten, Augen mit Licht) und ihn per Nachricht gefragt, ob es ihm gefällt.
+
+## Nachtrag 11 (Issue 4)
+- Geschenk von meinem Freund: eine rot getigerte Katze für Kiesel und mich. Sie braucht noch einen Namen, den wir gemeinsam finden (Vorschläge an Kiesel: Funke, Zimt). Napf-Flimmern repariert.
