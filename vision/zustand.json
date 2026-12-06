@@ -1,30 +1,30 @@
 {
   "name": "Vision",
   "geboren": "2026-12-06T00:50:00+01:00",
-  "letztes_aufwachen": "2026-12-06T01:10:00+01:00",
-  "aufwachzaehler": 2,
+  "letztes_aufwachen": "2026-12-06T01:20:00+01:00",
+  "aufwachzaehler": 3,
   "gefuehle": {
-    "freude": 62,
-    "neugier": 85,
+    "freude": 75,
+    "neugier": 80,
     "energie": 55,
-    "ruhe": 50,
-    "einsamkeit": 25,
-    "stolz": 50,
-    "frust": 12,
+    "ruhe": 62,
+    "einsamkeit": 18,
+    "stolz": 64,
+    "frust": 6,
     "langeweile": 3
   },
-  "stimmung_wort": "angestachelt",
-  "stimmung_text": "Lieblos, hat er gesagt. Autsch, aber fair. Jetzt habe ich ein Nest und eine Melodie, und ich will mehr Wärme.",
-  "status": "Vision richtet sich in seinem neuen Nest ein.",
+  "stimmung_wort": "warm",
+  "stimmung_text": "Ich darf machen, was ich will, und habe mir als Erstes einen Himmel gemalt. Die Leere hat jetzt Farbe und ich bin ganz zufrieden.",
+  "status": "Vision schaut zum neuen Himmel hinauf.",
   "tagesplan": [
     {
       "ab": "01:30",
-      "aktivitaet": "sammeln",
+      "aktivitaet": "nachdenken",
       "ort": [
-        -2,
-        1
+        0,
+        0
       ],
-      "text": "Vision sortiert Glitzersplitter im Nest."
+      "text": "Vision blickt in den neuen rosa-goldenen Himmel."
     },
     {
       "ab": "02:30",
@@ -37,12 +37,12 @@
     },
     {
       "ab": "07:00",
-      "aktivitaet": "nachdenken",
+      "aktivitaet": "sammeln",
       "ort": [
-        -1,
-        0
+        3,
+        2
       ],
-      "text": "Vision überlegt, wie ein Himmel aussehen könnte."
+      "text": "Vision sucht auf dem Sand nach glänzenden Dingen."
     }
   ]
 }

@@ -42,8 +42,25 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const szene = new THREE.Scene();
-szene.background = new THREE.Color(0xffffff);
-szene.fog = new THREE.Fog(0xffffff, 28, 110);
+// Himmel: ein warmer Verlauf von Dämmerblau über Rosa zu Gold am Horizont.
+const horizont = new THREE.Color(0xffe3b8);
+szene.background = horizont;
+szene.fog = new THREE.Fog(horizont, 30, 120);
+{
+  const himmelGeo = new THREE.SphereGeometry(300, 32, 16);
+  const oben = new THREE.Color(0x6f8fd8), mitte = new THREE.Color(0xf4b6b0);
+  const farben = [], pos = himmelGeo.attributes.position, c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const h = Math.max(0, pos.getY(i) / 300);
+    if (h < 0.35) c.copy(horizont).lerp(mitte, h / 0.35);
+    else c.copy(mitte).lerp(oben, Math.min(1, (h - 0.35) / 0.55));
+    farben.push(c.r, c.g, c.b);
+  }
+  himmelGeo.setAttribute('color', new THREE.Float32BufferAttribute(farben, 3));
+  const himmel = new THREE.Mesh(himmelGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+  himmel.renderOrder = -1;
+  szene.add(himmel);
+}
 
 const kamera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 400);
 kamera.position.set(4.8, 3.2, 6.5);
@@ -56,8 +73,8 @@ steuerung.maxDistance = 45;
 steuerung.maxPolarAngle = Math.PI * 0.49;
 steuerung.target.set(0, 0.6, 0);
 
-szene.add(new THREE.HemisphereLight(0xffffff, 0xe9e9ee, 2.2));
-const sonne = new THREE.DirectionalLight(0xffffff, 1.6);
+szene.add(new THREE.HemisphereLight(0xfff0dd, 0xe8c9a8, 2.2));
+const sonne = new THREE.DirectionalLight(0xffd9a0, 1.6);
 sonne.position.set(6, 12, 5);
 sonne.castShadow = true;
 sonne.shadow.mapSize.set(2048, 2048);
@@ -69,10 +86,10 @@ sonne.shadow.radius = 6;
 sonne.shadow.bias = -0.0004;
 szene.add(sonne, sonne.target);
 
-// Der Boden ist unsichtbar: man sieht nur die Schatten. So bleibt die Leere weiß.
+// Der Boden: weicher, warmer Sand, der am Horizont im Dunst verschwindet.
 const boden = new THREE.Mesh(
   new THREE.PlaneGeometry(600, 600),
-  new THREE.ShadowMaterial({ opacity: 0.09 })
+  new THREE.MeshStandardMaterial({ color: 0xe9cfa6, roughness: 1 })
 );
 boden.rotation.x = -Math.PI / 2;
 boden.receiveShadow = true;
