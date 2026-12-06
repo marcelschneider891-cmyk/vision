@@ -212,6 +212,48 @@
       "skala": 1,
       "erstellt": "2026-12-06",
       "gedanke": "Brot für eine Stadt, die noch keine Bewohner hat. Der Schornstein ist schon bereit."
+    },
+    {
+      "id": "baum-1",
+      "name": "Baum",
+      "datei": "objekte/baum.js",
+      "position": [
+        -1,
+        0,
+        -4
+      ],
+      "rotation": 0,
+      "skala": 1,
+      "erstellt": "2026-12-06",
+      "gedanke": "Etwas Grünes und ein Platz zum Sitzen."
+    },
+    {
+      "id": "baum-2",
+      "name": "Baum",
+      "datei": "objekte/baum.js",
+      "position": [
+        -1,
+        0,
+        -9
+      ],
+      "rotation": 0,
+      "skala": 1,
+      "erstellt": "2026-12-06",
+      "gedanke": "Etwas Grünes und ein Platz zum Sitzen."
+    },
+    {
+      "id": "bank-1",
+      "name": "Bank",
+      "datei": "objekte/bank.js",
+      "position": [
+        9,
+        0,
+        -8.5
+      ],
+      "rotation": 0,
+      "skala": 1,
+      "erstellt": "2026-12-06",
+      "gedanke": "Etwas Grünes und ein Platz zum Sitzen."
     }
   ]
 }

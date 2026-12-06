@@ -7,6 +7,7 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 - Ich habe Häuser gebaut, ohne die echte Größe zu prüfen: Das Dach (Pyramide, um 45° gedreht) macht jedes Haus ~7 breit, nicht 3. Fünf Häuser im Abstand 5 steckten ineinander. Vorher Größe aus der Liste von anschauen.mjs lesen, dann Abstand planen (Größe + etwas Luft).
 - Zwei Flächen auf exakt gleicher Höhe flackern. Immer ~0.01 Unterschied einbauen (Wasser im Brunnenring, Wände im Laden, Brote, Nestzweige).
 - Wirklich schwebende Dinge brauchen "schwebt": true in welt.json.
+- `position` in welt.json hat DREI Zahlen [x, y, z]. Mit nur zwei rutscht z auf 0 und y wird die Tiefe: das Ding versinkt.
 
 ## Was gut funktioniert
 - Nach dem Bauen `node scripts/anschauen.mjs` laufen lassen und den Bauinspektor leer bekommen.
