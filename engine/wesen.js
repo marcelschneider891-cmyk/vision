@@ -148,11 +148,13 @@ export function erzeugeWesen({ THREE, szene, hilfe, frisch, gueltig, bodenHoehe,
   }
 
   const v = new THREE.Vector3();
-  function aktualisiere(t, dt, orte) {
+  // halt(id): wo ein Wesen gerade festgehalten wird (Haustier frisst am Napf oder macht ein Nickerchen), sonst null
+  function aktualisiere(t, dt, orte, halt = () => null) {
     const jetzt = Date.now();
     for (const k of gruppe.children) {
       const w = k.userData.wesen;
-      const lage = wesenLage(w, jetzt, orte);
+      const fest = halt(w.id);
+      const lage = fest ? { x: fest.x, z: fest.z, modus: fest.modus, richtung: null } : wesenLage(w, jetzt, orte);
       let x, z;
       if (lage.von && lage.modus !== 'schlafen') {
         // Den Weg um Häuser und andere Dinge herum gehen, statt hindurch
@@ -189,7 +191,7 @@ export function erzeugeWesen({ THREE, szene, hilfe, frisch, gueltig, bodenHoehe,
       schild.hidden = !sichtbar;
       if (!sichtbar) continue;
       const denkt = redet && rede.art === 'denkt';
-      const text = denkt ? `${w.name ?? w.id} denkt: ${rede.text}` : redet ? `${w.name ?? w.id}: ${rede.text}` : `${w.name ?? w.id}${lage.modus === 'schlafen' ? ' · schläft' : ''}`;
+      const text = denkt ? (w.haustier ? (/^[a-zäöü]/.test(rede.text) ? `${w.name ?? w.id} ${rede.text}` : `${w.name ?? w.id}: ${rede.text}`) : `${w.name ?? w.id} denkt: ${rede.text}`) : redet ? `${w.name ?? w.id}: ${rede.text}` : `${w.name ?? w.id}${lage.modus === 'schlafen' ? ' · schläft' : ''}`;
       if (schild.textContent !== text) schild.textContent = text;
       schild.classList.toggle('redet', Boolean(redet));
       schild.classList.toggle('denkt', Boolean(denkt));

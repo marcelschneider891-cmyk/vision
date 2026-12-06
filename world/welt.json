@@ -267,6 +267,21 @@
       "rotation": 0,
       "skala": 1,
       "erstellt": "2026-12-06"
+    },
+    {
+      "id": "futternapf",
+      "name": "Der Futternapf",
+      "datei": "objekte/futternapf.js",
+      "position": [
+        -0.6,
+        0,
+        2.8
+      ],
+      "rotation": 0.4,
+      "skala": 1,
+      "nutzung": "fuettern",
+      "erstellt": "2026-12-06",
+      "geschenk": "von Visions Menschen, für die Katze"
     }
   ]
 }

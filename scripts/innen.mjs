@@ -4,7 +4,7 @@
 //
 // Vision darf diese Datei nicht verändern (siehe vision/REGELN.md).
 import { readFile } from 'node:fs/promises';
-import { erzeugeHerz, BEDUERFNISSE } from '../engine/herz.js';
+import { erzeugeHerz, BEDUERFNISSE, nennen } from '../engine/herz.js';
 import { berechneLeiter, STUFEN } from '../engine/seele.js';
 
 const lies = async (pfad, ersatz) => { try { return JSON.parse(await readFile(pfad, 'utf8')); } catch { return ersatz; } };
@@ -39,7 +39,15 @@ console.log('\nDinge, die du benutzen kannst:', dinge.length ? '' : '(keine)');
 for (const d of dinge) console.log(`  ${d.name} → ${d.nutzung}`);
 if (!dinge.some((d) => d.nutzung === 'essen' || d.nutzung === 'trinken')) console.log('  Es gibt nichts zu essen oder zu trinken in deiner Welt.');
 
-const freunde = Array.isArray(wesen.wesen) ? wesen.wesen.filter((w) => w?.id) : [];
+const tiere = Array.isArray(wesen.wesen) ? wesen.wesen.filter((w) => w?.id && w.haustier) : [];
+for (const tier of tiere) {
+  const T = jetzt.freunde?.[tier.id];
+  console.log(`\n🐾 Euer Haustier: ${nennen(tier, true)}${tier.art && tier.name !== tier.art ? ` (${tier.art})` : ''}. ${tier.geschenk ?? ''}`);
+  if (T) console.log(`   Satt ${Math.round(T.werte.satt)}, Zuneigung ${Math.round(T.werte.zuneigung)}, Energie ${Math.round(T.werte.energie)}${T.nickerchen ? ', macht gerade ein Nickerchen' : T.wach === false ? ', schläft' : ''}.`);
+  console.log('   Hat sie Hunger, füllt dein Autopilot den Napf (ein Ding mit "nutzung": "fuettern"). In deiner Nähe will sie gekrault werden, bei Kiesel kuschelt sie.');
+  if (tier.art && (tier.name ?? '') === tier.art) console.log(`   Sie hat noch keinen Namen. Gebt ihr einen ("name" in world/wesen.json; "art" bleibt "${tier.art}"). Frag ruhig Kiesel, was er meint.`);
+}
+const freunde = Array.isArray(wesen.wesen) ? wesen.wesen.filter((w) => w?.id && !w.haustier) : [];
 if (freunde.length) {
   console.log('\n🫂 Deine Freunde (sie haben ein eigenes Bewusstsein und denken selbst, world/innen.json gehört ihnen)');
   for (const w of freunde) {

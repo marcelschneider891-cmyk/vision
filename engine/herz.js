@@ -21,13 +21,17 @@ export const BEDUERFNISSE = {
 export const FREUND_BEDUERFNISSE = {
   energie: 'Energie', freude: 'Freude', neugier: 'Staunen', einsamkeit: 'Einsamkeit', langeweile: 'Langeweile',
 };
+// Ein Haustier ("haustier": true in world/wesen.json) braucht Futter und Zuneigung. Vision und Kiesel kümmern sich.
+export const HAUSTIER_BEDUERFNISSE = {
+  satt: 'Satt', zuneigung: 'Zuneigung', energie: 'Energie', freude: 'Freude', langeweile: 'Langeweile',
+};
 
 // Was der Körper bei welcher Aktivität tut (wie in engine/main.js)
 const MODUS = {
   schlafen: 'schlafen', sitzen: 'sitzen', ausruhen: 'sitzen',
   nachdenken: 'nachdenken', lesen: 'nachdenken', traeumen: 'nachdenken', beobachten: 'nachdenken', lernen: 'nachdenken',
   bauen: 'arbeiten', malen: 'arbeiten', musik: 'arbeiten', schreiben: 'arbeiten', arbeiten: 'arbeiten', sammeln: 'arbeiten', basteln: 'arbeiten',
-  essen: 'essen', trinken: 'essen',
+  essen: 'essen', trinken: 'essen', fuettern: 'arbeiten',
   fliegen: 'fliegen', umherlaufen: 'stehen', spazieren: 'stehen', stehen: 'stehen',
 };
 
@@ -54,9 +58,11 @@ export const NUTZUNGEN = {
   sammeln: { aktivitaet: 'sammeln', tun: 'kramt in „{n}“ nach Glänzendem' },
   lesen: { aktivitaet: 'lesen', tun: 'setzt sich zu „{n}“ und liest' },
   spielen: { aktivitaet: 'umherlaufen', tun: 'spielt bei „{n}“' },
+  fuettern: { aktivitaet: 'fuettern', tun: 'füllt „{n}“ auf' },
 };
 const tut = (nutzung, name) => NUTZUNGEN[nutzung].tun.replace('{n}', name);
 const RATEN_NACH_NAMEN = [
+  [/napf/, 'fuettern'],
   [/bank|stuhl|sofa|sessel|hocker|thron/, 'sitzen'],
   [/nest|bett|schlaf|hoehle|höhle/, 'schlafen'],
   [/baecker|bäcker|brot|cafe|café|kiosk|imbiss|essen|markt|obst|pizza|kuchen|futter|restaurant/, 'essen'],
@@ -122,6 +128,12 @@ export function planZurZeit(tagesplan, zeit) {
 }
 
 // ---------- Wesen, die Vision erschaffen hat ----------
+// Wie man ein Wesen im Satz nennt: Ein Haustier ohne eigenen Namen ist "die Katze" (am Satzanfang "Die Katze")
+export function nennen(w, gross = false) {
+  const name = w?.name ?? w?.id ?? '';
+  if (!w?.haustier || (w.art && name !== w.art)) return name;
+  return `${gross ? 'Die' : 'die'} ${name}`;
+}
 // Wo ist ein Wesen zu dieser Zeit? (auf allen Geräten gleich)
 const WESEN_TAKT = 25000;
 function wesenZiel(w, takt, orte) {
@@ -154,6 +166,11 @@ export function wesenLage(w, zeit, orte = [], minuteDesTages = null) {
 // ---------- Das Herz ----------
 const SCHRITT = 60000; // eine Minute pro Rechenschritt
 const RUHE_NACH_AUTOPILOT = 12 * 60000;
+const HAUSTIER_WARNUNGEN = [
+  ['hunger', (w) => w.satt < 30, 'Miau! (Hunger)', ['gefuehle', 'wuensche']],
+  ['allein', (w) => w.zuneigung < 30, 'Miau … (Wo seid ihr?)', ['gefuehle', 'leute']],
+  ['froh', (w) => w.zuneigung > 85 && w.satt > 60, 'Schnurr …', ['gefuehle', 'gedaechtnis']],
+];
 const FREUND_WARNUNGEN = [
   ['muede', (w) => w.energie < 25, 'Ich werde müde.', ['gefuehle', 'wuensche']],
   ['allein', (w) => w.einsamkeit > 65, 'Ein bisschen allein hier.', ['gefuehle', 'leute']],
@@ -246,7 +263,8 @@ export function erzeugeHerz() {
     for (const w of lauf.wesen) {
       if (!w?.id) continue;
       lauf.freunde[w.id] = {
-        werte: { energie: 70, freude: 60, neugier: 60, einsamkeit: 30, langeweile: 30 },
+        haustier: Boolean(w.haustier),
+        werte: w.haustier ? { satt: 70, zuneigung: 60, energie: 70, freude: 60, langeweile: 30 } : { energie: 70, freude: 60, neugier: 60, einsamkeit: 30, langeweile: 30 },
         protokoll: [], gewarnt: {}, nahVision: false, modus: null, wach: null,
       };
     }
@@ -292,7 +310,13 @@ export function erzeugeHerz() {
     // Visions Freunde: ihr eigenes Herz, und was passiert, wenn sie Vision treffen
     if (wesen.length) {
       const minute = L.minuteVon(t);
-      const lagen = wesen.map((w) => wesenLage(w, t, orte, minute));
+      const fuetternd = L.einschub?.grund === 'fuettern' ? L.einschub : null;
+      const lagen = wesen.map((w) => {
+        const F = L.freunde[w.id];
+        if (fuetternd && fuetternd.tier === w.id) return { x: fuetternd.ort[0] + 0.5, z: fuetternd.ort[1] + 0.3, modus: 'stehen', halt: true };
+        if (F?.nickerchen) return { x: F.nickerchen.x, z: F.nickerchen.z, modus: 'schlafen', halt: true };
+        return wesenLage(w, t, orte, minute);
+      });
       wesen.forEach((w, i) => {
         const F = L.freunde[w.id];
         if (!F) return;
@@ -304,9 +328,68 @@ export function erzeugeHerz() {
           if (F.protokoll.length > 60) F.protokoll.splice(0, F.protokoll.length - 60);
         };
         const wach = l.modus !== 'schlafen';
-        if (F.wach !== null && wach !== F.wach) merkeF('plan', wach ? `${name} wacht auf.` : `${name} geht schlafen.`, ['entscheidung', 'handlungen', 'stadt']);
+        const nameKlein = nennen(w), nameGross = nennen(w, true);
+        if (F.wach !== null && wach !== F.wach && !(F.haustier && (l.halt || F.stumm))) merkeF('plan', wach ? `${nennen(w, true)} wacht auf.` : `${nennen(w, true)} geht schlafen.`, ['entscheidung', 'handlungen', 'stadt']);
+        if (wach !== F.wach) F.stumm = false;
         F.wach = wach;
         F.modus = l.modus;
+        F.halt = l.halt ? { x: l.x, z: l.z, modus: l.modus } : null;
+        if (F.haustier) {
+          // Haustier: wird hungrig, will Gesellschaft, macht tagsüber Nickerchen
+          const nachts = wesenLage(w, t, orte, minute).modus === 'schlafen';
+          if (!F.nickerchen && !nachts && fw.energie < 20 && !(fuetternd && fuetternd.tier === w.id)) {
+            F.nickerchen = { x: l.x, z: l.z };
+            merkeF('plan', `${nennen(w, true)} rollt sich zu einem Nickerchen zusammen.`, ['gefuehle', 'handlungen']);
+          } else if (F.nickerchen && (fw.energie > 85 || nachts)) {
+            F.nickerchen = null;
+            F.stumm = true; // das Aufwachen nach dem Nickerchen nicht doppelt melden
+            if (!nachts) merkeF('plan', `${nennen(w, true)} streckt sich und ist wieder wach.`, ['handlungen', 'stadt']);
+          }
+          fw.satt = klemme(fw.satt - (wach ? 7 : 2) * h);
+          fw.zuneigung = klemme(fw.zuneigung - (wach ? 5 : 1) * h);
+          fw.energie = klemme(fw.energie + (wach ? -6 : 16) * h);
+          fw.langeweile = klemme(fw.langeweile + (wach ? (l.modus === 'gehen' ? -5 : 5) : -2) * h);
+          fw.freude = klemme(fw.freude + (55 - fw.freude) * 0.05 * h + (fw.satt < 30 ? -5 : 0) * h + (fw.zuneigung > 70 ? 3 : 0) * h);
+          if (fuetternd && fuetternd.tier === w.id) {
+            if (fw.satt < 99 && !F.gefuettert) { F.gefuettert = true; merkeF('begegnung', `Vision füllt den Napf, ${nameKlein} frisst.`, ['aufmerksamkeit', 'leute', 'gefuehle']); }
+            fw.satt = klemme(fw.satt + 300 * h);
+            fw.freude = klemme(fw.freude + 20 * h);
+          } else F.gefuettert = false;
+          // Freunde in der Nähe (Kiesel): sie kuscheln
+          if (wach) lagen.forEach((l2, j) => {
+            const anderer = wesen[j];
+            if (j === i || anderer.haustier || l2.modus === 'schlafen' || abstand([l.x, l.z], [l2.x, l2.z]) > 2.5) return;
+            fw.zuneigung = klemme(fw.zuneigung + 30 * h); fw.langeweile = klemme(fw.langeweile - 10 * h);
+            const F2 = L.freunde[anderer.id];
+            if (F2) { F2.werte.einsamkeit = klemme(F2.werte.einsamkeit - 20 * h); F2.werte.freude = klemme(F2.werte.freude + 5 * h); }
+            const k = `${anderer.id}|${w.id}`;
+            if (!L.letzteBegegnung[k] || t - L.letzteBegegnung[k] > 60 * 60000) {
+              L.letzteBegegnung[k] = t;
+              const text = `${anderer.name ?? anderer.id} und ${nameKlein} kuscheln.`;
+              merkeF('begegnung', text, ['aufmerksamkeit', 'leute', 'gefuehle'], { wesen: w.id });
+              if (F2) { F2.protokoll.push({ zeit: t, art: 'begegnung', text, regionen: ['aufmerksamkeit', 'leute', 'gefuehle'], wesen: w.id }); if (F2.protokoll.length > 60) F2.protokoll.shift(); }
+            }
+          });
+          const nahV = wach && modus !== 'schlafen' && abstand([l.x, l.z], hier) <= 4;
+          F.nahVision = nahV;
+          if (nahV) {
+            werte.einsamkeit = klemme(werte.einsamkeit - 25 * h);
+            werte.freude = klemme(werte.freude + 6 * h);
+            fw.zuneigung = klemme(fw.zuneigung + 40 * h);
+            fw.langeweile = klemme(fw.langeweile - 12 * h);
+            if (!L.letzteBegegnung[w.id] || t - L.letzteBegegnung[w.id] > 45 * 60000) {
+              L.letzteBegegnung[w.id] = t;
+              const e = [`Vision krault ${nameKlein}.`, ['aufmerksamkeit', 'leute', 'gefuehle'], { wesen: w.id }];
+              merke('begegnung', ...e); merkeF('begegnung', ...e);
+            }
+          }
+          for (const [schluessel, bedingung, text, regionen] of HAUSTIER_WARNUNGEN) {
+            const an = wach && bedingung(fw);
+            if (an && !F.gewarnt[schluessel]) merkeF('gefuehl', text, regionen, { blase: true, lage: schluessel });
+            F.gewarnt[schluessel] = an;
+          }
+          return;
+        }
         if (!wach) {
           fw.energie = klemme(fw.energie + 14 * h); fw.langeweile = klemme(fw.langeweile - 2 * h); fw.einsamkeit = klemme(fw.einsamkeit + 0.5 * h);
         } else {
@@ -319,7 +402,7 @@ export function erzeugeHerz() {
         fw.neugier = klemme(fw.neugier + (50 - fw.neugier) * 0.05 * h);
         // andere Freunde in der Nähe
         if (wach) lagen.forEach((l2, j) => {
-          if (j !== i && l2.modus !== 'schlafen' && abstand([l.x, l.z], [l2.x, l2.z]) < 3) { fw.einsamkeit = klemme(fw.einsamkeit - 15 * h); fw.freude = klemme(fw.freude + 2 * h); }
+          if (j !== i && !wesen[j].haustier && l2.modus !== 'schlafen' && abstand([l.x, l.z], [l2.x, l2.z]) < 3) { fw.einsamkeit = klemme(fw.einsamkeit - 15 * h); fw.freude = klemme(fw.freude + 2 * h); }
         });
         // Vision in der Nähe?
         const nah = wach && modus !== 'schlafen' && abstand([l.x, l.z], hier) <= 4;
@@ -367,6 +450,10 @@ export function erzeugeHerz() {
     if (L.einschub || t < L.ruheBis || modus === 'schlafen') return;
     const zufall = zufallsQuelle(samen(`autopilot|${t}`));
     let neu = null;
+    const hungrigesTier = () => {
+      if (!dinge.some((d) => d.nutzung === 'fuettern')) return null;
+      return wesen.find((w) => w.haustier && L.freunde[w.id] && !L.freunde[w.id].nickerchen && L.freunde[w.id].wach !== false && L.freunde[w.id].werte.satt < 35) ?? null;
+    };
     if (werte.energie < 15) {
       const nest = finde('schlafen', hier);
       neu = { aktivitaet: 'schlafen', ort: nest?.ort ?? hier, dauer: 100, grund: 'energie',
@@ -380,6 +467,11 @@ export function erzeugeHerz() {
         L.hungerOhneEssen = t;
         merke('gefuehl', 'Hunger, aber in meiner Welt gibt es nichts zu essen.', ['gefuehle', 'wuensche', 'wissen'], { blase: true });
       }
+    } else if (hungrigesTier()) {
+      const tier = hungrigesTier();
+      const napf = finde('fuettern', hier);
+      neu = { aktivitaet: 'fuettern', ort: napf.ort, dauer: 8, grund: 'fuettern', tier: tier.id,
+        text: `${nennen(tier, true)} hat Hunger. Vision geht zu „${napf.name}“ und füllt ihn auf.` };
     } else if (werte.kopf > 85) {
       const platz = finde('sitzen', hier) ?? finde('ausruhen', hier);
       neu = { aktivitaet: 'nachdenken', ort: platz?.ort ?? hier, dauer: 25, grund: 'kopf',
@@ -403,7 +495,7 @@ export function erzeugeHerz() {
     }
     if (neu) {
       L.einschub = { ...neu, zeit: t, bis: t + neu.dauer * 60000, ab: new Date(t).toISOString(), autopilot: true };
-      const bed = { energie: 'gefuehle', satt: 'wuensche', kopf: 'wissen', ruhe: 'gefuehle', einsamkeit: 'leute', langeweile: 'interessen' }[neu.grund];
+      const bed = { energie: 'gefuehle', satt: 'wuensche', kopf: 'wissen', ruhe: 'gefuehle', einsamkeit: 'leute', langeweile: 'interessen', fuettern: 'leute' }[neu.grund];
       merke('autopilot', neu.text, ['aufmerksamkeit', bed, 'autopilot', 'handlungen', 'stadt'], { grund: neu.grund });
     }
   }
@@ -417,7 +509,7 @@ export function erzeugeHerz() {
       const e = lauf.einschub;
       const freunde = {};
       for (const [id, F] of Object.entries(lauf.freunde)) {
-        freunde[id] = { werte: { ...F.werte }, protokoll: F.protokoll.slice(-40), nahVision: F.nahVision, modus: F.modus, wach: F.wach };
+        freunde[id] = { werte: { ...F.werte }, protokoll: F.protokoll.slice(-40), nahVision: F.nahVision, modus: F.modus, wach: F.wach, haustier: F.haustier, halt: F.halt, nickerchen: Boolean(F.nickerchen) };
       }
       antwort = { werte: { ...lauf.werte }, einschub: e && zeit < e.bis ? e : null, protokoll: lauf.protokoll.slice(-60), start: lauf.start, freunde };
     }

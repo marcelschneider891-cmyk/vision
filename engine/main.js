@@ -288,7 +288,7 @@ const MODUS = {
   nachdenken: 'nachdenken', lesen: 'nachdenken', traeumen: 'nachdenken', beobachten: 'nachdenken', lernen: 'nachdenken',
   bauen: 'arbeiten', malen: 'arbeiten', musik: 'arbeiten', schreiben: 'arbeiten', arbeiten: 'arbeiten', sammeln: 'arbeiten', basteln: 'arbeiten',
   fliegen: 'fliegen', umherlaufen: 'stehen', spazieren: 'stehen', stehen: 'stehen',
-  essen: 'arbeiten', trinken: 'arbeiten',
+  essen: 'arbeiten', trinken: 'arbeiten', fuettern: 'arbeiten',
 };
 
 function zeitpunkt(ab, jetzt) {
@@ -615,7 +615,7 @@ const panels = {
   },
   async tagebuch(box) {
     const eigene = (await ladeJSON('vision/tagebuch.json', [])).map((e) => ({ ...e, wer: 'vision', name: 'Vision' }));
-    const vonFreunden = wesenListe.filter((w) => w?.id).flatMap((w) => (Array.isArray(innenDaten[w.id]?.tagebuch) ? innenDaten[w.id].tagebuch : [])
+    const vonFreunden = wesenListe.filter((w) => w?.id && !w.haustier).flatMap((w) => (Array.isArray(innenDaten[w.id]?.tagebuch) ? innenDaten[w.id].tagebuch : [])
       .filter((e) => e && typeof e.text === 'string').map((e) => ({ ...e, wer: w.id, name: w.name ?? w.id })));
     const alle = [...eigene, ...vonFreunden].map((e, i) => ({ ...e, i, t: new Date(e.datum ?? '').getTime() || 0 }))
       .sort((a, b) => b.t - a.t || b.i - a.i);
@@ -636,7 +636,7 @@ const panels = {
     if (vonFreunden.length || wesenListe.length) {
       const leiste = el('div', 'wesen-wahl');
       const knoepfe = [];
-      for (const [id, name] of [['alle', 'Alle'], ['vision', 'Vision'], ...wesenListe.filter((w) => w?.id).map((w) => [w.id, w.name ?? w.id])]) {
+      for (const [id, name] of [['alle', 'Alle'], ['vision', 'Vision'], ...wesenListe.filter((w) => w?.id && !w.haustier).map((w) => [w.id, w.name ?? w.id])]) {
         const b = el('button', '', name);
         b.type = 'button';
         b.setAttribute('aria-pressed', String(id === 'alle'));
@@ -716,7 +716,7 @@ $('panel-zu').addEventListener('click', schliessePanel);
 const gehirn = erzeugeGehirn({
   herz,
   leiter: (wer = 'vision') => berechneLeiter(wer === 'vision' ? seeleDaten : { fragen: Array.isArray(innenDaten[wer]?.fragen) ? innenDaten[wer].fragen : [] }),
-  freunde: () => wesenListe.filter((w) => w?.id).map((w) => ({ id: w.id, name: w.name ?? w.id, innen: innenDaten[w.id] ?? {} })),
+  freunde: () => wesenListe.filter((w) => w?.id).map((w) => ({ id: w.id, name: w.name ?? w.id, innen: innenDaten[w.id] ?? {}, haustier: Boolean(w.haustier), art: w.art ?? null, geschenk: w.geschenk ?? '' })),
   oeffne: (name) => oeffnePanel(name),
   // Auch Visions Freunde haben Gefühle; passt ein eigener Gedanke des Freundes zur Lage, denkt er den
   beiFreundGedanke: (id, text, e) => {
@@ -1011,7 +1011,15 @@ function zeigeGedanke(angetippt = false) {
 // ---------- Gedanken von Visions Freunden ----------
 // Jeder Freund schreibt in seinem eigenen Moment zum Nachdenken einen Vorrat an Gedanken (world/innen.json).
 // Wie bei Vision: nur, was zur Lage passt, nichts zweimal kurz hintereinander, lieber still als wiederholen.
+// Ein Haustier denkt ohne Worte: es miaut und schnurrt, je nachdem, wie es ihm geht
+const TIERLAUTE = [
+  { text: 'Miau.', wenn: null }, { text: 'Mrrp?', wenn: 'stehen' }, { text: 'putzt sich.', wenn: 'stehen' },
+  { text: 'Schnurr …', wenn: 'vision' }, { text: 'reibt sich an Vision.', wenn: 'vision' }, { text: 'Miau! (Hunger)', wenn: 'hunger' },
+  { text: 'starrt den Napf an.', wenn: 'hunger' }, { text: 'Miau …?', wenn: 'allein' }, { text: 'jagt einen Lichtfleck.', wenn: 'gehen' },
+  { text: 'Prrr.', wenn: 'froh' }, { text: 'schaut in die Sterne.', wenn: 'nacht' }, { text: 'blinzelt in die Sonne.', wenn: 'tag' },
+];
 function freundVorrat(id) {
+  if (wesenListe.find((w) => w.id === id)?.haustier && !innenDaten[id]?.gedanken?.length) return TIERLAUTE;
   const liste = Array.isArray(innenDaten[id]?.gedanken) ? innenDaten[id].gedanken : [];
   return liste.map((g) => (typeof g === 'string' ? { text: g, wenn: null }
     : g && typeof g.text === 'string' ? { text: g.text, wenn: g.wenn ?? null } : null)).filter((g) => g?.text?.trim());
@@ -1025,6 +1033,9 @@ function freundLage(id) {
     if (F.modus) lage.add(F.modus);
     if (F.nahVision) lage.add('vision');
     if (F.werte.energie < 25) lage.add('muede');
+    if (F.werte.satt < 35) lage.add('hunger');
+    if (F.werte.zuneigung < 35) lage.add('allein');
+    if (F.werte.zuneigung > 80) lage.add('froh');
     if (F.werte.einsamkeit > 60) lage.add('allein');
     if (F.werte.langeweile > 60) lage.add('langweilig');
     if (F.werte.freude > 75) lage.add('froh');
@@ -1200,7 +1211,7 @@ function schleife() {
   for (const { objekt, fn } of animierte) {
     try { fn(objekt, t, dt); } catch { /* eine kaputte Animation soll die Welt nicht anhalten */ }
   }
-  wesen.aktualisiere(t, dt, herz.orte());
+  wesen.aktualisiere(t, dt, herz.orte(), (id) => herz.jetzt().freunde?.[id]?.halt ?? null);
   if (gott.istAktiv()) {
     aktualisiereFeste();
     gott.aktualisiere(dt);

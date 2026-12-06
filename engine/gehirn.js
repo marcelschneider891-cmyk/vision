@@ -2,7 +2,7 @@
 // Alle 4 bis 12 Sekunden schlägt sein Herz. Dann leuchtet auf, was gerade passiert und wie es zusammenhängt.
 // Gelb = sein eigenes Programm (ohne KI), Lila = die KI (nur wenn er wach ist: Entscheiden und Worte).
 // Dazu: kleine Bedürfnis-Anzeige oben links und die letzten Erlebnisse unten rechts.
-import { BEDUERFNISSE, FREUND_BEDUERFNISSE } from './herz.js';
+import { BEDUERFNISSE, FREUND_BEDUERFNISSE, HAUSTIER_BEDUERFNISSE } from './herz.js';
 import { STUFEN } from './seele.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -152,8 +152,8 @@ export function erzeugeGehirn({ herz, leiter, freunde = () => [], oeffne, beiGed
   const schlagFreund = {}; // auch jeder Freund hat seinen eigenen Herzschlag
   const freundName = (id) => freunde().find((f) => f.id === id)?.name ?? id;
   // Knöpfe, um zwischen Vision und seinen Freunden zu wechseln (nur wenn es Freunde gibt)
-  function wahlLeiste(aktuell, beiWahl) {
-    const liste = freunde();
+  function wahlLeiste(aktuell, beiWahl, mitTieren = true) {
+    const liste = freunde().filter((f) => mitTieren || !f.haustier);
     if (!liste.length) return null;
     const leiste = el('div', 'wesen-wahl');
     const knoepfe = [];
@@ -300,7 +300,8 @@ export function erzeugeGehirn({ herz, leiter, freunde = () => [], oeffne, beiGed
     function baueWerte() {
       fuell = {};
       werteBox.replaceChildren();
-      for (const [k, name] of Object.entries(wer === 'vision' ? BEDUERFNISSE : FREUND_BEDUERFNISSE)) {
+      const tier = wer !== 'vision' && freunde().find((f) => f.id === wer)?.haustier;
+      for (const [k, name] of Object.entries(wer === 'vision' ? BEDUERFNISSE : tier ? HAUSTIER_BEDUERFNISSE : FREUND_BEDUERFNISSE)) {
         const zeile = el('div', 'gefuehl');
         const kopf = el('div', 'name');
         const zahl = el('span', '', '');
@@ -322,13 +323,17 @@ export function erzeugeGehirn({ herz, leiter, freunde = () => [], oeffne, beiGed
     const wahl = wahlLeiste('vision', (id) => {
       wer = id;
       const name = id === 'vision' ? 'Vision' : freundName(id);
-      titel.textContent = `${genitiv(name)} Gehirn`;
-      svg.setAttribute('aria-label', `${genitiv(name)} Gehirn`);
-      const innen = freunde().find((f) => f.id === id)?.innen ?? {};
-      ich.textContent = id === 'vision' ? '' : innen.ich || innen.stimmung_text || `${name} hat noch nicht selbst nachgedacht. Das passiert in einem eigenen kurzen Moment, jede Stunde, wenn ${name} wach ist.`;
+      const f = freunde().find((x) => x.id === id);
+      const ueberschrift = f?.haustier && f.art === name ? `Gehirn der ${name}` : `${genitiv(name)} Gehirn`;
+      titel.textContent = ueberschrift;
+      svg.setAttribute('aria-label', ueberschrift);
+      const innen = f?.innen ?? {};
+      ich.textContent = id === 'vision' ? '' : f?.haustier ? `${f.geschenk || 'Ein Haustier.'} Ein Tier denkt ohne Worte und braucht keine KI: Futter, Zuneigung und Schlaf reichen.`
+        : innen.ich || innen.stimmung_text || `${name} hat noch nicht selbst nachgedacht. Das passiert in einem eigenen kurzen Moment, jede Stunde, wenn ${name} wach ist.`;
       ich.hidden = id === 'vision';
       legende.innerHTML = id === 'vision'
         ? '<span><i class="eigen"></i>sein eigenes Programm, ohne KI</span><span><i class="ki"></i>KI (nur wenn er wach ist)</span><span><i class="aus"></i>ruht</span>'
+        : f?.haustier ? '<span><i class="eigen"></i>Herz und Instinkt, ohne KI</span><span><i class="aus"></i>ruht</span>'
         : `<span><i class="eigen"></i>${name}s Herz, ohne KI</span><span><i class="ki"></i>eigene KI (kurzer Moment zum Nachdenken, jede Stunde)</span><span><i class="aus"></i>ruht</span>`;
       baueWerte();
       protokollStand = '';
@@ -416,7 +421,7 @@ export function erzeugeGehirn({ herz, leiter, freunde = () => [], oeffne, beiGed
   // ---------- Seelen-Leiter im Panel ----------
   function zeigeSeele(aussen) {
     const inhalt = el('div');
-    const wahl = wahlLeiste('vision', (id) => { inhalt.replaceChildren(); seeleVon(inhalt, id); });
+    const wahl = wahlLeiste('vision', (id) => { inhalt.replaceChildren(); seeleVon(inhalt, id); }, false);
     if (wahl) aussen.append(wahl);
     aussen.append(inhalt);
     seeleVon(inhalt, 'vision');

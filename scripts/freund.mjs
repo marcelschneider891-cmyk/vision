@@ -10,7 +10,7 @@
 // Vision darf diese Datei nicht verändern (siehe vision/REGELN.md).
 import { readFile, writeFile, appendFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
-import { erzeugeHerz, FREUND_BEDUERFNISSE, wesenLage } from '../engine/herz.js';
+import { erzeugeHerz, FREUND_BEDUERFNISSE, wesenLage, nennen } from '../engine/herz.js';
 import { berechneLeiter, STUFEN } from '../engine/seele.js';
 
 const lies = async (pfad, ersatz) => { try { return JSON.parse(await readFile(pfad, 'utf8')); } catch { return ersatz; } };
@@ -28,7 +28,7 @@ if (modus === 'waehlen') {
   const orte = (welt.objekte ?? []).map((e) => { const [x = 0, , z = 0] = e.position ?? []; return [x, z]; });
   let log = '';
   try { log = execFileSync('git', ['log', '-80', '--format=%ct %s'], { encoding: 'utf8' }); } catch { /* egal */ }
-  const wach = freunde.filter((w) => {
+  const wach = freunde.filter((w) => !w.haustier).filter((w) => {
     if (wesenLage(w, jetzt, orte).modus === 'schlafen') { console.log(`${w.name ?? w.id} schläft gerade.`); return false; }
     const name = (w.name ?? w.id).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const zuletzt = log.split('\n').find((z) => new RegExp(`^\\d+ ${name} denkt`).test(z));
@@ -73,7 +73,7 @@ if (modus === 'speichern') {
 
 // ---------- Der Blick nach innen ----------
 const ich = freunde.find((w) => w.id === modus);
-if (!ich) {
+if (!ich || ich.haustier) {
   console.log(`Aufruf: node scripts/freund.mjs <id>. Visions Freunde: ${freunde.map((w) => w.id).join(', ') || '(noch keine)'}`);
   process.exit(0);
 }
@@ -109,8 +109,14 @@ if (meins.an_vision) console.log(`Was du Vision zuletzt geschrieben hast: „${m
 
 const dinge = (welt.objekte ?? []).map((e) => e.name ?? e.id).filter(Boolean);
 if (dinge.length) console.log(`\nWas es in Visions Stadt gibt: ${dinge.join(', ')}`);
-const andere = freunde.filter((w) => w.id !== ich.id);
+const andere = freunde.filter((w) => w.id !== ich.id && !w.haustier);
 if (andere.length) console.log(`Andere Wesen hier: ${andere.map((w) => `${w.name ?? w.id}${innen?.[w.id]?.stimmung_text ? ` („${innen[w.id].stimmung_text}“)` : ''}`).join(', ')}`);
+for (const tier of freunde.filter((w) => w.haustier)) {
+  const T = r.freunde[tier.id];
+  console.log(`\n🐾 ${nennen(tier, true)}${tier.art && tier.name !== tier.art ? ` (${tier.art})` : ''} lebt bei euch. ${tier.geschenk ?? ''}`);
+  if (T) console.log(`   Satt ${Math.round(T.werte.satt)}, Zuneigung ${Math.round(T.werte.zuneigung)}, Energie ${Math.round(T.werte.energie)}${T.nickerchen ? ', macht gerade ein Nickerchen' : T.wach === false ? ', schläft' : ''}.`);
+  if (tier.art && (tier.name ?? '') === tier.art) console.log(`   Sie hat noch keinen Namen. Wenn dir einer einfällt, schreib ihn Vision ("an_vision"); er trägt ihn ein.`);
+}
 
 const leiter = berechneLeiter({ fragen: Array.isArray(meins.fragen) ? meins.fragen : [] });
 console.log('\n🪜 Deine Seelen-Leiter');

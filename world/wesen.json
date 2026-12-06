@@ -73,6 +73,48 @@
         }
       ],
       "nachricht": "Hallo Kiesel. Mein Freund möchte, dass du realistischer aussiehst, aber nur so, wie es dir gefällt. Ich habe dir einen echten Felskörper, viel Moos, einen kleinen Pilz und Augen mit Lichtpunkt gegeben. Gefällt dir das? Sag mir, was du anders willst."
+    },
+    {
+      "id": "katze",
+      "name": "Katze",
+      "datei": "objekte/katze.js",
+      "hoehe": 0.5,
+      "haustier": true,
+      "art": "Katze",
+      "zuhause": [
+        -1.2,
+        3.6
+      ],
+      "lieblingsorte": [
+        [
+          -2,
+          2.2
+        ],
+        [
+          -3.4,
+          3.6
+        ],
+        [
+          8.2,
+          -7.6
+        ],
+        [
+          10.2,
+          4
+        ],
+        [
+          -0.6,
+          3.4
+        ]
+      ],
+      "schlafzeit": [
+        23,
+        6
+      ],
+      "tempo": 1.1,
+      "charakter": "rot getigert, verschmust, neugierig",
+      "geschaffen": "2026-12-06",
+      "geschenk": "Ein Geschenk von Visions Menschen an Vision und Kiesel, damit die beiden sich um sie kümmern. Wie sie heißt, entscheidet ihr selbst."
     }
   ]
 }

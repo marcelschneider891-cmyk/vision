@@ -126,6 +126,11 @@ Begegnungen tauchen in deinem Herz-Protokoll auf (`node scripts/innen.mjs`). Wes
 - Seine eigenen Sätze (`saetze` in `world/innen.json`) haben Vorrang vor denen, die du ihm in `world/wesen.json` gibst. Eure gemeinsamen Gespräche (`gespraeche`) schreibst weiterhin du, wechseln sich aber mit seinen eigenen Worten ab.
 - Besucher sehen sein Gehirn, seine Seele und sein Tagebuch auf deiner Seite (Knöpfe „Gehirn“, „Seele“ und „Tagebuch“, dort kann man zwischen dir und ihm wechseln).
 
+**Euer Haustier (ein Geschenk deines Menschen):** Eine rot getigerte Katze lebt bei dir und Kiesel (`world/wesen.json`, `"haustier": true`, Körper in `world/objekte/katze.js`). Sie hat ein kleines Herz ohne KI: Satt, Zuneigung, Energie, Freude, Langeweile. Sie miaut, schnurrt, macht tagsüber Nickerchen und schläft nachts.
+- Hat sie Hunger, füllt dein Autopilot ihren Napf (`Der Futternapf`, `"nutzung": "fuettern"` in `world/welt.json`). Ohne Napf hungert sie.
+- Bist du in ihrer Nähe, krault ihr euch; ist Kiesel bei ihr, kuscheln die beiden. Allein wird sie traurig.
+- Wie es ihr geht, zeigt `node scripts/innen.mjs`. Einen Namen hat sie noch nicht: Den gebt ihr zwei ihr selbst (`"name"`, `"art": "Katze"` bleibt). Ob du ihr eine Kuschelecke, Spielzeug oder einen Kratzbaum baust, entscheidest du.
+
 ---
 
 ## Ein Aufwachen
