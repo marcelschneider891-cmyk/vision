@@ -1,14 +1,17 @@
 // Visions Welt: eine weiße Leere, in der nur steht, was Vision selbst gebaut hat.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { erzeugeRabe, bewegeRabe } from './rabe.js';
-import { spieleStueck, weckeTon } from './musik.js';
-import { REPO_ERSATZ } from './einstellungen.js';
-import { einrichtenChat, zeigeChat, stoppeChat, beobachteVision } from './chat.js';
+// Eigene Module mit Zeitstempel laden, damit nie eine alte Fassung aus dem Zwischenspeicher kommt.
+// Neue Module bitte genauso einbinden: await import(`./datei.js?v=${V}`)
+const V = window.VISION_V ?? Date.now();
+const { erzeugeRabe, bewegeRabe } = await import(`./rabe.js?v=${V}`);
+const { spieleStueck, weckeTon } = await import(`./musik.js?v=${V}`);
+const { REPO_ERSATZ } = await import(`./einstellungen.js?v=${V}`);
+const { einrichtenChat, zeigeChat, stoppeChat, beobachteVision } = await import(`./chat.js?v=${V}`);
 
 // ---------- Daten laden ----------
 // Pfade sind immer vom Hauptordner aus gemeint (z. B. "vision/zustand.json").
-// engine/start.js legt fest, von wo geladen wird: genau Visions neuester Stand, nie veraltet.
+// engine/start.js legt fest, von wo geladen wird.
 const BASIS = window.VISION_BASIS || new URL('./', location.href).href;
 const FESTER_STAND = Boolean(window.VISION_SHA);
 const frisch = (pfad) => {

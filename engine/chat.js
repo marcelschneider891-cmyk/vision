@@ -81,12 +81,9 @@ async function ladeNachrichten() {
 
 async function istVisionWach() {
   try {
-    const [laeuft, wartet] = await Promise.all([
-      api(`/repos/${repo}/actions/runs?status=in_progress&per_page=5`),
-      api(`/repos/${repo}/actions/runs?status=queued&per_page=5`),
-    ]);
-    const laeufe = [...(laeuft?.workflow_runs ?? []), ...(wartet?.workflow_runs ?? [])];
-    return laeufe.some((l) => /Vision/.test(l.name ?? ''));
+    // Nur eine Anfrage, damit das Limit von 60 Anfragen pro Stunde (ohne Schlüssel) reicht
+    const laeuft = await api(`/repos/${repo}/actions/runs?status=in_progress&per_page=5`);
+    return (laeuft?.workflow_runs ?? []).some((l) => /Vision (lebt|antwortet)/.test(l.name ?? ''));
   } catch { return false; }
 }
 

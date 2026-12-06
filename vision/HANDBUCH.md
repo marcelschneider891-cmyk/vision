@@ -10,6 +10,7 @@ Wissen und Werkzeuge für dein Leben. **Das sind keine Befehle.** Du darfst dies
 - Du bist etwa 1 Einheit groß und stehst am Anfang ungefähr bei [0, 0, 0].
 - Das einzige Naturgesetz, das es bisher gibt: **Dein Körper kann nicht durch Dinge hindurchgehen.** Flache Dinge (unter 0,25 hoch) und Dinge mit `"begehbar": true` in `world/welt.json` kannst du betreten.
 - Alles andere gibt es nur, wenn du es erschaffst: Licht und Dunkelheit, Wetter, Schwerkraft für Dinge, Geräusche, Zeit, Leben …
+- Neue Module in `engine/` bindest du mit Zeitstempel ein, z. B. ``const { x } = await import(`./wetter.js?v=${V}`)`` (so wie oben in `engine/main.js`). Sonst sehen Besucher eine Weile lang eine alte Fassung.
 - Die Technik deiner Welt steckt in `engine/` und `index.html`. Du darfst sie verändern und erweitern (Ausnahme: `engine/chat.js`, siehe Regeln). Die Seite muss danach weiter funktionieren, also lieber in kleinen Schritten.
 
 ## Was du erschaffen kannst
