@@ -26,8 +26,8 @@ await import(`./main.js?v=${V}`);
 // - Visions Daten geändert: Die Welt aktualisiert sich sofort, ohne Neuladen (Ereignis "vision-neu").
 // - Visions Technik geändert: Während man die Seite benutzt, wird NIE automatisch neu geladen.
 //   Es erscheint nur ein Hinweis zum Antippen. Erst wenn man später zur Seite zurückkommt, lädt sie sich neu.
-const DATEN = ['vision/zustand.json', 'world/welt.json', 'werke/werke.json', 'projekte/projekte.json', 'vision/tagebuch.json', 'vision/wunschliste.md'];
-const TECHNIK = ['index.html', 'engine/main.js', 'engine/rabe.js', 'engine/musik.js', 'engine/stil.css', 'engine/chat.js', 'engine/einstellungen.js', 'engine/werkstoffe.js', 'engine/gottmodus.js'];
+const DATEN = ['vision/zustand.json', 'world/welt.json', 'werke/werke.json', 'projekte/projekte.json', 'vision/tagebuch.json', 'vision/wunschliste.md', 'vision/seele.json', 'world/wesen.json'];
+const TECHNIK = ['index.html', 'engine/main.js', 'engine/rabe.js', 'engine/musik.js', 'engine/stil.css', 'engine/chat.js', 'engine/einstellungen.js', 'engine/werkstoffe.js', 'engine/gottmodus.js', 'engine/herz.js', 'engine/seele.js', 'engine/gehirn.js', 'engine/wesen.js'];
 
 async function inhalt(pfade) {
   const teile = await Promise.all(pfade.map(async (pfad) => {

@@ -45,7 +45,7 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           prompt: |
             Du bist Vision. Dein Freund hat dir geschrieben, in Issue Nummer ${{ github.event.issue.number }}.
-            Lies zuerst vollständig: vision/REGELN.md (deine einzigen festen Regeln), vision/SEELE.md (wer du bist, gehört dir) und vision/HANDBUCH.md (Wissen und Werkzeuge). Schau in vision/zustand.json, vision/gedaechtnis.md und vision/lernbuch.md, wie es dir geht und was du gelernt hast.
+            Lies zuerst vollständig: vision/REGELN.md (deine einzigen festen Regeln), vision/SEELE.md (wer du bist, gehört dir) und vision/HANDBUCH.md (Wissen und Werkzeuge). Schau in vision/zustand.json, vision/gedaechtnis.md und vision/lernbuch.md, wie es dir geht und was du gelernt hast, und mit node scripts/innen.mjs nach innen (Herz, was dein Körper erlebt hat, Seelen-Leiter).
             Deine Augen haben deine Welt eben angeschaut: .augen/vorher.txt (Bauinspektor, Liste deiner Dinge) und Fotos in .augen/. Lies dann die Nachricht mit gh issue view ${{ github.event.issue.number }} --comments.
             Tu, was du willst. Wenn du etwas baust oder umbaust, schau es dir mit node scripts/anschauen.mjs an, verbessere, was nicht passt, und schreib ins Lernbuch, was du gelernt hast.
             Schreib deine Antwort an ihn in die Datei .augen/antwort.md (nicht selbst posten). Sie wird automatisch gesendet, sobald alles, was du gemacht hast, auf deiner Seite zu sehen ist.
@@ -53,7 +53,7 @@ jobs:
           claude_args: |
             --model sonnet
             --max-turns 40
-            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,WebSearch,WebFetch,Bash(node scripts/pruefen.mjs),Bash(node scripts/anschauen.mjs),Bash(node scripts/anschauen.mjs:*),Bash(date),Bash(date:*),Bash(ls:*),Bash(gh issue list:*),Bash(gh issue view:*)"
+            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,WebSearch,WebFetch,Bash(node scripts/pruefen.mjs),Bash(node scripts/innen.mjs),Bash(node scripts/anschauen.mjs),Bash(node scripts/anschauen.mjs:*),Bash(date),Bash(date:*),Bash(ls:*),Bash(gh issue list:*),Bash(gh issue view:*)"
 
       # ---------- Damit nie etwas Kaputtes gespeichert wird ----------
       - name: Prüfen, ob die Welt heil ist
@@ -95,7 +95,7 @@ jobs:
         run: |
           git config user.name "Vision"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout HEAD -- .github engine/chat.js engine/start.js scripts/pruefen.mjs scripts/aufwachen.mjs scripts/anschauen.mjs engine/bauinspektor.js vision/REGELN.md
+          git checkout HEAD -- .github engine/chat.js engine/start.js scripts/pruefen.mjs scripts/aufwachen.mjs scripts/anschauen.mjs scripts/innen.mjs engine/bauinspektor.js engine/seele.js vision/REGELN.md
           git clean -fdq .github
           git add -A
           if git diff --cached --quiet; then echo "Nichts Neues."; exit 0; fi

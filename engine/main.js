@@ -11,6 +11,11 @@ const { REPO_ERSATZ } = await import(`./einstellungen.js?v=${V}`);
 const { einrichtenChat, zeigeChat, stoppeChat, beobachteVision } = await import(`./chat.js?v=${V}`);
 const { erzeugeWerkstoffe } = await import(`./werkstoffe.js?v=${V}`);
 const { erzeugeGottmodus } = await import(`./gottmodus.js?v=${V}`);
+// Herz, Gehirn-Scan, Seelen-Leiter und Wesen (laufen ohne KI)
+const { erzeugeHerz } = await import(`./herz.js?v=${V}`);
+const { berechneLeiter } = await import(`./seele.js?v=${V}`);
+const { erzeugeGehirn } = await import(`./gehirn.js?v=${V}`);
+const { erzeugeWesen } = await import(`./wesen.js?v=${V}`);
 
 // ---------- Daten laden ----------
 // Pfade sind immer vom Hauptordner aus gemeint (z. B. "vision/zustand.json").
@@ -236,6 +241,11 @@ function ausweichen(p, hoehe) {
   }
 }
 
+// ---------- Herz und Wesen ----------
+const herz = erzeugeHerz();
+let seeleDaten = { fragen: [] };
+const wesen = erzeugeWesen({ THREE, szene, hilfe, frisch, gueltig: (p) => gueltig(p), bodenHoehe, kamera });
+
 // ---------- Verhalten ----------
 let zustand = {};
 let ziel = new THREE.Vector3();
@@ -246,6 +256,7 @@ const MODUS = {
   nachdenken: 'nachdenken', lesen: 'nachdenken', traeumen: 'nachdenken', beobachten: 'nachdenken', lernen: 'nachdenken',
   bauen: 'arbeiten', malen: 'arbeiten', musik: 'arbeiten', schreiben: 'arbeiten', arbeiten: 'arbeiten', sammeln: 'arbeiten', basteln: 'arbeiten',
   fliegen: 'fliegen', umherlaufen: 'stehen', spazieren: 'stehen', stehen: 'stehen',
+  essen: 'arbeiten', trinken: 'arbeiten',
 };
 
 function zeitpunkt(ab, jetzt) {
@@ -258,7 +269,14 @@ function zeitpunkt(ab, jetzt) {
   return d.getTime();
 }
 
+// Wird ein Bedürfnis zu stark, übernimmt sein Autopilot (engine/herz.js) für eine Weile den Tagesplan
 function planFuerJetzt() {
+  const normal = planNachTagesplan();
+  const einschub = herz.einschub(Date.now());
+  if (einschub) return { ...einschub, vorOrt: normal?.ort ?? einschub.ort };
+  return normal;
+}
+function planNachTagesplan() {
   const plan = Array.isArray(zustand.tagesplan) ? zustand.tagesplan : [];
   if (!plan.length) return null;
   const jetzt = Date.now();
@@ -494,7 +512,10 @@ function datumText(iso) {
 
 const panels = {
   async gefuehle(box) {
-    const g = zustand.gefuehle ?? {};
+    // Seine Gefühle vom letzten Aufwachen, weitergerechnet vom Herzschlag (so fühlt er sich jetzt)
+    const live = herz.jetzt().werte;
+    const g = { ...(zustand.gefuehle ?? {}) };
+    for (const k of Object.keys(g)) if (typeof live[k] === 'number') g[k] = live[k];
     box.append(el('p', 'stimmung', zustand.stimmung_text || 'Vision hat noch nichts gefühlt. Er hat die Augen noch nicht geöffnet.'));
     const gedanken = Array.isArray(zustand.gedanken) ? zustand.gedanken.filter(Boolean) : [];
     if (gedanken.length) {
@@ -558,7 +579,9 @@ const panels = {
   },
 };
 
-const TITEL = { gefuehle: 'Gefühle', tagebuch: 'Tagebuch', werke: 'Werke', projekte: 'Projekte', wuensche: 'Wunschliste', chat: 'Mit Vision sprechen' };
+panels.gehirn = async (box) => gehirn.zeigeScan(box);
+panels.seele = async (box) => gehirn.zeigeSeele(box);
+const TITEL = { gehirn: 'Gehirn-Scan', seele: 'Seele', gefuehle: 'Gefühle', tagebuch: 'Tagebuch', werke: 'Werke', projekte: 'Projekte', wuensche: 'Wunschliste', chat: 'Mit Vision sprechen' };
 let offenesPanel = null;
 async function oeffnePanel(name) {
   if (offenesPanel === name) { schliessePanel(); return; }
@@ -583,6 +606,24 @@ function schliessePanel() {
 }
 document.querySelectorAll('.leiste button[data-panel]').forEach((b) => b.addEventListener('click', () => oeffnePanel(b.dataset.panel)));
 $('panel-zu').addEventListener('click', schliessePanel);
+
+// ---------- Gehirn-Scan und Seelen-Leiter ----------
+const gehirn = erzeugeGehirn({
+  herz,
+  leiter: () => berechneLeiter(seeleDaten),
+  oeffne: (name) => oeffnePanel(name),
+  // Gefühle aus dem Herzschlag zeigen sich als Denkblase, wenn gerade keine andere Blase da ist
+  beiGedanke: (text) => { if (!blaseArt && offenesPanel !== 'chat') zeigeBlase(text, 'denken', 7); },
+  // Trifft Vision ein Wesen, sagt es etwas (oder die beiden reden miteinander)
+  beiBegegnung: (e) => {
+    const zeilen = Array.isArray(e.gespraech) ? e.gespraech : null;
+    if (!zeilen) { const satz = /: „(.*)“$/.exec(e.text); if (satz) wesen.sage(e.wesen, satz[1]); return; }
+    zeilen.slice(0, 6).forEach(([wer, was], i) => setTimeout(() => {
+      if (String(wer).toLowerCase() === 'vision') { if (offenesPanel !== 'chat') zeigeBlase(String(was), 'sprechen', 6); }
+      else wesen.sage(e.wesen, String(was), 6);
+    }, i * 6500));
+  },
+});
 
 let laufendesStueck = null;
 async function zeigeWerk(w) {
@@ -642,13 +683,19 @@ function setzeUnterzeile() {
 
 // ---------- Start ----------
 async function ladeAlles() {
-  const [z, welt] = await Promise.all([
+  const [z, welt, seele, wesenDaten] = await Promise.all([
     ladeJSON('vision/zustand.json', {}),
     ladeJSON('world/welt.json', { objekte: [] }),
+    ladeJSON('vision/seele.json', { fragen: [] }),
+    ladeJSON('world/wesen.json', { wesen: [] }),
   ]);
   zustand = z ?? {};
+  seeleDaten = seele ?? { fragen: [] };
+  const wesenListe = Array.isArray(wesenDaten?.wesen) ? wesenDaten.wesen : [];
+  herz.setze({ zustand, objekte: welt?.objekte ?? [], wesen: wesenListe, seele: seeleDaten });
   setzeUnterzeile();
   await baueWelt(welt ?? { objekte: [] });
+  await wesen.baue(wesenListe);
   aktuellerPlan = null;
   aktualisierePlan();
 }
@@ -752,6 +799,7 @@ function versteckeBlase() {
 blaseEl.addEventListener('click', () => { if (offenesPanel !== 'chat') oeffnePanel('chat'); });
 
 beobachteVision(({ letzte, wach }) => {
+  herz.setzeWach(wach);
   if (wach) {
     if (blaseArt !== 'sprechen') zeigeBlase('', 'tippt', 0);
     return;
@@ -817,7 +865,7 @@ if (ADRESSE.has('bericht')) {
 const startOrt = aktuellerPlan?.ort ?? [0, 0];
 rabe.position.set(startOrt[0] ?? 0, 0, startOrt[1] ?? 0);
 setInterval(ladeAlles, 3 * 60 * 1000);
-setInterval(aktualisierePlan, 20 * 1000);
+setInterval(aktualisierePlan, 5 * 1000); // oft nachschauen, damit der Autopilot schnell übernimmt
 
 // engine/start.js meldet, wenn Vision etwas Neues gemacht hat: Welt und offenes Panel sofort neu aufbauen.
 addEventListener('vision-neu', async () => {
@@ -864,6 +912,7 @@ function schleife() {
   for (const { objekt, fn } of animierte) {
     try { fn(objekt, t, dt); } catch { /* eine kaputte Animation soll die Welt nicht anhalten */ }
   }
+  wesen.aktualisiere(t, dt, herz.orte());
   if (gott.istAktiv()) {
     aktualisiereFeste();
     gott.aktualisiere(dt);

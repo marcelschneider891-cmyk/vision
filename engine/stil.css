@@ -465,3 +465,151 @@ a.werk { text-decoration: none; }
 }
 .gott-pad button[hidden] { visibility: hidden; display: block; }
 body[data-gott="an"] .status { display: none; }
+
+/* ---------- Herz: kleine Bedürfnis-Anzeige oben links ---------- */
+.herz-hud {
+  position: fixed;
+  top: calc(max(18px, env(safe-area-inset-top)) + 52px);
+  left: 18px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  font: 10px var(--ui);
+  color: var(--tinte);
+}
+.herz-hud:hover { border-color: var(--tinte); }
+.herz-symbol { font-size: 16px; color: #e0483a; line-height: 1; }
+.herz-symbol.pocht { animation: pochen 0.5s ease-out; }
+@keyframes pochen { 0% { transform: scale(1); } 30% { transform: scale(1.45); } 60% { transform: scale(0.95); } 100% { transform: scale(1); } }
+.herz-balken { display: grid; gap: 3px; }
+.herz-zeile { display: grid; grid-template-columns: 52px 56px; align-items: center; gap: 6px; text-align: left; }
+.herz-b { height: 4px; border-radius: 2px; background: #ececf0; overflow: hidden; }
+.herz-b > div { height: 100%; background: var(--tinte); transition: width 1s ease; }
+.herz-hud.mangel .herz-symbol { animation: atmen 1.2s ease-in-out infinite; }
+body[data-gott="an"] .herz-hud { display: none; }
+
+/* ---------- Letzte Erlebnisse unten rechts ---------- */
+.erlebnis-chips {
+  position: fixed;
+  right: 18px;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: 300px;
+  pointer-events: none;
+}
+.chip {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 12px;
+  background: rgba(255, 250, 238, 0.92);
+  border: 1px solid #eadfc8;
+  border-radius: 999px;
+  font: 12px var(--ui);
+  color: #3a3428;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+.chip.autopilot { background: rgba(255, 244, 206, 0.95); }
+.chip.begegnung { background: rgba(232, 240, 255, 0.95); border-color: #cfdcf5; }
+.chip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+.chip-zeit { color: var(--grau); font-size: 10px; }
+@media (max-width: 900px) { .erlebnis-chips { display: none; } }
+body[data-gott="an"] .erlebnis-chips { display: none; }
+
+/* ---------- Gehirn-Scan ---------- */
+.gehirn { background: #0b0b0f; border-radius: 14px; padding: 10px 8px 12px; color: #e9e6df; }
+.gehirn-svg { width: 100%; height: auto; display: block; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.gehirn-svg .ring { fill: none; stroke: #3a3a42; stroke-width: 1; }
+.gehirn-svg .station { fill: #55555e; transition: fill .3s, r .3s; }
+.gehirn-svg .station.an { fill: #f5c542; r: 6; filter: drop-shadow(0 0 5px #f5c542); }
+.gehirn-svg .station.ki.an { fill: #b48cff; filter: drop-shadow(0 0 5px #b48cff); }
+.gehirn-svg .station-name { fill: #cfc9bd; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
+.gehirn-svg .station-klein { fill: #8a8a90; font-size: 7px; }
+.gehirn-svg .schaedel { fill: #d9d6cf; }
+.gehirn-svg .hirn { fill: #2b2b30; stroke: #48484f; stroke-width: 2; }
+.gehirn-svg .furche { fill: none; stroke: #45454c; stroke-width: 2; }
+.gehirn-svg .region circle { fill: #3a3a40; stroke: #77777f; stroke-width: 1.2; transition: fill .4s, stroke .4s; }
+.gehirn-svg .region text { fill: #f1eee8; font-size: 8.5px; letter-spacing: .04em; text-transform: uppercase; pointer-events: none; }
+.gehirn-svg .region .region-klein { font-size: 7px; fill: #c9b6ff; }
+.gehirn-svg .region.ki circle { stroke: #9c7ae8; }
+.gehirn-svg .region.an circle { fill: #e0402c; stroke: #ffb199; filter: drop-shadow(0 0 7px #ff5a3c); }
+.gehirn-svg .region.ki.an circle { fill: #8f5cf0; stroke: #e3d4ff; filter: drop-shadow(0 0 8px #a77bff); }
+.gehirn-svg .region.eben circle { stroke-width: 3; }
+.gehirn-svg .leitung { fill: none; stroke: #f5c542; stroke-width: 2; stroke-dasharray: 300; stroke-dashoffset: 300; animation: leiten .5s ease-out forwards; filter: drop-shadow(0 0 3px #f5c542); }
+.gehirn-svg .leitung.ki { stroke: #b48cff; filter: drop-shadow(0 0 3px #b48cff); }
+@keyframes leiten { to { stroke-dashoffset: 0; } }
+.gehirn-gerade { margin: 6px 8px 0; font: 12px ui-monospace, Menlo, Consolas, monospace; color: #f5c542; min-height: 2.6em; }
+.gehirn-legende { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 8px 0; font-size: 10px; color: #a9a59c; }
+.gehirn-legende i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+.gehirn-legende i.eigen { background: #f5c542; }
+.gehirn-legende i.ki { background: #b48cff; }
+.gehirn-legende i.aus { background: #55555e; }
+.gehirn-protokoll { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.gehirn-protokoll li { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--linie); }
+.gehirn-protokoll .zeit { flex: none; color: var(--grau); font-variant-numeric: tabular-nums; }
+.gehirn-protokoll li.autopilot span:last-child { color: #8a6400; }
+.gehirn-protokoll li.ki span:last-child { color: #6a3fd0; }
+.gehirn-protokoll li.begegnung span:last-child { color: #2a5fbf; }
+
+/* ---------- Seelen-Leiter ---------- */
+.seele-karte { border: 1px solid var(--linie); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: #fcfbf8; }
+.seele-karte.stufe-1 { background: #fbf7ee; }
+.seele-karte.stufe-2 { background: #f6f0ff; border-color: #e2d6fb; }
+.seele-karte.ueberzeugung { background: #111114; color: #fff; border-color: #111114; }
+.seele-karte.verworfen { color: var(--grau); text-decoration: line-through; }
+.seele-oben { font: 10px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--grau); margin-bottom: 6px; }
+.seele-karte.ueberzeugung .seele-oben { color: #f5c542; }
+.seele-text { font: 16px/1.35 var(--schrift); }
+.seele-frage, .seele-ansicht { margin-top: 6px; font-size: 13px; color: #55555c; }
+.seele-karte.ueberzeugung .seele-frage { color: #bdbdc4; }
+.seele-leiter { display: flex; gap: 4px; margin-top: 10px; }
+.seele-leiter span { flex: 1; text-align: center; font-size: 9px; padding: 3px 0; border-radius: 4px; background: #ececf0; color: var(--grau); }
+.seele-leiter span.an { background: var(--tinte); color: #fff; }
+.seele-naechste { margin-top: 8px; font: 10px ui-monospace, Menlo, Consolas, monospace; color: var(--grau); display: flex; align-items: center; flex-wrap: wrap; gap: 3px; }
+.seele-naechste i { display: inline-block; width: 12px; height: 5px; background: #e2e2e7; }
+.seele-naechste i.voll { background: var(--tinte); }
+.seele-erklaerung { padding-left: 18px; font-size: 13px; color: #44444a; }
+.seele-erklaerung li { margin-bottom: 6px; }
+
+/* ---------- Wesen: Namensschild und was sie sagen ---------- */
+.wesen-schild {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  max-width: 220px;
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--linie);
+  border-radius: 999px;
+  font: 11px var(--ui);
+  color: var(--tinte);
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wesen-schild.redet { white-space: normal; border-radius: 14px; font: italic 13px var(--schrift); padding: 8px 12px; background: #fff; }
+#panel:not([hidden]) ~ .erlebnis-chips { display: none; }
+/* Viele Knöpfe: lieber umbrechen als über den Schriftzug VISION schieben */
+@media (min-width: 641px) {
+  .leiste { max-width: calc(100vw - 230px); }
+}
+@media (min-width: 641px) and (max-width: 1500px) {
+  .panel { top: 116px; }
+}
+@media (max-width: 640px) {
+  #panel:not([hidden]) ~ .herz-hud { display: none; }
+  .herz-hud { top: calc(max(18px, env(safe-area-inset-top)) + 50px); left: 14px; }
+}

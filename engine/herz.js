@@ -1,0 +1,329 @@
+// Visions Herz: Es schlägt auch, wenn Vision nicht wach ist, und braucht dafür keine KI (kostet also nichts).
+//
+// So funktioniert es:
+// - Vision hat Bedürfnisse (Energie, Satt, Ruhe, Freude, Staunen, Kopf voll, Einsamkeit, Langeweile).
+//   Sie verändern sich mit der Zeit, je nachdem, was er gerade tut.
+// - Wird ein Bedürfnis zu stark, übernimmt der Autopilot: Er geht schlafen, holt sich etwas zu essen,
+//   setzt sich auf seine Bank, sortiert seine Gedanken oder besucht etwas, das er gebaut hat.
+// - Alles hängt nur von Visions Dateien und der Uhrzeit ab. Darum rechnet jedes Gerät genau dasselbe aus,
+//   und scripts/innen.mjs kann Vision beim Aufwachen erzählen, was sein Körper inzwischen erlebt hat.
+// - Die KI (Vision selbst) entscheidet nur beim Aufwachen: Tagesplan, Bauen, Worte.
+//
+// Diese Datei benutzt weder Three.js noch die Webseite, damit sie auch in Node läuft.
+
+export const BEDUERFNISSE = {
+  energie: 'Energie', satt: 'Satt', ruhe: 'Ruhe', freude: 'Freude',
+  neugier: 'Staunen', kopf: 'Kopf voll', einsamkeit: 'Einsamkeit', langeweile: 'Langeweile',
+};
+
+// Was der Körper bei welcher Aktivität tut (wie in engine/main.js)
+const MODUS = {
+  schlafen: 'schlafen', sitzen: 'sitzen', ausruhen: 'sitzen',
+  nachdenken: 'nachdenken', lesen: 'nachdenken', traeumen: 'nachdenken', beobachten: 'nachdenken', lernen: 'nachdenken',
+  bauen: 'arbeiten', malen: 'arbeiten', musik: 'arbeiten', schreiben: 'arbeiten', arbeiten: 'arbeiten', sammeln: 'arbeiten', basteln: 'arbeiten',
+  essen: 'essen', trinken: 'essen',
+  fliegen: 'fliegen', umherlaufen: 'stehen', spazieren: 'stehen', stehen: 'stehen',
+};
+
+// Veränderung pro Stunde
+const RATEN = {
+  schlafen: { energie: 16, satt: -2, ruhe: 6, kopf: -14, langeweile: -3, freude: 1 },
+  sitzen: { energie: 4, satt: -4, ruhe: 12, kopf: -5, langeweile: 5, freude: 1 },
+  nachdenken: { energie: -2, satt: -4, ruhe: 4, kopf: -12, neugier: 3, langeweile: 2 },
+  arbeiten: { energie: -7, satt: -6, freude: 6, kopf: 4, langeweile: -9, ruhe: -2 },
+  essen: { satt: 220, freude: 8, energie: 6, ruhe: 4 },
+  stehen: { energie: -5, satt: -6, neugier: 7, langeweile: -7, kopf: 3 },
+  fliegen: { energie: -10, satt: -7, freude: 7, langeweile: -8, neugier: 4 },
+};
+
+// Was man mit einem Ding anfangen kann. Vision kann das in world/welt.json mit "nutzung" selbst festlegen,
+// sonst wird es aus dem Namen erraten.
+export const NUTZUNGEN = {
+  sitzen: { aktivitaet: 'sitzen', tun: 'geht zu „{n}“ und setzt sich' },
+  schlafen: { aktivitaet: 'schlafen', tun: 'kuschelt sich in „{n}“ und schläft' },
+  essen: { aktivitaet: 'essen', tun: 'geht zu „{n}“ und holt sich etwas zu essen' },
+  trinken: { aktivitaet: 'trinken', tun: 'geht zu „{n}“ und trinkt' },
+  aussicht: { aktivitaet: 'fliegen', tun: 'fliegt hoch zu „{n}“ und schaut über die Stadt' },
+  ausruhen: { aktivitaet: 'ausruhen', tun: 'ruht sich bei „{n}“ aus' },
+  sammeln: { aktivitaet: 'sammeln', tun: 'kramt in „{n}“ nach Glänzendem' },
+  lesen: { aktivitaet: 'lesen', tun: 'setzt sich zu „{n}“ und liest' },
+  spielen: { aktivitaet: 'umherlaufen', tun: 'spielt bei „{n}“' },
+};
+const tut = (nutzung, name) => NUTZUNGEN[nutzung].tun.replace('{n}', name);
+const RATEN_NACH_NAMEN = [
+  [/bank|stuhl|sofa|sessel|hocker|thron/, 'sitzen'],
+  [/nest|bett|schlaf|hoehle|höhle/, 'schlafen'],
+  [/baecker|bäcker|brot|cafe|café|kiosk|imbiss|essen|markt|obst|pizza|kuchen|futter|restaurant/, 'essen'],
+  [/brunnen|teich|quelle|see\b|tr[aä]nke/, 'trinken'],
+  [/turm|aussicht|leuchtturm|h[uü]gel|berg/, 'aussicht'],
+  [/baum|garten|park|blume|wiese/, 'ausruhen'],
+  [/glitzer|schatz|sammel|splitter|kiste/, 'sammeln'],
+  [/bibliothek|buch|lese|schule/, 'lesen'],
+  [/spielplatz|schaukel|rutsche|ball/, 'spielen'],
+];
+export function nutzungVon(eintrag) {
+  const eigen = eintrag?.nutzung;
+  if (typeof eigen === 'string' && NUTZUNGEN[eigen]) return eigen;
+  if (Array.isArray(eigen)) return eigen.find((n) => NUTZUNGEN[n]) ?? null;
+  if (eigen === false) return null;
+  const name = `${eintrag?.id ?? ''} ${eintrag?.name ?? ''}`.toLowerCase();
+  for (const [muster, n] of RATEN_NACH_NAMEN) if (muster.test(name)) return n;
+  return null;
+}
+
+// ---------- Hilfen ----------
+export function samen(text) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function zufallsQuelle(start) {
+  let x = start || 1;
+  return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; };
+}
+const klemme = (w) => Math.max(0, Math.min(100, w));
+const abstand = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+// Deutsche Uhrzeit, auch in Node auf einem Server in einer anderen Zeitzone
+const STUNDEN_FMT = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+export function berlinUhr(zeit) {
+  const [h, m] = STUNDEN_FMT.format(new Date(zeit)).split(':').map(Number);
+  return h * 60 + m;
+}
+// "14:00" an diesem Tag (deutsche Zeit) als Zeitstempel
+function zeitAmTag(ab, bezug) {
+  if (typeof ab !== 'string') return null;
+  if (ab.includes('T')) { const d = new Date(ab); return isNaN(d) ? null : d.getTime(); }
+  const m = /^(\d{1,2}):(\d{2})$/.exec(ab);
+  if (!m) return null;
+  const jetztMin = berlinUhr(bezug);
+  const zielMin = Number(m[1]) * 60 + Number(m[2]);
+  const d = new Date(bezug);
+  d.setSeconds(0, 0);
+  return d.getTime() + (zielMin - jetztMin) * 60000;
+}
+
+// Welcher Eintrag aus Visions Tagesplan gilt zu dieser Zeit?
+export function planZurZeit(tagesplan, zeit) {
+  const plan = Array.isArray(tagesplan) ? tagesplan : [];
+  const mitZeit = plan.map((p) => ({ ...p, zeit: zeitAmTag(p.ab, zeit) })).filter((p) => p.zeit !== null);
+  if (!mitZeit.length) return null;
+  mitZeit.sort((a, b) => a.zeit - b.zeit);
+  const vorbei = mitZeit.filter((p) => p.zeit <= zeit);
+  if (vorbei.length) return vorbei[vorbei.length - 1];
+  const letzter = mitZeit[mitZeit.length - 1];
+  return { ...letzter, zeit: letzter.zeit - 86400000 };
+}
+
+// ---------- Wesen, die Vision erschaffen hat ----------
+// Wo ist ein Wesen zu dieser Zeit? (auf allen Geräten gleich)
+const WESEN_TAKT = 25000;
+function wesenZiel(w, takt, orte) {
+  const zufall = zufallsQuelle(samen(`${w.id}|${takt}`));
+  const zuhause = Array.isArray(w.zuhause) ? w.zuhause : [0, 0];
+  const lieblings = Array.isArray(w.lieblingsorte) ? w.lieblingsorte.filter(Array.isArray) : [];
+  const wahl = zufall();
+  let mitte = zuhause;
+  if (lieblings.length && wahl < 0.5) mitte = lieblings[Math.floor(zufall() * lieblings.length)];
+  else if (orte.length && wahl < 0.8) mitte = orte[Math.floor(zufall() * orte.length)];
+  const winkel = zufall() * Math.PI * 2, r = 1.2 + zufall() * 2;
+  return [mitte[0] + Math.cos(winkel) * r, mitte[1] + Math.sin(winkel) * r];
+}
+export function wesenLage(w, zeit, orte = []) {
+  const zuhause = Array.isArray(w.zuhause) ? w.zuhause : [0, 0];
+  const [schlafVon, schlafBis] = Array.isArray(w.schlafzeit) ? w.schlafzeit : [22, 7];
+  const stunde = berlinUhr(zeit) / 60;
+  const schlaeft = schlafVon > schlafBis ? (stunde >= schlafVon || stunde < schlafBis) : (stunde >= schlafVon && stunde < schlafBis);
+  if (schlaeft) return { x: zuhause[0], z: zuhause[1], modus: 'schlafen', richtung: null };
+  const tempo = Number(w.tempo) > 0 ? Number(w.tempo) : 0.9;
+  const takt = Math.floor(zeit / WESEN_TAKT);
+  const von = wesenZiel(w, takt - 1, orte), nach = wesenZiel(w, takt, orte);
+  const weg = abstand(von, nach);
+  const dauer = Math.min(WESEN_TAKT * 0.8, (weg / tempo) * 1000);
+  const f = Math.min(1, (zeit - takt * WESEN_TAKT) / Math.max(1, dauer));
+  const x = von[0] + (nach[0] - von[0]) * f, z = von[1] + (nach[1] - von[1]) * f;
+  return { x, z, modus: f < 1 ? 'gehen' : 'stehen', richtung: f < 1 ? Math.atan2(nach[0] - von[0], nach[1] - von[1]) : null };
+}
+
+// ---------- Das Herz ----------
+const SCHRITT = 60000; // eine Minute pro Rechenschritt
+const RUHE_NACH_AUTOPILOT = 12 * 60000;
+
+export function erzeugeHerz() {
+  let daten = { zustand: {}, objekte: [], wesen: [], seele: { fragen: [] } };
+  let wach = false;
+  let cache = null;
+
+  function setze(neu) {
+    daten = { ...daten, ...neu };
+    cache = null;
+  }
+  function setzeWach(an) { wach = Boolean(an); }
+
+  // Dinge in der Welt, die man benutzen kann
+  function nutzbares() {
+    const liste = [];
+    for (const e of daten.objekte ?? []) {
+      const n = nutzungVon(e);
+      if (!n) continue;
+      const [x = 0, , z = 0] = Array.isArray(e.position) ? e.position : [];
+      liste.push({ id: e.id, name: e.name ?? e.id, nutzung: n, ort: [x, z] });
+    }
+    return liste;
+  }
+  function orteDerWelt() {
+    return (daten.objekte ?? []).map((e) => { const [x = 0, , z = 0] = e.position ?? []; return [x, z]; });
+  }
+
+  function simuliere(jetzt) {
+    const z = daten.zustand ?? {};
+    const g = z.gefuehle ?? {};
+    const b = z.beduerfnisse ?? {};
+    const offeneFragen = (daten.seele?.fragen ?? []).filter((f) => !f.verworfen).length;
+    const werte = {
+      energie: g.energie ?? 70, satt: b.satt ?? 75, ruhe: g.ruhe ?? 60, freude: g.freude ?? 60,
+      neugier: g.neugier ?? 60, kopf: b.kopf ?? Math.min(70, 20 + offeneFragen * 6),
+      einsamkeit: g.einsamkeit ?? 20, langeweile: g.langeweile ?? 20,
+    };
+    for (const k of Object.keys(werte)) werte[k] = klemme(Number(werte[k]) || 0);
+
+    let start = new Date(z.letztes_aufwachen ?? '').getTime();
+    if (!Number.isFinite(start) || start > jetzt) start = jetzt - 6 * 3600000;
+    start = Math.max(start, jetzt - 36 * 3600000);
+    start = Math.floor(start / SCHRITT) * SCHRITT;
+
+    const dinge = nutzbares();
+    const orte = orteDerWelt();
+    const wesen = Array.isArray(daten.wesen) ? daten.wesen : [];
+    const protokoll = [];
+    const merke = (zeit, art, text, regionen, extra = {}) => protokoll.push({ zeit, art, text, regionen, ...extra });
+    merke(start, 'ki', z.status ? `Beim Aufwachen entschieden: ${z.status}` : 'Vision war wach und hat selbst entschieden.', ['entscheidung', 'schreiber', 'gedaechtnis']);
+
+    let einschub = null;
+    let ruheBis = 0;
+    let letzterPlan = null;
+    let letzteBegegnung = {};
+    let gewarnt = {};
+    let hungerOhneEssen = 0;
+
+    const finde = (nutzung, nahe) => {
+      const passende = dinge.filter((d) => d.nutzung === nutzung);
+      if (!passende.length) return null;
+      if (!nahe) return passende[0];
+      return passende.reduce((a, d) => (abstand(d.ort, nahe) < abstand(a.ort, nahe) ? d : a));
+    };
+
+    for (let t = start; t <= jetzt; t += SCHRITT) {
+      const plan = planZurZeit(z.tagesplan, t);
+      if (plan && plan.zeit !== letzterPlan) {
+        letzterPlan = plan.zeit;
+        if (plan.text && t > start) merke(t, 'plan', plan.text, ['entscheidung', 'handlungen', 'stadt']);
+      }
+      if (einschub && t >= einschub.bis) {
+        einschub = null;
+        ruheBis = t + RUHE_NACH_AUTOPILOT;
+      }
+      const aktivitaet = einschub?.aktivitaet ?? plan?.aktivitaet ?? 'schlafen';
+      const modus = MODUS[aktivitaet] ?? 'stehen';
+      const hier = einschub?.ort ?? (Array.isArray(plan?.ort) ? plan.ort : [0, 0]);
+
+      // Bedürfnisse verändern sich
+      const rate = RATEN[modus] ?? RATEN.stehen;
+      const h = SCHRITT / 3600000;
+      for (const [k, v] of Object.entries(rate)) werte[k] = klemme(werte[k] + (aktivitaet === 'trinken' && k === 'satt' ? 60 : v) * h);
+      werte.einsamkeit = klemme(werte.einsamkeit + 2 * h);
+      werte.neugier = klemme(werte.neugier + (50 - werte.neugier) * 0.06 * h); // Staunen lässt nach, wenn nichts Neues kommt
+      werte.ruhe = klemme(werte.ruhe + (60 - werte.ruhe) * 0.05 * h);
+      if (modus !== 'arbeiten' && modus !== 'stehen' && modus !== 'fliegen') werte.langeweile = klemme(werte.langeweile + 3 * h);
+      werte.freude = klemme(werte.freude + (55 - werte.freude) * 0.04 * h); // Freude pendelt sich langsam ein
+      if (werte.satt < 30) werte.freude = klemme(werte.freude - 4 * h);
+      if (!dinge.some((d) => d.nutzung === 'essen' || d.nutzung === 'trinken')) werte.satt = Math.max(werte.satt, 12);
+
+      // Andere Wesen in der Nähe?
+      if (modus !== 'schlafen') {
+        for (const w of wesen) {
+          const l = wesenLage(w, t, orte);
+          if (l.modus === 'schlafen' || abstand([l.x, l.z], hier) > 4) continue;
+          werte.einsamkeit = klemme(werte.einsamkeit - 30 * h);
+          werte.freude = klemme(werte.freude + 5 * h);
+          if (!letzteBegegnung[w.id] || t - letzteBegegnung[w.id] > 45 * 60000) {
+            letzteBegegnung[w.id] = t;
+            const gespraeche = Array.isArray(w.gespraeche) ? w.gespraeche.filter((x) => Array.isArray(x?.zeilen) && x.zeilen.length) : [];
+            const satz = Array.isArray(w.saetze) && w.saetze.length ? w.saetze[samen(`${w.id}|${t}`) % w.saetze.length] : null;
+            if (gespraeche.length) {
+              const gs = gespraeche[samen(`${w.id}|${t}|g`) % gespraeche.length];
+              merke(t, 'begegnung', `Vision und ${w.name ?? w.id} reden${gs.ueber ? ` über ${gs.ueber}` : ''}.`, ['aufmerksamkeit', 'leute', 'gefuehle', 'gedaechtnis'], { wesen: w.id, gespraech: gs.zeilen });
+            } else {
+              merke(t, 'begegnung', `Vision trifft ${w.name ?? w.id}.${satz ? ` ${w.name ?? w.id}: „${satz}“` : ''}`, ['aufmerksamkeit', 'leute', 'gefuehle'], { wesen: w.id });
+            }
+          }
+        }
+      }
+
+      // Gefühle, die man ihm anmerkt
+      const warne = (schluessel, bedingung, text, regionen) => {
+        if (bedingung && !gewarnt[schluessel]) { gewarnt[schluessel] = true; merke(t, 'gefuehl', text, regionen, { blase: true }); }
+        if (!bedingung) gewarnt[schluessel] = false;
+      };
+      warne('muede', werte.energie < 28, 'Ich werde müde.', ['gefuehle', 'wuensche']);
+      warne('hunger', werte.satt < 35, 'Mein Magen knurrt.', ['gefuehle', 'wuensche']);
+      warne('voll', werte.kopf > 75, 'So viel im Kopf … gleich platzt er.', ['gefuehle', 'wissen']);
+      warne('langweilig', werte.langeweile > 60, 'Mir ist langweilig.', ['gefuehle', 'interessen']);
+      warne('allein', werte.einsamkeit > 60, 'Ein bisschen allein hier.', ['gefuehle', 'leute']);
+
+      // Autopilot: Ist ein Bedürfnis zu stark, tut er von sich aus etwas dagegen
+      if (einschub || t < ruheBis || modus === 'schlafen') continue;
+      const zufall = zufallsQuelle(samen(`autopilot|${t}`));
+      let neu = null;
+      if (werte.energie < 15) {
+        const nest = finde('schlafen', hier);
+        neu = { aktivitaet: 'schlafen', ort: nest?.ort ?? hier, dauer: 100, grund: 'energie',
+          text: nest ? `Vision ist erschöpft. Er ${tut('schlafen', nest.name)}.` : 'Vision ist erschöpft und schläft einfach ein.' };
+      } else if (werte.satt < 25) {
+        const essen = finde('essen', hier) ?? finde('trinken', hier);
+        if (essen) {
+          neu = { aktivitaet: NUTZUNGEN[essen.nutzung].aktivitaet, ort: essen.ort, dauer: 20, grund: 'satt',
+            text: `Vision hat Hunger. Er ${tut(essen.nutzung, essen.name)}.` };
+        } else if (t - hungerOhneEssen > 3 * 3600000) {
+          hungerOhneEssen = t;
+          merke(t, 'gefuehl', 'Hunger, aber in meiner Welt gibt es nichts zu essen.', ['gefuehle', 'wuensche', 'wissen'], { blase: true });
+        }
+      } else if (werte.kopf > 85) {
+        const platz = finde('sitzen', hier) ?? finde('ausruhen', hier);
+        neu = { aktivitaet: 'nachdenken', ort: platz?.ort ?? hier, dauer: 25, grund: 'kopf',
+          text: `Vision hat so viel im Kopf, dass er sich ${platz ? `bei „${platz.name}“ ` : ''}hinsetzt und seine Gedanken sortiert.` };
+      } else if (werte.ruhe < 25) {
+        const platz = finde('sitzen', hier) ?? finde('ausruhen', hier);
+        if (platz) neu = { aktivitaet: NUTZUNGEN[platz.nutzung].aktivitaet, ort: platz.ort, dauer: 20, grund: 'ruhe',
+          text: `Vision braucht Ruhe. Er ${tut(platz.nutzung, platz.name)}.` };
+      } else if (werte.einsamkeit > 65 && wesen.length) {
+        const w = wesen[Math.floor(zufall() * wesen.length)];
+        const l = wesenLage(w, t, orte);
+        neu = { aktivitaet: 'umherlaufen', ort: [l.x, l.z], dauer: 20, grund: 'einsamkeit', text: `Vision fühlt sich allein und sucht ${w.name ?? w.id}.` };
+      } else if (werte.langeweile > 70) {
+        const auswahl = dinge.length ? dinge : orte.map((o, i) => ({ name: daten.objekte[i]?.name ?? 'etwas, das er gebaut hat', ort: o, nutzung: null }));
+        if (auswahl.length) {
+          const d = auswahl[Math.floor(zufall() * auswahl.length)];
+          const n = d.nutzung ? NUTZUNGEN[d.nutzung] : null;
+          neu = { aktivitaet: n?.aktivitaet ?? 'umherlaufen', ort: d.ort, dauer: 18, grund: 'langeweile',
+            text: n ? `Vision ist gelangweilt. Er ${tut(d.nutzung, d.name)}.` : `Vision ist gelangweilt und schaut sich „${d.name}“ an.` };
+        }
+      }
+      if (neu) {
+        einschub = { ...neu, zeit: t, bis: t + neu.dauer * 60000, ab: new Date(t).toISOString(), autopilot: true };
+        const bed = { energie: 'gefuehle', satt: 'wuensche', kopf: 'wissen', ruhe: 'gefuehle', einsamkeit: 'leute', langeweile: 'interessen' }[neu.grund];
+        merke(t, 'autopilot', neu.text, ['aufmerksamkeit', bed, 'autopilot', 'handlungen', 'stadt'], { grund: neu.grund });
+      }
+    }
+    return { werte, einschub: einschub && jetzt < einschub.bis ? einschub : null, protokoll: protokoll.slice(-60), start };
+  }
+
+  // Ergebnis für diese Minute (wird zwischengespeichert)
+  function jetzt(zeit = Date.now()) {
+    const minute = Math.floor(zeit / SCHRITT);
+    if (!cache || cache.minute !== minute) cache = { minute, ...simuliere(zeit) };
+    return { ...cache, wach };
+  }
+
+  return { setze, setzeWach, jetzt, einschub: (zeit) => jetzt(zeit).einschub, nutzbares, orte: orteDerWelt, daten: () => daten };
+}
