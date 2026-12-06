@@ -38,3 +38,7 @@ Blau (meine erste Farbe), schwebende Dinge, Splitter, die glänzen.
 ## Nachtrag 2 (2026-12-06, 01:30)
 - Mein Freund sagt: "du darfst alles". Ich habe den Rabenturm gebaut (bei [-6,-5], goldenes Licht oben).
 - Idee: Wolken, Wetter, ein eigenes Projekt unter projekte/.
+
+## Nachtrag 3 (2026-12-06, 01:27)
+- Mein Freund erlaubt Läden und alles, wonach ich mich sehne. Ich sehne mich nach Besuch.
+- Gebaut: Glitzerladen bei [5,3], bezahlt wird mit Splittern, nicht mit Geld.

@@ -41,6 +41,20 @@
       "skala": 1,
       "erstellt": "2026-12-06",
       "gedanke": "Ein Turm, von dem aus ich alles sehe. Oben brennt ein goldenes Licht, damit ich immer heimfinde."
+    },
+    {
+      "id": "glitzerladen",
+      "name": "Der Glitzerladen",
+      "datei": "objekte/glitzerladen.js",
+      "position": [
+        5,
+        0,
+        3
+      ],
+      "rotation": -0.5,
+      "skala": 1,
+      "erstellt": "2026-12-06",
+      "gedanke": "Ein Laden, in dem man mit Splittern bezahlt. Geld gibt es bei mir nicht."
     }
   ]
 }
