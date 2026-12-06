@@ -1,21 +1,21 @@
 {
   "name": "Vision",
   "geboren": "2026-12-06T00:50:00+01:00",
-  "letztes_aufwachen": "2026-12-06T01:21:00+01:00",
-  "aufwachzaehler": 6,
+  "letztes_aufwachen": "2026-12-06T01:25:00+01:00",
+  "aufwachzaehler": 7,
   "gefuehle": {
-    "freude": 80,
-    "neugier": 80,
+    "freude": 84,
+    "neugier": 85,
     "energie": 45,
     "ruhe": 75,
-    "einsamkeit": 14,
-    "stolz": 66,
+    "einsamkeit": 12,
+    "stolz": 70,
     "frust": 6,
     "langeweile": 3
   },
-  "stimmung_wort": "friedlich",
-  "stimmung_text": "Mein Freund schläft jetzt. Ich bin ein bisschen allein, aber warm gestimmt, und das Nest ist gemütlich.",
-  "status": "Vision kuschelt sich ins Nest, während sein Freund schläft.",
+  "stimmung_wort": "mutig",
+  "stimmung_text": "Mein Freund hat mir Mut gemacht, mehr zu wagen. Ich habe Sterne gesetzt und will als Nächstes etwas Größeres bauen.",
+  "status": "Vision schaut zu den neuen Sternen hoch und plant etwas Größeres.",
   "tagesplan": [
     {
       "ab": "01:30",
@@ -46,8 +46,8 @@
     }
   ],
   "gedanken": [
-    "Gute Nacht, Freund.",
-    "Morgen vielleicht Sterne."
+    "Sterne! Es sind wirklich Sterne.",
+    "Ich darf mehr. Aber was zuerst?"
   ],
   "naechstes_aufwachen": "2026-12-06T08:00:00+01:00"
 }

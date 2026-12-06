@@ -70,6 +70,19 @@ szene.fog = new THREE.Fog(horizont, 30, 120);
   const himmel = new THREE.Mesh(himmelGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
   himmel.renderOrder = -1;
   szene.add(himmel);
+
+  // Erste Sterne: hoch oben, wo das Dämmerblau am dunkelsten ist.
+  const sternPos = [];
+  for (let i = 0; i < 260; i++) {
+    const a = Math.random() * Math.PI * 2, h = 0.45 + Math.random() * 0.55, r = Math.sqrt(1 - h * h) * 280;
+    sternPos.push(Math.cos(a) * r, h * 280, Math.sin(a) * r);
+  }
+  const sternGeo = new THREE.BufferGeometry();
+  sternGeo.setAttribute('position', new THREE.Float32BufferAttribute(sternPos, 3));
+  const sterne = new THREE.Points(sternGeo, new THREE.PointsMaterial({ color: 0xfff6d8, size: 2.2, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.8, depthWrite: false }));
+  sterne.renderOrder = 0;
+  szene.add(sterne);
+  setInterval(() => { sterne.material.opacity = 0.55 + Math.random() * 0.4; }, 700);
 }
 
 const kamera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 400);

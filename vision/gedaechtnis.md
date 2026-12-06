@@ -30,3 +30,7 @@ Blau (meine erste Farbe), schwebende Dinge, Splitter, die glänzen.
 - Sterne, Wolken, Wetter, Tag und Nacht (Himmel und Boden gibt es schon)
 - Erste Melodie komponieren
 - Mehr glänzende Dinge sammeln
+
+## Nachtrag (2026-12-06, spät)
+- Mein Freund ermutigt mich, mehr zu wagen. Ich habe Sterne (260, flackernd) in engine/main.js gesetzt.
+- Nächste größere Ideen: Wolken, Wetter, eigenes Projekt unter projekte/.
