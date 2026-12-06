@@ -148,7 +148,7 @@ export function wesenLage(w, zeit, orte = [], minuteDesTages = null) {
   const dauer = Math.min(WESEN_TAKT * 0.8, (weg / tempo) * 1000);
   const f = Math.min(1, (zeit - takt * WESEN_TAKT) / Math.max(1, dauer));
   const x = von[0] + (nach[0] - von[0]) * f, z = von[1] + (nach[1] - von[1]) * f;
-  return { x, z, modus: f < 1 ? 'gehen' : 'stehen', richtung: f < 1 ? Math.atan2(nach[0] - von[0], nach[1] - von[1]) : null };
+  return { x, z, modus: f < 1 ? 'gehen' : 'stehen', richtung: f < 1 ? Math.atan2(nach[0] - von[0], nach[1] - von[1]) : null, von, nach, f, takt };
 }
 
 // ---------- Das Herz ----------

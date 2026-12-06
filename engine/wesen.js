@@ -3,11 +3,100 @@
 // Wo ein Wesen gerade ist, rechnet engine/herz.js aus (wesenLage).
 import { wesenLage } from './herz.js';
 
-export function erzeugeWesen({ THREE, szene, hilfe, frisch, gueltig, bodenHoehe, kamera }) {
+export function erzeugeWesen({ THREE, szene, hilfe, frisch, gueltig, bodenHoehe, kamera, frei, weltStand }) {
   const gruppe = new THREE.Group();
   szene.add(gruppe);
   let stand = '';
   const schilder = new Map();
+
+  // ---------- Wege um Hindernisse herum ----------
+  // Ein Wesen kann nicht fliegen. Ist der gerade Weg versperrt, sucht es auf einem feinen Raster (0,5 m)
+  // den kürzesten Weg drumherum. Die Welt ist auf allen Geräten gleich, darum auch der Weg.
+  const wege = new Map();
+  const ZELLE = 0.5;
+  function geradeFrei(a, b) {
+    if (!frei) return true;
+    const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.25));
+    for (let i = 0; i <= n; i++) if (!frei(a[0] + (b[0] - a[0]) * (i / n), a[1] + (b[1] - a[1]) * (i / n))) return false;
+    return true;
+  }
+  function sucheWeg(a, b) {
+    if (geradeFrei(a, b)) return [a, b];
+    const minX = Math.min(a[0], b[0]) - 10, minZ = Math.min(a[1], b[1]) - 10;
+    const breit = Math.ceil((Math.abs(a[0] - b[0]) + 20) / ZELLE), tief = Math.ceil((Math.abs(a[1] - b[1]) + 20) / ZELLE);
+    const zelle = (p) => [Math.round((p[0] - minX) / ZELLE), Math.round((p[1] - minZ) / ZELLE)];
+    const mitte = (i, j) => [minX + i * ZELLE, minZ + j * ZELLE];
+    const offen = new Map();
+    const istFrei = (i, j) => {
+      const k = i * 100000 + j;
+      if (!offen.has(k)) { const [x, z] = mitte(i, j); offen.set(k, frei(x, z)); }
+      return offen.get(k);
+    };
+    const [si, sj] = zelle(a), [zi, zj] = zelle(b);
+    const key = (i, j) => i * 100000 + j;
+    const kosten = new Map([[key(si, sj), 0]]);
+    const von = new Map();
+    const liste = [[Math.hypot(zi - si, zj - sj), si, sj]];
+    let gefunden = false;
+    for (let schritte = 0; liste.length && schritte < 8000; schritte++) {
+      let best = 0;
+      for (let n = 1; n < liste.length; n++) if (liste[n][0] < liste[best][0]) best = n;
+      const [, i, j] = liste.splice(best, 1)[0];
+      if (i === zi && j === zj) { gefunden = true; break; }
+      const g = kosten.get(key(i, j));
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const ni = i + di, nj = j + dj;
+        if (ni < 0 || nj < 0 || ni > breit || nj > tief) continue;
+        const ziel = ni === zi && nj === zj;
+        if (!ziel && !istFrei(ni, nj)) continue;
+        if (di && dj && (!istFrei(i + di, j) || !istFrei(i, j + dj))) continue; // keine Ecken abschneiden
+        const ng = g + (di && dj ? 1.414 : 1);
+        if (ng >= (kosten.get(key(ni, nj)) ?? Infinity)) continue;
+        kosten.set(key(ni, nj), ng);
+        von.set(key(ni, nj), [i, j]);
+        liste.push([ng + Math.hypot(zi - ni, zj - nj), ni, nj]);
+      }
+    }
+    if (!gefunden) return [a, b];
+    const punkte = [b];
+    let c = von.get(key(zi, zj));
+    while (c && !(c[0] === si && c[1] === sj)) { punkte.push(mitte(c[0], c[1])); c = von.get(key(c[0], c[1])); }
+    punkte.push(a);
+    punkte.reverse();
+    // unnötige Ecken weglassen: direkt zum am weitesten frei sichtbaren Punkt
+    const glatt = [punkte[0]];
+    let i = 0;
+    while (i < punkte.length - 1) {
+      let j = punkte.length - 1;
+      while (j > i + 1 && !geradeFrei(punkte[i], punkte[j])) j--;
+      glatt.push(punkte[j]);
+      i = j;
+    }
+    return glatt;
+  }
+  function wegFuer(id, takt, a, b) {
+    const k = `${id}|${takt}|${weltStand?.() ?? 0}`;
+    let weg = wege.get(k);
+    if (!weg) {
+      const start = gueltig ? gueltig(a) : a, ende = gueltig ? gueltig(b) : b;
+      const punkte = sucheWeg(start, ende);
+      const laengen = [0];
+      for (let n = 1; n < punkte.length; n++) laengen.push(laengen[n - 1] + Math.hypot(punkte[n][0] - punkte[n - 1][0], punkte[n][1] - punkte[n - 1][1]));
+      weg = { punkte, laengen };
+      wege.set(k, weg);
+      if (wege.size > 40) wege.delete(wege.keys().next().value);
+    }
+    return weg;
+  }
+  function punktAufWeg({ punkte, laengen }, f) {
+    const ganz = laengen[laengen.length - 1];
+    if (ganz < 1e-6) return punkte[punkte.length - 1];
+    const s = Math.max(0, Math.min(1, f)) * ganz;
+    let n = 1;
+    while (n < laengen.length - 1 && laengen[n] < s) n++;
+    const t = (s - laengen[n - 1]) / Math.max(1e-6, laengen[n] - laengen[n - 1]);
+    return [punkte[n - 1][0] + (punkte[n][0] - punkte[n - 1][0]) * t, punkte[n - 1][1] + (punkte[n][1] - punkte[n - 1][1]) * t];
+  }
 
   async function baue(liste) {
     const neuStand = JSON.stringify(liste ?? []);
@@ -64,7 +153,18 @@ export function erzeugeWesen({ THREE, szene, hilfe, frisch, gueltig, bodenHoehe,
     for (const k of gruppe.children) {
       const w = k.userData.wesen;
       const lage = wesenLage(w, jetzt, orte);
-      const [x, z] = gueltig ? gueltig([lage.x, lage.z]) : [lage.x, lage.z];
+      let x, z;
+      if (lage.von && lage.modus !== 'schlafen') {
+        // Den Weg um Häuser und andere Dinge herum gehen, statt hindurch
+        const weg = wegFuer(w.id, lage.takt, lage.von, lage.nach);
+        [x, z] = punktAufWeg(weg, lage.f);
+        if (lage.modus === 'gehen') {
+          const [x2, z2] = punktAufWeg(weg, Math.min(1, lage.f + 0.02));
+          if (Math.hypot(x2 - x, z2 - z) > 0.001) lage.richtung = Math.atan2(x2 - x, z2 - z);
+        }
+      } else {
+        [x, z] = gueltig ? gueltig([lage.x, lage.z]) : [lage.x, lage.z];
+      }
       const y = bodenHoehe ? bodenHoehe(x, z) : 0;
       k.position.x += (x - k.position.x) * Math.min(1, dt * 8);
       k.position.z += (z - k.position.z) * Math.min(1, dt * 8);
@@ -97,5 +197,5 @@ export function erzeugeWesen({ THREE, szene, hilfe, frisch, gueltig, bodenHoehe,
     }
   }
 
-  return { baue, aktualisiere, sage, denke, wo, gruppe, anzahl: () => gruppe.children.length };
+  return { baue, aktualisiere, sage, denke, wo, gruppe, anzahl: () => gruppe.children.length, wegFuer, punktAufWeg };
 }

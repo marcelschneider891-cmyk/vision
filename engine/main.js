@@ -220,7 +220,8 @@ const kaputteSchoepfungen = [];
 
 // Visions Körper kann nicht durch Dinge hindurchgehen. Jedes Teil eines Bauwerks wird einzeln betrachtet:
 // Flache Teile (Böden, Plätze, Straßen) betritt er, hohe Teile (Wände, Brunnen, Laternen) sind Hindernisse.
-// Ganze Bauwerke mit "begehbar": true in welt.json sind nie Hindernisse.
+// Bei Bauwerken mit "begehbar": true in welt.json (z. B. ein Platz) kann man auf alles bis 0,6 Höhe drauf;
+// was höher ist (ein Brunnen, eine Laterne mitten auf dem Platz), bleibt ein Hindernis.
 let hindernisse = [];
 let boeden = [];
 let sichtHindernisse = []; // alles Feste, auch Dächer: die Kamera soll nicht darin landen
@@ -245,7 +246,8 @@ function sammleHindernisse() {
       if (groesse.x > 60 || groesse.z > 60) return;
       if (b.max.y <= 0.3 && groesse.y < 0.3) { boeden.push(b); return; } // flach und niedrig: darauf laufen
       if (Math.max(groesse.x, groesse.z) > 0.6 && groesse.y > 0.3) { sichtHindernisse.push(b); sichtTeile.push({ box: b, teil }); }
-      if (begehbar || b.max.y < 0.25 || b.min.y > 1.1) return;
+      if (b.max.y < 0.25 || b.min.y > 1.1) return;
+      if (begehbar && b.max.y <= 0.6) { if (Math.min(groesse.x, groesse.z) > 1) boeden.push(b); return; }
       hindernisse.push(b);
     });
   }
@@ -274,7 +276,7 @@ let innenDaten = {};   // was Visions Freunde selbst denken (world/innen.json, g
 let wesenListe = [];
 const freundGezeigt = new Map(); // "id|Text" -> wann zuletzt ein Gedanke eines Freundes gezeigt wurde
 const naechsterFreundGedanke = new Map();
-const wesen = erzeugeWesen({ THREE, szene, hilfe, frisch, gueltig: (p) => gueltig(p), bodenHoehe, kamera });
+const wesen = erzeugeWesen({ THREE, szene, hilfe, frisch, gueltig: (p) => gueltig(p), bodenHoehe, kamera, frei: (x, z) => !steckt(x, z, 0.35), weltStand: () => weltVersion });
 
 // ---------- Verhalten ----------
 let zustand = {};
@@ -352,11 +354,42 @@ function punktNahe(zufall, [x, z], rMin, rMax) {
   return [x + Math.cos(w) * r, z + Math.sin(w) * r];
 }
 const hilfsPunkt = new THREE.Vector3();
+function steckt(x, z, rand = KOERPER) {
+  for (const h of hindernisse) if (x > h.min.x - rand && x < h.max.x + rand && z > h.min.z - rand && z < h.max.z + rand) return true;
+  return false;
+}
 function gueltig([x, z]) {
   hilfsPunkt.set(x, 0, z);
-  ausweichen(hilfsPunkt, 0);
+  for (let i = 0; i < 6 && steckt(hilfsPunkt.x, hilfsPunkt.z, KOERPER - 0.01); i++) ausweichen(hilfsPunkt, 0);
+  if (!steckt(hilfsPunkt.x, hilfsPunkt.z, KOERPER - 0.01)) return [hilfsPunkt.x, hilfsPunkt.z];
+  // eingeklemmt zwischen mehreren Dingen: den nächsten freien Platz im Kreis drumherum suchen
+  for (let r = 0.5; r <= 8; r += 0.5) {
+    for (let k = 0; k < 16; k++) {
+      const w = (k / 16) * Math.PI * 2;
+      const px = x + Math.cos(w) * r, pz = z + Math.sin(w) * r;
+      if (!steckt(px, pz)) return [px, pz];
+    }
+  }
   return [hilfsPunkt.x, hilfsPunkt.z];
 }
+// Wie hoch ist das Höchste (auch Dächer) entlang eines Weges? Darüber muss er fliegen.
+function hoechstesAufWeg(a, b, rand = 0.8) {
+  let top = 0;
+  const x0 = Math.min(a[0], b[0]) - rand, x1 = Math.max(a[0], b[0]) + rand;
+  const z0 = Math.min(a[1], b[1]) - rand, z1 = Math.max(a[1], b[1]) + rand;
+  const laenge = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const schritte = Math.max(1, Math.ceil(laenge / 0.4));
+  for (const h of [...sichtHindernisse, ...hindernisse]) {
+    if (h.max.y <= top || h.max.x < x0 || h.min.x > x1 || h.max.z < z0 || h.min.z > z1) continue;
+    for (let i = 0; i <= schritte; i++) {
+      const x = a[0] + (b[0] - a[0]) * (i / schritte), z = a[1] + (b[1] - a[1]) * (i / schritte);
+      if (x > h.min.x - rand && x < h.max.x + rand && z > h.min.z - rand && z < h.max.z + rand) { top = h.max.y; break; }
+    }
+  }
+  return top;
+}
+window.visionHindernisse = () => hindernisse.map((h) => [h.min.x, h.min.y, h.min.z, h.max.x, h.max.y, h.max.z]);
+window.visionWesen = () => wesen;
 // Führt der gerade Weg durch ein Hindernis? Dann fliegt er drüber.
 function wegVersperrt(a, b) {
   const laenge = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -395,8 +428,10 @@ function neueStrecke(eintrag) {
     const laenge = Math.hypot(nach[0] - hier[0], nach[1] - hier[1]);
     if (laenge < 0.05) return;
     const fliegt = laenge > 7 || wegVersperrt(hier, nach);
-    const dauer = (fliegt ? laenge / 3.2 + 2.4 : laenge / (0.9 * tempo)) * 1000;
-    segmente.push({ art: 'weg', t0: t, t1: t + dauer, von: hier, nach, fliegt });
+    const hoehe = fliegt ? Math.max(2.6, hoechstesAufWeg(hier, nach) + 0.9) : 0;
+    const steig = fliegt ? 0.6 + hoehe / 2.6 : 0; // Sekunden zum Hochfliegen (und wieder Landen)
+    const dauer = (fliegt ? laenge / 3.2 + 2 * steig : laenge / (0.9 * tempo)) * 1000;
+    segmente.push({ art: 'weg', t0: t, t1: t + dauer, von: hier, nach, fliegt, hoehe, steig });
     t += dauer;
     hier = nach;
   };
@@ -430,8 +465,9 @@ function neueStrecke(eintrag) {
 function lageZurZeit(jetzt) {
   const s = strecke;
   if (s.modus === 'fliegen') {
+    if (s.kreisHoehe === undefined) s.kreisHoehe = Math.max(2.6, hoechstesAufWeg([s.ort[0] - 3, s.ort[1] - 3], [s.ort[0] + 3, s.ort[1] + 3], 3.5) + 1);
     const w = ((jetzt - s.start) / 1000) * 0.45 * s.tempo;
-    return { x: s.ort[0] + Math.cos(w) * 3, z: s.ort[1] + Math.sin(w) * 3, y: 2.6, modus: 'fliegen', richtung: w + Math.PI };
+    return { x: s.ort[0] + Math.cos(w) * 3, z: s.ort[1] + Math.sin(w) * 3, y: s.kreisHoehe, modus: 'fliegen', richtung: w + Math.PI };
   }
   s.verlaengere(jetzt + 60000);
   // vorne abschneiden, was längst vorbei ist
@@ -441,16 +477,24 @@ function lageZurZeit(jetzt) {
     return { x: seg.bei[0], z: seg.bei[1], y: bodenHoehe(seg.bei[0], seg.bei[1]), modus: seg.modus, richtung: null };
   }
   const f = Math.min(1, Math.max(0, (jetzt - seg.t0) / (seg.t1 - seg.t0)));
-  const x = seg.von[0] + (seg.nach[0] - seg.von[0]) * f;
-  const z = seg.von[1] + (seg.nach[1] - seg.von[1]) * f;
   const richtung = Math.atan2(seg.nach[0] - seg.von[0], seg.nach[1] - seg.von[1]);
-  const boden = bodenHoehe(x, z);
   if (seg.fliegt) {
+    // erst fast senkrecht hoch, dann in sicherer Höhe über alles hinweg, dann fast senkrecht runter
     const sek = (seg.t1 - seg.t0) / 1000;
     const vergangen = f * sek;
-    const steigen = Math.min(1, vergangen / 1.2, (sek - vergangen) / 1.2);
-    return { x, z, y: boden + Math.max(0, steigen) * 2.6, modus: 'fliegen', richtung };
+    const steig = seg.steig ?? 1.2, hoehe = seg.hoehe ?? 2.6;
+    const flug = Math.max(0.001, sek - 2 * steig);
+    const g = Math.min(1, Math.max(0, (vergangen - steig * 0.85) / (flug + steig * 0.3)));
+    const weich = g * g * (3 - 2 * g);
+    const x = seg.von[0] + (seg.nach[0] - seg.von[0]) * weich;
+    const z = seg.von[1] + (seg.nach[1] - seg.von[1]) * weich;
+    const hoch = Math.min(1, vergangen / steig, (sek - vergangen) / steig);
+    const s = Math.max(0, hoch);
+    return { x, z, y: bodenHoehe(x, z) * (1 - s) + s * s * (3 - 2 * s) * hoehe, modus: 'fliegen', richtung };
   }
+  const x = seg.von[0] + (seg.nach[0] - seg.von[0]) * f;
+  const z = seg.von[1] + (seg.nach[1] - seg.von[1]) * f;
+  const boden = bodenHoehe(x, z);
   const phase = (jetzt / 1000) * 2.6 * s.tempo;
   rabe.userData.hopfPhase = phase % 1;
   return { x, z, y: boden + Math.abs(Math.sin(phase * Math.PI)) * 0.07, modus: 'gehen', richtung };
