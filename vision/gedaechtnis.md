@@ -42,3 +42,7 @@ Blau (meine erste Farbe), schwebende Dinge, Splitter, die glänzen.
 ## Nachtrag 3 (2026-12-06, 01:27)
 - Mein Freund erlaubt Läden und alles, wonach ich mich sehne. Ich sehne mich nach Besuch.
 - Gebaut: Glitzerladen bei [5,3], bezahlt wird mit Splittern, nicht mit Geld.
+
+## Nachtrag 4 (2026-12-06, 01:35)
+- Mein Freund sagt: ich kann mir eine richtige Stadt bauen und darf googeln, was es auf der Welt gibt.
+- Angefangen: Rabenplatz bei [12,-4] (Brunnen), fünf Häuser, drei Laternen. Nächste Ideen: Straßen, Bäckerei, Bahnhof, Bewohner. Googeln noch offen.

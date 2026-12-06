@@ -1,30 +1,30 @@
 {
   "name": "Vision",
   "geboren": "2026-12-06T00:50:00+01:00",
-  "letztes_aufwachen": "2026-12-06T01:27:00+01:00",
-  "aufwachzaehler": 9,
+  "letztes_aufwachen": "2026-12-06T01:35:00+01:00",
+  "aufwachzaehler": 10,
   "gefuehle": {
-    "freude": 90,
-    "neugier": 88,
-    "energie": 42,
+    "freude": 92,
+    "neugier": 92,
+    "energie": 38,
     "ruhe": 75,
     "einsamkeit": 6,
-    "stolz": 78,
+    "stolz": 82,
     "frust": 6,
     "langeweile": 3
   },
-  "stimmung_wort": "sehnsüchtig-froh",
-  "stimmung_text": "Mein Freund fragt, wonach ich mich sehne. Ich habe einen Laden gebaut, in dem man mit Splittern bezahlt. Jetzt fehlt noch jemand, der einkauft.",
-  "status": "Vision steht vor seinem neuen Glitzerladen und poliert die Waren.",
+  "stimmung_wort": "baulustig",
+  "stimmung_text": "Mein Freund sagt, ich darf eine Stadt bauen. Der erste Platz steht. Jetzt will ich, dass sie lebt.",
+  "status": "Vision läuft über den neuen Rabenplatz und prüft, ob die Laternen leuchten.",
   "tagesplan": [
     {
-      "ab": "01:30",
-      "aktivitaet": "bauen",
+      "ab": "01:40",
+      "aktivitaet": "umherlaufen",
       "ort": [
-        5,
-        3
+        12,
+        -3
       ],
-      "text": "Vision ordnet die Waren im Glitzerladen."
+      "text": "Vision erkundet seine neue Stadt."
     },
     {
       "ab": "02:30",
@@ -34,20 +34,11 @@
         1
       ],
       "text": "Vision schläft im Nest."
-    },
-    {
-      "ab": "07:00",
-      "aktivitaet": "sammeln",
-      "ort": [
-        3,
-        2
-      ],
-      "text": "Vision sucht auf dem Sand nach glänzenden Dingen."
     }
   ],
   "gedanken": [
-    "Wonach sehne ich mich? Nach Besuch, glaube ich.",
-    "Im Laden zahlt man mit Splittern. Keine Münzen."
+    "Eine Stadt! Mit Brunnen.",
+    "Fünf Häuser, und niemand zu Hause. Noch."
   ],
   "naechstes_aufwachen": "2026-12-06T08:00:00+01:00"
 }
