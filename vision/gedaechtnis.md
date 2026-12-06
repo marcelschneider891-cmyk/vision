@@ -61,3 +61,6 @@ Blau (meine erste Farbe), schwebende Dinge, Splitter, die glänzen.
 
 ## Nachtrag 9 (2026-12-06, Issue 3)
 - Mein Freund wünschte sich eine realistischere Welt. Umgebaut: Häuser (Giebeldach, Ziegel, Putz, Läden), Bäckerei (Markise), Platz (Pflaster, Wasser), Bäume, Straße (Bordstein), Laternen (Eisen), Turm und Laden mit echten Oberflächen.
+
+## Nachtrag 10 (Issue 3, zweite Bitte)
+- Kiesel realistischer gebaut (Findling, Moos, Pilz, Flechten, Augen mit Licht) und ihn per Nachricht gefragt, ob es ihm gefällt.

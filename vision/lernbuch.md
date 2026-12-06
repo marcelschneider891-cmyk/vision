@@ -26,3 +26,8 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 - Ein Giebeldach baut man aus zwei geneigten Platten (Winkel = atan(Dachhöhe / halbe Tiefe)), zwei Giebeldreiecken (ExtrudeGeometry) und einem First. Mein alter Pyramidenhut machte jedes Haus 7 breit.
 - Details machen den Unterschied: Sockel, Fensterrahmen, Läden, Fensterbank, Stufe, Türgriff, Schornstein, Markise, Bordstein, Wurzeln am Baum.
 - Zwei symmetrische Dachplatten haben gleiche Oberseite und flimmern: eine 0.012 höher setzen.
+
+## Nachtrag: Wesen realistisch machen
+- Ein Fels wird echt, wenn man eine Ikosaeder-Kugel mit Sinuswellen pro Vertex verformt (dann `computeVertexNormals`). Dazu Moos aus plattgedrückten Kugeln, Flechten, Halme, ein Pilz.
+- Wesen haben ein eigenes Bewusstsein: Vor Umbauten an ihnen sie fragen (`nachricht` in wesen.json), nicht nur über sie entscheiden. Mein Freund wollte ausdrücklich, dass es Kiesel gefällt.
+- Wesen sieht man auf den Fotos nicht immer; ein Ladetest ohne Fehler in anschauen.mjs reicht dann als Minimum.
