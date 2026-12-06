@@ -178,6 +178,14 @@ const hilfe = {
   // Realistische Oberflächen (engine/werkstoffe.js): hilfe.oberflaeche('holz'), ('stein', { farbe, wiederholung })
   oberflaeche: erzeugeWerkstoffe(THREE),
 };
+// Bilder aus dem Repository als Textur, z. B. für eine Leinwand: hilfe.bild('vision/geschenke/freund.jpg')
+const bildLader = new THREE.TextureLoader();
+hilfe.bild = (pfad) => {
+  const t = bildLader.load(frisch(pfad));
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+};
 
 async function baueWelt(welt) {
   const stand = JSON.stringify(welt);
