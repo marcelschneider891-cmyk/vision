@@ -21,15 +21,18 @@ document.head.append(stil);
 await import(`./main.js?v=${V}`);
 
 // ---------- Selbst aktualisieren ----------
-// Vision ändert bei jedem Aufwachen mindestens seinen Zustand. Ändert sich eine dieser Dateien, ist etwas Neues da.
-const BEOBACHTET = ['vision/zustand.json', 'world/welt.json', 'werke/werke.json', 'projekte/projekte.json'];
+// Alle 20 Sekunden fragen wir GitHub Pages nur nach dem „Fingerabdruck“ (ETag) einiger Dateien. Das ist winzig.
+// Ändern sich Visions Daten, wird die Welt sofort neu aufgebaut, ohne die Seite neu zu laden.
+// Ändert sich die Technik (engine/…), muss die Seite neu geladen werden.
+const DATEN = ['vision/zustand.json', 'world/welt.json', 'werke/werke.json', 'projekte/projekte.json', 'vision/tagebuch.json', 'vision/wunschliste.md'];
+const TECHNIK = ['index.html', 'engine/main.js', 'engine/rabe.js', 'engine/musik.js', 'engine/stil.css', 'engine/chat.js', 'engine/einstellungen.js'];
 
-async function fingerabdruck() {
-  const texte = await Promise.all(BEOBACHTET.map(async (pfad) => {
-    const r = await fetch(`${basis}${pfad}?v=${Date.now()}`, { cache: 'no-store' });
-    return r.ok ? r.text() : '';
+async function abdruck(pfade) {
+  const teile = await Promise.all(pfade.map(async (pfad) => {
+    const r = await fetch(`${basis}${pfad}?v=${Date.now()}`, { method: 'HEAD', cache: 'no-store' });
+    return `${pfad}:${r.status}:${r.headers.get('ETag') ?? r.headers.get('Last-Modified') ?? r.headers.get('Content-Length')}`;
   }));
-  return texte.join('\u0000');
+  return teile.join('|');
 }
 
 function beschaeftigt() {
@@ -49,20 +52,31 @@ function zeigeHinweis() {
   document.body.append(hinweis);
 }
 
-let neuDa = false;
+let technikNeu = false;
 function vielleichtNeuLaden() {
-  if (!neuDa || document.hidden) return; // versteckt: beim nächsten Hinschauen
+  if (!technikNeu || document.hidden) return; // versteckt: beim nächsten Hinschauen
   if (beschaeftigt()) zeigeHinweis();
   else location.reload();
 }
 
-let stand = null;
-try { stand = await fingerabdruck(); } catch { /* nächstes Mal */ }
-setInterval(async () => {
+let datenStand = null;
+let technikStand = null;
+let pruefeLaeuft = false;
+async function pruefe() {
+  if (pruefeLaeuft || document.hidden) return;
+  pruefeLaeuft = true;
   try {
-    const neu = await fingerabdruck();
-    if (stand === null) { stand = neu; return; }
-    if (neu !== stand) { neuDa = true; vielleichtNeuLaden(); }
+    const [daten, technik] = await Promise.all([abdruck(DATEN), abdruck(TECHNIK)]);
+    if (technikStand !== null && technik !== technikStand) { technikNeu = true; vielleichtNeuLaden(); }
+    if (datenStand !== null && daten !== datenStand) window.dispatchEvent(new Event('vision-neu'));
+    datenStand = daten;
+    technikStand = technik;
   } catch { /* nächstes Mal */ }
-}, 60 * 1000);
-document.addEventListener('visibilitychange', vielleichtNeuLaden);
+  pruefeLaeuft = false;
+}
+pruefe();
+setInterval(pruefe, 20 * 1000);
+// Kommt man zurück zur Seite (Handy entsperrt, Tab gewechselt), sofort nachschauen
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { pruefe(); vielleichtNeuLaden(); } });
+window.addEventListener('pageshow', () => pruefe());
+window.addEventListener('focus', () => pruefe());

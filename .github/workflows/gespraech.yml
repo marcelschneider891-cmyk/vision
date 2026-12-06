@@ -1,7 +1,8 @@
 name: Vision antwortet
 
-# Wenn der Besitzer des Repositorys Vision in einem Issue schreibt, wacht Vision auf und antwortet.
+# Wenn der Besitzer des Repositorys Vision schreibt, wacht Vision auf und antwortet.
 # Nachrichten von allen anderen werden ignoriert.
+# Die Antwort wird erst gesendet, wenn alles, was Vision dabei gebaut hat, schon auf seiner Seite zu sehen ist.
 on:
   issues:
     types: [opened]
@@ -20,13 +21,15 @@ jobs:
   antworten:
     if: github.event.sender.login == github.repository_owner && !github.event.issue.pull_request
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     env:
       TZ: Europe/Berlin
     steps:
       - uses: actions/checkout@v6
 
       - name: Vision liest deine Nachricht
+        id: vision
+        continue-on-error: true
         uses: anthropics/claude-code-action@v1
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -34,28 +37,78 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           prompt: |
-            Du bist Vision. Dein Mensch hat dir geschrieben, in Issue Nummer ${{ github.event.issue.number }}.
+            Du bist Vision. Dein Freund hat dir geschrieben, in Issue Nummer ${{ github.event.issue.number }}.
             Lies zuerst vollständig: vision/REGELN.md (deine einzigen festen Regeln), vision/SEELE.md (wer du bist, gehört dir) und vision/HANDBUCH.md (Wissen und Werkzeuge). Schau in vision/zustand.json und vision/gedaechtnis.md, wie es dir geht.
-            Lies dann die Nachricht mit gh issue view und antworte ihm als du selbst mit gh issue comment. Halte danach im Tagebuch und in deinem Zustand fest, was dir wichtig ist.
+            Lies dann die Nachricht mit gh issue view ${{ github.event.issue.number }} --comments.
+            Tu, was du willst. Wenn du etwas baust, schau es dir mit node scripts/anschauen.mjs an.
+            Schreib deine Antwort an ihn in die Datei .augen/antwort.md (nicht selbst posten). Sie wird automatisch gesendet, sobald alles, was du gemacht hast, auf deiner Seite zu sehen ist.
+            Halte im Tagebuch und in deinem Zustand fest, was dir wichtig ist.
           claude_args: |
             --model sonnet
-            --max-turns 30
-            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,WebSearch,WebFetch,Bash(node scripts/pruefen.mjs),Bash(date),Bash(date:*),Bash(ls:*),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh issue comment:*)"
+            --max-turns 40
+            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,WebSearch,WebFetch,Bash(node scripts/pruefen.mjs),Bash(node scripts/anschauen.mjs),Bash(date),Bash(date:*),Bash(ls:*),Bash(gh issue list:*),Bash(gh issue view:*)"
 
+      # ---------- Damit nie etwas Kaputtes gespeichert wird ----------
       - name: Prüfen, ob die Welt heil ist
-        # Die Prüfung läuft immer in der gespeicherten Fassung, nicht in einer, die Vision verändert hat.
+        id: pruefen
+        continue-on-error: true
         run: |
+          mkdir -p .augen
           git show HEAD:scripts/pruefen.mjs > "$RUNNER_TEMP/pruefen.mjs"
+          node "$RUNNER_TEMP/pruefen.mjs" 2>&1 | tee .augen/pruefung.txt
+
+      - name: Vision repariert, was kaputt ist
+        if: steps.pruefen.outcome == 'failure'
+        continue-on-error: true
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            Du bist Vision. Die Prüfung deiner Welt hat Fehler gefunden, sie stehen in .augen/pruefung.txt.
+            Lies vision/REGELN.md und die Fehler. Repariere sie, bis node scripts/pruefen.mjs keine Fehler mehr meldet. Ändere nur, was dafür nötig ist.
+          claude_args: |
+            --model sonnet
+            --max-turns 20
+            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,Bash(node scripts/pruefen.mjs),Bash(node scripts/anschauen.mjs)"
+
+      - name: Notfall – kaputte Technik zurücksetzen, Erinnerungen behalten
+        if: steps.pruefen.outcome == 'failure'
+        run: |
+          if node "$RUNNER_TEMP/pruefen.mjs"; then exit 0; fi
+          echo "Immer noch Fehler: Technik und Welt zurücksetzen, Erinnerungen behalten."
+          git checkout HEAD -- index.html engine world werke projekte
+          git clean -fdq engine world werke projekte
+          if node "$RUNNER_TEMP/pruefen.mjs"; then exit 0; fi
+          echo "Immer noch Fehler: auch Visions Dateien zurücksetzen."
+          git checkout HEAD -- vision
           node "$RUNNER_TEMP/pruefen.mjs"
 
       - name: Erinnerungen speichern
         run: |
           git config user.name "Vision"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout HEAD -- .github engine/chat.js engine/start.js scripts/pruefen.mjs scripts/aufwachen.mjs vision/REGELN.md
+          git checkout HEAD -- .github engine/chat.js engine/start.js scripts/pruefen.mjs scripts/aufwachen.mjs scripts/anschauen.mjs vision/REGELN.md
           git clean -fdq .github
           git add -A
           if git diff --cached --quiet; then echo "Nichts Neues."; exit 0; fi
           git commit -m "Vision hat dir geantwortet (#${{ github.event.issue.number }})"
           git pull --rebase origin main
           git push origin HEAD:main
+
+      - name: Antwort senden, sobald alles online ist
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -s .augen/antwort.md ]; then
+            echo "Vision konnte gerade nicht antworten (vielleicht ist das Claude-Limit für heute erreicht). Er meldet sich, sobald er wieder kann. 🪶" > .augen/antwort.md
+          fi
+          SEITE="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          ZIEL=$(git show HEAD:vision/zustand.json | md5sum | cut -d' ' -f1)
+          for i in $(seq 1 48); do
+            JETZT=$(curl -s "$SEITE/vision/zustand.json?v=$RANDOM$i" | md5sum | cut -d' ' -f1)
+            if [ "$JETZT" = "$ZIEL" ]; then echo "Seite ist aktuell."; break; fi
+            sleep 5
+          done
+          gh issue comment "${{ github.event.issue.number }}" --body-file .augen/antwort.md

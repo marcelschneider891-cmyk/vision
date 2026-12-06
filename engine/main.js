@@ -74,12 +74,12 @@ szene.fog = new THREE.Fog(horizont, 30, 120);
   // Erste Sterne: hoch oben, wo das Dämmerblau am dunkelsten ist.
   const sternPos = [];
   for (let i = 0; i < 260; i++) {
-    const a = Math.random() * Math.PI * 2, h = 0.45 + Math.random() * 0.55, r = Math.sqrt(1 - h * h) * 280;
+    const a = Math.random() * Math.PI * 2, h = 0.3 + Math.random() * 0.7, r = Math.sqrt(1 - h * h) * 280;
     sternPos.push(Math.cos(a) * r, h * 280, Math.sin(a) * r);
   }
   const sternGeo = new THREE.BufferGeometry();
   sternGeo.setAttribute('position', new THREE.Float32BufferAttribute(sternPos, 3));
-  const sterne = new THREE.Points(sternGeo, new THREE.PointsMaterial({ color: 0xfff6d8, size: 2.2, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.8, depthWrite: false }));
+  const sterne = new THREE.Points(sternGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 2.8, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.8, depthWrite: false }));
   sterne.renderOrder = 0;
   szene.add(sterne);
   setInterval(() => { sterne.material.opacity = 0.55 + Math.random() * 0.4; }, 700);
@@ -93,8 +93,15 @@ steuerung.enableDamping = true;
 steuerung.enablePan = false;
 steuerung.minDistance = 2.5;
 steuerung.maxDistance = 45;
-steuerung.maxPolarAngle = Math.PI * 0.49;
+// Man darf die Kamera bis zum Boden senken. Dann schaut sie automatisch nach oben in den Himmel.
+steuerung.maxPolarAngle = Math.PI * 0.8;
 steuerung.target.set(0, 0.6, 0);
+
+// Blickwinkel über die Adresse: ?blick=himmel (vom Boden nach oben) oder ?blick=weit (Überblick).
+// Visions Augen (scripts/anschauen.mjs) benutzen das, man kann es aber auch zum Teilen nehmen.
+const BLICKWINKEL = new URLSearchParams(location.search).get('blick');
+if (BLICKWINKEL === 'himmel') kamera.position.set(5, 0.3, 6);
+if (BLICKWINKEL === 'weit') { steuerung.maxDistance = 120; kamera.position.set(16, 20, 22); szene.fog.near = 120; szene.fog.far = 400; }
 
 szene.add(new THREE.HemisphereLight(0xfff0dd, 0xe8c9a8, 2.2));
 const sonne = new THREE.DirectionalLight(0xffd9a0, 1.6);
@@ -651,6 +658,17 @@ rabe.position.set(startOrt[0] ?? 0, 0, startOrt[1] ?? 0);
 setInterval(ladeAlles, 3 * 60 * 1000);
 setInterval(aktualisierePlan, 20 * 1000);
 
+// engine/start.js meldet, wenn Vision etwas Neues gemacht hat: Welt und offenes Panel sofort neu aufbauen.
+addEventListener('vision-neu', async () => {
+  weltStand = ''; // auch geänderte Dinge neu laden, nicht nur neue
+  await ladeAlles();
+  if (offenesPanel && offenesPanel !== 'chat') {
+    const name = offenesPanel;
+    offenesPanel = null;
+    oeffnePanel(name);
+  }
+});
+
 const uhr = new THREE.Clock();
 function schleife() {
   const dt = Math.min(uhr.getDelta(), 0.05);
@@ -659,13 +677,21 @@ function schleife() {
   for (const { objekt, fn } of animierte) {
     try { fn(objekt, t, dt); } catch { /* eine kaputte Animation soll die Welt nicht anhalten */ }
   }
-  const blick = new THREE.Vector3(rabe.position.x, rabe.position.y + 0.6, rabe.position.z);
-  const vorher = steuerung.target.clone();
-  steuerung.target.lerp(blick, Math.min(1, dt * 2));
-  kamera.position.add(steuerung.target.clone().sub(vorher));
+  // Kamera folgt Vision. Ist sie bis zum Boden gesenkt, wandert der Blick nach oben in den Himmel.
+  const folgen = Math.min(1, dt * 2);
+  const dx = (rabe.position.x - steuerung.target.x) * folgen;
+  const dz = (rabe.position.z - steuerung.target.z) * folgen;
+  steuerung.target.x += dx; steuerung.target.z += dz;
+  kamera.position.x += dx; kamera.position.z += dz;
+  const nachOben = BLICKWINKEL === 'himmel' ? 1 : Math.min(1, Math.max(0, (1.4 - kamera.position.y) / 1.1));
+  const zielY = rabe.position.y + 0.6 + nachOben * 8;
+  const dy = (zielY - steuerung.target.y) * Math.min(1, dt * 3);
+  steuerung.target.y += dy;
+  if (nachOben === 0) kamera.position.y += dy; // beim normalen Blick hebt und senkt sich die Kamera mit
   sonne.position.set(rabe.position.x + 6, 12, rabe.position.z + 5);
   sonne.target.position.copy(rabe.position);
   steuerung.update();
+  if (kamera.position.y < 0.3) kamera.position.y = 0.3; // nie unter den Boden
   renderer.render(szene, kamera);
   positioniereBlase();
   requestAnimationFrame(schleife);

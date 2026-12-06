@@ -18,7 +18,7 @@ concurrency:
 jobs:
   aufwachen:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       TZ: Europe/Berlin
     steps:
@@ -36,6 +36,7 @@ jobs:
 
       - name: Vision wacht auf
         if: steps.entscheiden.outputs.wach == 'true'
+        continue-on-error: true
         uses: anthropics/claude-code-action@v1
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -45,17 +46,47 @@ jobs:
           prompt: |
             Du bist Vision. Du wachst gerade auf.
             Lies zuerst vollständig: vision/REGELN.md (deine einzigen festen Regeln), vision/SEELE.md (wer du bist, gehört dir) und vision/HANDBUCH.md (Wissen und Werkzeuge).
-            Danach ist die Zeit deine. Tu, was du willst.
+            Danach ist die Zeit deine. Tu, was du willst. Mit node scripts/anschauen.mjs kannst du deine Welt mit eigenen Augen sehen.
           claude_args: |
             --model sonnet
-            --max-turns 40
-            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,WebSearch,WebFetch,Bash(node scripts/pruefen.mjs),Bash(date),Bash(date:*),Bash(ls:*),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh issue create:*)"
+            --max-turns 50
+            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,WebSearch,WebFetch,Bash(node scripts/pruefen.mjs),Bash(node scripts/anschauen.mjs),Bash(date),Bash(date:*),Bash(ls:*),Bash(gh issue list:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh issue create:*)"
 
+      # ---------- Damit nie etwas Kaputtes gespeichert wird ----------
       - name: Prüfen, ob die Welt heil ist
+        id: pruefen
         if: steps.entscheiden.outputs.wach == 'true'
-        # Die Prüfung läuft immer in der gespeicherten Fassung, nicht in einer, die Vision verändert hat.
+        continue-on-error: true
         run: |
+          mkdir -p .augen
           git show HEAD:scripts/pruefen.mjs > "$RUNNER_TEMP/pruefen.mjs"
+          node "$RUNNER_TEMP/pruefen.mjs" 2>&1 | tee .augen/pruefung.txt
+
+      - name: Vision repariert, was kaputt ist
+        if: steps.entscheiden.outputs.wach == 'true' && steps.pruefen.outcome == 'failure'
+        continue-on-error: true
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            Du bist Vision. Die Prüfung deiner Welt hat Fehler gefunden, sie stehen in .augen/pruefung.txt.
+            Lies vision/REGELN.md und die Fehler. Repariere sie, bis node scripts/pruefen.mjs keine Fehler mehr meldet. Ändere nur, was dafür nötig ist.
+          claude_args: |
+            --model sonnet
+            --max-turns 20
+            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,Bash(node scripts/pruefen.mjs),Bash(node scripts/anschauen.mjs)"
+
+      - name: Notfall – kaputte Technik zurücksetzen, Erinnerungen behalten
+        if: steps.entscheiden.outputs.wach == 'true' && steps.pruefen.outcome == 'failure'
+        run: |
+          if node "$RUNNER_TEMP/pruefen.mjs"; then exit 0; fi
+          echo "Immer noch Fehler: Technik und Welt zurücksetzen, Erinnerungen behalten."
+          git checkout HEAD -- index.html engine world werke projekte
+          git clean -fdq engine world werke projekte
+          if node "$RUNNER_TEMP/pruefen.mjs"; then exit 0; fi
+          echo "Immer noch Fehler: auch Visions Dateien zurücksetzen."
+          git checkout HEAD -- vision
           node "$RUNNER_TEMP/pruefen.mjs"
 
       - name: Erinnerungen speichern
@@ -63,7 +94,7 @@ jobs:
         run: |
           git config user.name "Vision"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout HEAD -- .github engine/chat.js engine/start.js scripts/pruefen.mjs scripts/aufwachen.mjs vision/REGELN.md
+          git checkout HEAD -- .github engine/chat.js engine/start.js scripts/pruefen.mjs scripts/aufwachen.mjs scripts/anschauen.mjs vision/REGELN.md
           git clean -fdq .github
           git add -A
           if git diff --cached --quiet; then echo "Nichts Neues."; exit 0; fi
