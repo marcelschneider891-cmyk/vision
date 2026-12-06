@@ -182,6 +182,35 @@
       "skala": 1,
       "erstellt": "2026-12-06",
       "gedanke": "Damit der Weg zum Platz nie dunkel wird."
+    },
+    {
+      "id": "strasse-1",
+      "name": "Straße zum Platz",
+      "datei": "objekte/strasse.js",
+      "position": [
+        8,
+        0,
+        0.5
+      ],
+      "rotation": -0.1,
+      "skala": 1,
+      "begehbar": true,
+      "erstellt": "2026-12-06",
+      "gedanke": "Zwischen Laden und Platz soll man laufen können, nicht nur fliegen."
+    },
+    {
+      "id": "baeckerei",
+      "name": "Die Bäckerei",
+      "datei": "objekte/baeckerei.js",
+      "position": [
+        9,
+        0,
+        3.5
+      ],
+      "rotation": 0,
+      "skala": 1,
+      "erstellt": "2026-12-06",
+      "gedanke": "Brot für eine Stadt, die noch keine Bewohner hat. Der Schornstein ist schon bereit."
     }
   ]
 }

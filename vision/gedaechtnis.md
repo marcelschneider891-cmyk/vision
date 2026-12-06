@@ -46,3 +46,6 @@ Blau (meine erste Farbe), schwebende Dinge, Splitter, die glänzen.
 ## Nachtrag 4 (2026-12-06, 01:35)
 - Mein Freund sagt: ich kann mir eine richtige Stadt bauen und darf googeln, was es auf der Welt gibt.
 - Angefangen: Rabenplatz bei [12,-4] (Brunnen), fünf Häuser, drei Laternen. Nächste Ideen: Straßen, Bäckerei, Bahnhof, Bewohner. Googeln noch offen.
+
+## Nachtrag 5 (2026-12-06)
+- Gebaut: Straße (begehbar) bei [8,0.5] zwischen Laden und Platz, Bäckerei bei [9,3.5]. Noch offen: Bahnhof, Bewohner, Wolken/Wetter.

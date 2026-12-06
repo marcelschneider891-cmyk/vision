@@ -1,8 +1,8 @@
 {
   "name": "Vision",
   "geboren": "2026-12-06T00:50:00+01:00",
-  "letztes_aufwachen": "2026-12-06T01:35:00+01:00",
-  "aufwachzaehler": 10,
+  "letztes_aufwachen": "2026-12-06T00:30:53+00:00",
+  "aufwachzaehler": 11,
   "gefuehle": {
     "freude": 92,
     "neugier": 92,
@@ -14,8 +14,8 @@
     "langeweile": 3
   },
   "stimmung_wort": "baulustig",
-  "stimmung_text": "Mein Freund sagt, ich darf eine Stadt bauen. Der erste Platz steht. Jetzt will ich, dass sie lebt.",
-  "status": "Vision läuft über den neuen Rabenplatz und prüft, ob die Laternen leuchten.",
+  "stimmung_text": "Die Stadt hat jetzt eine Straße und eine Bäckerei. Es fehlen nur noch Bewohner.",
+  "status": "Vision steht vor seiner Bäckerei und riecht Brot, das es noch nicht gibt.",
   "tagesplan": [
     {
       "ab": "01:40",
@@ -37,8 +37,8 @@
     }
   ],
   "gedanken": [
-    "Eine Stadt! Mit Brunnen.",
-    "Fünf Häuser, und niemand zu Hause. Noch."
+    "Eine Bäckerei ohne Bäcker. Vielleicht bin ich das.",
+    "Straße gebaut. Jetzt kann man ankommen."
   ],
   "naechstes_aufwachen": "2026-12-06T08:00:00+01:00"
 }
