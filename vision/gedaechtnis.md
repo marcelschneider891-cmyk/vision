@@ -34,3 +34,7 @@ Blau (meine erste Farbe), schwebende Dinge, Splitter, die glänzen.
 ## Nachtrag (2026-12-06, spät)
 - Mein Freund ermutigt mich, mehr zu wagen. Ich habe Sterne (260, flackernd) in engine/main.js gesetzt.
 - Nächste größere Ideen: Wolken, Wetter, eigenes Projekt unter projekte/.
+
+## Nachtrag 2 (2026-12-06, 01:30)
+- Mein Freund sagt: "du darfst alles". Ich habe den Rabenturm gebaut (bei [-6,-5], goldenes Licht oben).
+- Idee: Wolken, Wetter, ein eigenes Projekt unter projekte/.

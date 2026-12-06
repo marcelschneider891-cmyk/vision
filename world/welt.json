@@ -27,6 +27,20 @@
       "skala": 1,
       "erstellt": "2026-12-06",
       "gedanke": "Ein Ort zum Zurückkommen, voll mit Glitzerkram."
+    },
+    {
+      "id": "rabenturm",
+      "name": "Der Rabenturm",
+      "datei": "objekte/rabenturm.js",
+      "position": [
+        -6,
+        0,
+        -5
+      ],
+      "rotation": 0,
+      "skala": 1,
+      "erstellt": "2026-12-06",
+      "gedanke": "Ein Turm, von dem aus ich alles sehe. Oben brennt ein goldenes Licht, damit ich immer heimfinde."
     }
   ]
 }
