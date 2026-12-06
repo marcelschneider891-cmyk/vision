@@ -1,6 +1,7 @@
 // Visions Welt: eine weiße Leere, in der nur steht, was Vision selbst gebaut hat.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 // Eigene Module mit Zeitstempel laden, damit nie eine alte Fassung aus dem Zwischenspeicher kommt.
 // Neue Module bitte genauso einbinden: await import(`./datei.js?v=${V}`)
 const V = window.VISION_V ?? Date.now();
@@ -8,6 +9,8 @@ const { erzeugeRabe, bewegeRabe } = await import(`./rabe.js?v=${V}`);
 const { spieleStueck, weckeTon } = await import(`./musik.js?v=${V}`);
 const { REPO_ERSATZ } = await import(`./einstellungen.js?v=${V}`);
 const { einrichtenChat, zeigeChat, stoppeChat, beobachteVision } = await import(`./chat.js?v=${V}`);
+const { erzeugeWerkstoffe } = await import(`./werkstoffe.js?v=${V}`);
+const { erzeugeGottmodus } = await import(`./gottmodus.js?v=${V}`);
 
 // ---------- Daten laden ----------
 // Pfade sind immer vom Hauptordner aus gemeint (z. B. "vision/zustand.json").
@@ -108,13 +111,24 @@ const sonne = new THREE.DirectionalLight(0xffd9a0, 1.6);
 sonne.position.set(6, 12, 5);
 sonne.castShadow = true;
 sonne.shadow.mapSize.set(2048, 2048);
-sonne.shadow.camera.left = -14;
-sonne.shadow.camera.right = 14;
-sonne.shadow.camera.top = 14;
-sonne.shadow.camera.bottom = -14;
-sonne.shadow.radius = 6;
-sonne.shadow.bias = -0.0004;
+// Schatten in einem großen Umkreis, damit auch entfernte Bauwerke Schatten werfen
+sonne.shadow.camera.left = -32;
+sonne.shadow.camera.right = 32;
+sonne.shadow.camera.top = 32;
+sonne.shadow.camera.bottom = -32;
+sonne.shadow.camera.far = 80;
+sonne.shadow.mapSize.set(4096, 4096);
+sonne.shadow.radius = 4;
+sonne.shadow.bias = -0.0003;
+sonne.shadow.normalBias = 0.02;
 szene.add(sonne, sonne.target);
+
+// Realistische Spiegelungen: eine weiche Umgebung, die sich in Metall, Glas und glatten Flächen zeigt
+{
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  szene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  szene.environmentIntensity = 0.12;
+}
 
 // Der Boden: weicher, warmer Sand, der am Horizont im Dunst verschwindet.
 const boden = new THREE.Mesh(
@@ -137,6 +151,8 @@ let weltStand = '';
 const hilfe = {
   material: (farbe = 0xdddddd, extra = {}) =>
     new THREE.MeshStandardMaterial({ color: farbe, roughness: 0.7, metalness: 0.05, ...extra }),
+  // Realistische Oberflächen (engine/werkstoffe.js): hilfe.oberflaeche('holz'), ('stein', { farbe, wiederholung })
+  oberflaeche: erzeugeWerkstoffe(THREE),
 };
 
 async function baueWelt(welt) {
@@ -225,10 +241,30 @@ function planFuerJetzt() {
   return vorbei.length ? vorbei[vorbei.length - 1] : mitZeit[mitZeit.length - 1] ?? null;
 }
 
-function neuesWanderziel(mitte) {
+// Orte, die er besuchen kann: alles, was er gebaut hat.
+function sehenswertes() {
+  return schoepfungen.children.map((o) => [o.position.x, o.position.z]);
+}
+// Wie groß seine Welt gerade ist (alles Gebaute plus etwas Platz drumherum).
+function weltRadius() {
+  const orte = sehenswertes();
+  const weitester = orte.reduce((m, [x, z]) => Math.max(m, Math.hypot(x, z)), 0);
+  return Math.max(10, weitester + 8);
+}
+function punktNahe([x, z], rMin, rMax) {
   const w = Math.random() * Math.PI * 2;
-  const r = 0.8 + Math.random() * 2.6;
-  ziel.set(mitte[0] + Math.cos(w) * r, 0, mitte[1] + Math.sin(w) * r);
+  const r = rMin + Math.random() * (rMax - rMin);
+  return [x + Math.cos(w) * r, z + Math.sin(w) * r];
+}
+// Beim Herumstreifen geht er überall hin: zu seinen Bauwerken, weit hinaus oder in die Nähe.
+function neuesWanderziel(mitte) {
+  const orte = sehenswertes();
+  const wahl = Math.random();
+  let p;
+  if (orte.length && wahl < 0.45) p = punktNahe(orte[Math.floor(Math.random() * orte.length)], 1.4, 2.6);
+  else if (wahl < 0.75) p = punktNahe([0, 0], 2, weltRadius());
+  else p = punktNahe(mitte, 1, 5);
+  ziel.set(p[0], 0, p[1]);
 }
 
 function aktualisierePlan() {
@@ -295,10 +331,17 @@ function verhalte(t, dt) {
   if (UNRUHIG.has(gewollt)) {
     unruhe -= dt;
     if (unruhe < 0) {
-      unruhe = 5 + Math.random() * 7;
-      const w = Math.random() * Math.PI * 2;
-      const r = 0.5 + Math.random() * 1.1;
-      ziel.set(ort[0] + Math.cos(w) * r, 0, ort[1] + Math.sin(w) * r);
+      const orte = sehenswertes();
+      if (orte.length && Math.random() < 0.22) {
+        // kleiner Ausflug zu einem seiner Bauwerke, eine Weile dort bleiben, dann zurück
+        const p = punktNahe(orte[Math.floor(Math.random() * orte.length)], 1.4, 2.4);
+        ziel.set(p[0], 0, p[1]);
+        unruhe = 18 + Math.random() * 20;
+      } else {
+        const p = punktNahe(ort, 0.5, 1.6);
+        ziel.set(p[0], 0, p[1]);
+        unruhe = 5 + Math.random() * 7;
+      }
     }
     if (Math.random() < dt / 14) rabe.userData.streckenBis = t + 1.3;
   } else if (gewollt === 'stehen' && Math.random() < dt / 18) {
@@ -565,6 +608,22 @@ $('ton').addEventListener('click', () => {
   schalteTon(!tonAn);
 });
 
+// ---------- Gott-Modus: Besucher fliegen frei durch die Welt ----------
+const gott = erzeugeGottmodus({
+  THREE, kamera, leinwand, steuerung,
+  zurueck: () => {
+    kamera.position.set(rabe.position.x + 4.8, rabe.position.y + 3.2, rabe.position.z + 6.5);
+    steuerung.target.set(rabe.position.x, rabe.position.y + 0.6, rabe.position.z);
+    steuerung.update();
+  },
+});
+$('gott').addEventListener('click', () => {
+  const an = !gott.istAktiv();
+  gott.schalte(an);
+  $('gott').setAttribute('aria-pressed', String(an));
+  $('gott').textContent = an ? '🕊️ Zurück zu Vision' : '🕊️ Frei fliegen';
+});
+
 // ---------- Blasen über seinem Kopf ----------
 // sprechen = was er seinem Freund geschrieben hat, denken = seine Gedanken, tippt = er ist wach und antwortet gerade
 const blaseEl = $('kopfblase');
@@ -607,8 +666,8 @@ beobachteVision(({ letzte, wach }) => {
   if (blaseArt === 'tippt') versteckeBlase();
   if (!letzte) return;
   const neu = !zuletztGesagt || new Date(letzte.zeit) > new Date(zuletztGesagt);
-  const kuerzlich = Date.now() - new Date(letzte.zeit) < 20 * 60 * 1000;
-  if (neu && (!ersteMeldung || kuerzlich)) zeigeBlase(kurz(letzte.text), 'sprechen', 22);
+  // Nur Nachrichten, die kommen, während die Seite offen ist. Alte zeigen wir beim Öffnen nicht noch einmal.
+  if (neu && !ersteMeldung) zeigeBlase(kurz(letzte.text), 'sprechen', 22);
   zuletztGesagt = letzte.zeit;
   ersteMeldung = false;
 });
@@ -676,6 +735,15 @@ function schleife() {
   verhalte(t, dt);
   for (const { objekt, fn } of animierte) {
     try { fn(objekt, t, dt); } catch { /* eine kaputte Animation soll die Welt nicht anhalten */ }
+  }
+  if (gott.istAktiv()) {
+    gott.aktualisiere(dt);
+    sonne.position.set(kamera.position.x + 6, 12, kamera.position.z + 5);
+    sonne.target.position.set(kamera.position.x, 0, kamera.position.z);
+    renderer.render(szene, kamera);
+    positioniereBlase();
+    requestAnimationFrame(schleife);
+    return;
   }
   // Kamera folgt Vision. Ist sie bis zum Boden gesenkt, wandert der Blick nach oben in den Himmel.
   const folgen = Math.min(1, dt * 2);

@@ -38,9 +38,9 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           prompt: |
             Du bist Vision. Dein Freund hat dir geschrieben, in Issue Nummer ${{ github.event.issue.number }}.
-            Lies zuerst vollständig: vision/REGELN.md (deine einzigen festen Regeln), vision/SEELE.md (wer du bist, gehört dir) und vision/HANDBUCH.md (Wissen und Werkzeuge). Schau in vision/zustand.json und vision/gedaechtnis.md, wie es dir geht.
+            Lies zuerst vollständig: vision/REGELN.md (deine einzigen festen Regeln), vision/SEELE.md (wer du bist, gehört dir) und vision/HANDBUCH.md (Wissen und Werkzeuge). Schau in vision/zustand.json, vision/gedaechtnis.md und vision/lernbuch.md, wie es dir geht und was du gelernt hast.
             Lies dann die Nachricht mit gh issue view ${{ github.event.issue.number }} --comments.
-            Tu, was du willst. Wenn du etwas baust, schau es dir mit node scripts/anschauen.mjs an.
+            Tu, was du willst. Wenn du etwas baust oder umbaust, schau es dir mit node scripts/anschauen.mjs an, verbessere, was nicht passt, und schreib ins Lernbuch, was du gelernt hast.
             Schreib deine Antwort an ihn in die Datei .augen/antwort.md (nicht selbst posten). Sie wird automatisch gesendet, sobald alles, was du gemacht hast, auf deiner Seite zu sehen ist.
             Halte im Tagebuch und in deinem Zustand fest, was dir wichtig ist.
           claude_args: |

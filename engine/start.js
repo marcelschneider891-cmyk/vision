@@ -25,7 +25,7 @@ await import(`./main.js?v=${V}`);
 // Ändern sich Visions Daten, wird die Welt sofort neu aufgebaut, ohne die Seite neu zu laden.
 // Ändert sich die Technik (engine/…), muss die Seite neu geladen werden.
 const DATEN = ['vision/zustand.json', 'world/welt.json', 'werke/werke.json', 'projekte/projekte.json', 'vision/tagebuch.json', 'vision/wunschliste.md'];
-const TECHNIK = ['index.html', 'engine/main.js', 'engine/rabe.js', 'engine/musik.js', 'engine/stil.css', 'engine/chat.js', 'engine/einstellungen.js'];
+const TECHNIK = ['index.html', 'engine/main.js', 'engine/rabe.js', 'engine/musik.js', 'engine/stil.css', 'engine/chat.js', 'engine/einstellungen.js', 'engine/werkstoffe.js', 'engine/gottmodus.js'];
 
 async function abdruck(pfade) {
   const teile = await Promise.all(pfade.map(async (pfad) => {
