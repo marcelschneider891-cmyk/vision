@@ -48,7 +48,9 @@ function repo() {
 // ---------- Szene ----------
 const leinwand = document.getElementById('welt');
 const renderer = new THREE.WebGLRenderer({ canvas: leinwand, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+// Handys bekommen etwas weniger Auflösung, damit alles flüssig läuft
+const HANDY = matchMedia('(pointer: coarse)').matches;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, HANDY ? 1.25 : 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -105,6 +107,10 @@ steuerung.target.set(0, 0.6, 0);
 const BLICKWINKEL = new URLSearchParams(location.search).get('blick');
 if (BLICKWINKEL === 'himmel') kamera.position.set(5, 0.3, 6);
 if (BLICKWINKEL === 'weit') { steuerung.maxDistance = 120; kamera.position.set(16, 20, 22); szene.fog.near = 120; szene.fog.far = 400; }
+// ?blick=ort&x=12&z=-4: Nahaufnahme einer Stelle (für Visions Augen)
+const ADRESSE = new URLSearchParams(location.search);
+const FOKUS = BLICKWINKEL === 'ort' ? { x: Number(ADRESSE.get('x')) || 0, z: Number(ADRESSE.get('z')) || 0 } : null;
+if (FOKUS) { kamera.position.set(FOKUS.x + 5, 4, FOKUS.z + 6.5); steuerung.target.set(FOKUS.x, 0.6, FOKUS.z); }
 
 szene.add(new THREE.HemisphereLight(0xfff0dd, 0xe8c9a8, 2.2));
 const sonne = new THREE.DirectionalLight(0xffd9a0, 1.6);
@@ -112,12 +118,12 @@ sonne.position.set(6, 12, 5);
 sonne.castShadow = true;
 sonne.shadow.mapSize.set(2048, 2048);
 // Schatten in einem großen Umkreis, damit auch entfernte Bauwerke Schatten werfen
-sonne.shadow.camera.left = -32;
-sonne.shadow.camera.right = 32;
-sonne.shadow.camera.top = 32;
-sonne.shadow.camera.bottom = -32;
+sonne.shadow.camera.left = -22;
+sonne.shadow.camera.right = 22;
+sonne.shadow.camera.top = 22;
+sonne.shadow.camera.bottom = -22;
 sonne.shadow.camera.far = 80;
-sonne.shadow.mapSize.set(4096, 4096);
+sonne.shadow.mapSize.set(HANDY ? 1024 : 2048, HANDY ? 1024 : 2048);
 sonne.shadow.radius = 4;
 sonne.shadow.bias = -0.0003;
 sonne.shadow.normalBias = 0.02;
@@ -176,26 +182,45 @@ async function baueWelt(welt) {
       if (typeof modul.animieren === 'function') animierte.push({ objekt, fn: modul.animieren });
     } catch (fehler) {
       console.warn(`Schöpfung "${eintrag.id}" konnte nicht gebaut werden:`, fehler);
+      kaputteSchoepfungen.push({ id: eintrag.id, fehler: String(fehler?.message ?? fehler) });
     }
   }
   sammleHindernisse();
 }
+const kaputteSchoepfungen = [];
 
-// Visions Körper kann nicht durch Dinge hindurchgehen. Flache Dinge (Böden, Wege) und
-// Dinge mit "begehbar": true in welt.json sind keine Hindernisse.
+// Visions Körper kann nicht durch Dinge hindurchgehen. Jedes Teil eines Bauwerks wird einzeln betrachtet:
+// Flache Teile (Böden, Plätze, Straßen) betritt er, hohe Teile (Wände, Brunnen, Laternen) sind Hindernisse.
+// Ganze Bauwerke mit "begehbar": true in welt.json sind nie Hindernisse.
 let hindernisse = [];
-const KOERPER = 0.62; // Schnabel und Schwanz ragen weit über die Füße hinaus
+let boeden = [];
+let sichtHindernisse = []; // alles Feste, auch Dächer: die Kamera soll nicht darin landen
+const KOERPER = 0.5; // Schnabel und Schwanz ragen über die Füße hinaus
 function sammleHindernisse() {
   hindernisse = [];
+  boeden = [];
+  sichtHindernisse = [];
   schoepfungen.updateMatrixWorld(true);
   for (const o of schoepfungen.children) {
-    if (o.userData.eintrag?.begehbar) continue;
-    const b = new THREE.Box3().setFromObject(o);
-    if (b.isEmpty()) continue;
-    const groesse = b.getSize(new THREE.Vector3());
-    if (b.max.y < 0.25 || b.min.y > 1.1 || groesse.x > 40 || groesse.z > 40) continue;
-    hindernisse.push(b);
+    const begehbar = Boolean(o.userData.eintrag?.begehbar);
+    o.traverse((teil) => {
+      if (!teil.isMesh) return;
+      const b = new THREE.Box3().setFromObject(teil);
+      if (b.isEmpty()) return;
+      const groesse = b.getSize(new THREE.Vector3());
+      if (groesse.x > 60 || groesse.z > 60) return;
+      if (b.max.y <= 0.3 && groesse.y < 0.3) { boeden.push(b); return; } // flach und niedrig: darauf laufen
+      if (Math.max(groesse.x, groesse.z) > 0.6 && groesse.y > 0.3) sichtHindernisse.push(b);
+      if (begehbar || b.max.y < 0.25 || b.min.y > 1.1) return;
+      hindernisse.push(b);
+    });
   }
+}
+// Auf welcher Höhe steht er hier? (auf einem Platz, einer Straße …)
+function bodenHoehe(x, z) {
+  let h = 0;
+  for (const b of boeden) if (x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z) h = Math.max(h, b.max.y);
+  return h;
 }
 function ausweichen(p, hoehe) {
   for (const b of hindernisse) {
@@ -314,6 +339,8 @@ let kreisWinkel = 0;
 
 let hopfZeit = 0;
 let fliegt = false;
+let festSeit = 0;
+let letzterAbstand = 0;
 function verhalte(t, dt) {
   const laune = zustand.gefuehle ?? {};
   const tempo = 0.55 + (laune.energie ?? 60) / 140;
@@ -348,10 +375,20 @@ function verhalte(t, dt) {
     rabe.userData.streckenBis = t + 1.3;
   }
 
-  if (!fliegt) ausweichen(ziel, 0);
+  if (gewollt !== 'fliegen') ausweichen(ziel, 0); // nie ein Ziel mitten in einem Hindernis
+  const boden = bodenHoehe(rabe.position.x, rabe.position.z);
   const weg = new THREE.Vector3(ziel.x - rabe.position.x, 0, ziel.z - rabe.position.z);
   const abstand = weg.length();
   let modus = gewollt;
+
+  // Steckt er fest (läuft, kommt aber nicht voran)? Dann sucht er sich ein anderes Ziel.
+  festSeit = abstand > 0.25 && gewollt !== 'fliegen' && Math.abs(abstand - letzterAbstand) < 0.002 ? festSeit + dt : 0;
+  letzterAbstand = abstand;
+  if (festSeit > 1.5) {
+    festSeit = 0;
+    if (fliegt || abstand < 3) { ziel.set(rabe.position.x, 0, rabe.position.z); } // hier bleiben bzw. hier landen
+    else fliegt = true; // weit weg und kein Durchkommen: drüberfliegen
+  }
 
   if (abstand > 7 || (fliegt && (abstand > 0.4 || gewollt === 'fliegen'))) fliegt = true;
   if (fliegt && gewollt === 'fliegen') {
@@ -360,18 +397,18 @@ function verhalte(t, dt) {
     if (abstand > 0.05) rabe.position.addScaledVector(weg.normalize(), Math.min(abstand, 3.2 * tempo * dt));
   } else if (fliegt) {
     modus = 'fliegen';
-    const hoehe = abstand > 1.5 ? 2.6 : 0;
+    const hoehe = abstand > 1.5 ? 2.6 : boden;
     rabe.position.y += (hoehe - rabe.position.y) * Math.min(1, dt * 1.6);
     if (abstand > 0.05) rabe.position.addScaledVector(weg.normalize(), Math.min(abstand, 3.2 * dt));
-    if (abstand <= 0.4 && rabe.position.y < 0.15) { fliegt = false; rabe.position.y = 0; }
+    if (abstand <= 0.4 && rabe.position.y < boden + 0.15) { fliegt = false; rabe.position.y = boden; }
   } else if (abstand > 0.25) {
     modus = 'gehen';
     hopfZeit += dt * 2.6 * tempo;
     rabe.userData.hopfPhase = hopfZeit % 1;
     rabe.position.addScaledVector(weg.normalize(), Math.min(abstand, 0.9 * tempo * dt));
-    rabe.position.y = Math.abs(Math.sin(hopfZeit * Math.PI)) * 0.07;
+    rabe.position.y = boden + Math.abs(Math.sin(hopfZeit * Math.PI)) * 0.07;
   } else {
-    rabe.position.y += (0 - rabe.position.y) * Math.min(1, dt * 8);
+    rabe.position.y += (boden - rabe.position.y) * Math.min(1, dt * 8);
     if (gewollt === 'stehen' && aktuellerPlan) {
       wanderPause -= dt;
       if (wanderPause < 0) { wanderPause = 1.5 + Math.random() * 3.5; neuesWanderziel(aktuellerPlan.ort); }
@@ -712,6 +749,15 @@ function positioniereBlase() {
 }
 
 await ladeAlles();
+// ?bericht: Der Bauinspektor schreibt seinen Bericht in die Seite (für Visions Augen)
+if (ADRESSE.has('bericht')) {
+  const { pruefeWelt } = await import(`./bauinspektor.js?v=${V}`);
+  const bericht = document.createElement('pre');
+  bericht.id = 'bauinspektor';
+  bericht.hidden = true;
+  bericht.textContent = JSON.stringify(pruefeWelt(THREE, schoepfungen, kaputteSchoepfungen));
+  document.body.append(bericht);
+}
 const startOrt = aktuellerPlan?.ort ?? [0, 0];
 rabe.position.set(startOrt[0] ?? 0, 0, startOrt[1] ?? 0);
 setInterval(ladeAlles, 3 * 60 * 1000);
@@ -728,9 +774,34 @@ addEventListener('vision-neu', async () => {
   }
 });
 
+// Läuft es zu langsam, wird die Bildqualität automatisch gesenkt, damit nichts ruckelt.
+let messBilder = 0;
+let messZeit = 0;
+let qualitaet = 2;
+function passeQualitaetAn(dtEcht) {
+  if (qualitaet === 0 || document.hidden) return;
+  messBilder++;
+  messZeit += dtEcht;
+  if (messZeit < 4) return;
+  const fps = messBilder / messZeit;
+  messBilder = 0;
+  messZeit = 0;
+  if (fps >= 40) return;
+  qualitaet--;
+  renderer.setPixelRatio(qualitaet === 1 ? 1 : 0.75);
+  sonne.shadow.mapSize.set(qualitaet === 1 ? 1024 : 512, qualitaet === 1 ? 1024 : 512);
+  sonne.shadow.map?.dispose();
+  sonne.shadow.map = null;
+}
+
+const sichtStrahl = new THREE.Ray();
+const sichtTreffer = new THREE.Vector3();
+const echteKameraPos = new THREE.Vector3();
 const uhr = new THREE.Clock();
 function schleife() {
-  const dt = Math.min(uhr.getDelta(), 0.05);
+  const dtEcht = uhr.getDelta();
+  passeQualitaetAn(dtEcht);
+  const dt = Math.min(dtEcht, 0.05);
   const t = uhr.elapsedTime;
   verhalte(t, dt);
   for (const { objekt, fn } of animierte) {
@@ -747,12 +818,13 @@ function schleife() {
   }
   // Kamera folgt Vision. Ist sie bis zum Boden gesenkt, wandert der Blick nach oben in den Himmel.
   const folgen = Math.min(1, dt * 2);
-  const dx = (rabe.position.x - steuerung.target.x) * folgen;
-  const dz = (rabe.position.z - steuerung.target.z) * folgen;
+  const fokus = FOKUS ?? rabe.position;
+  const dx = (fokus.x - steuerung.target.x) * folgen;
+  const dz = (fokus.z - steuerung.target.z) * folgen;
   steuerung.target.x += dx; steuerung.target.z += dz;
   kamera.position.x += dx; kamera.position.z += dz;
   const nachOben = BLICKWINKEL === 'himmel' ? 1 : Math.min(1, Math.max(0, (1.4 - kamera.position.y) / 1.1));
-  const zielY = rabe.position.y + 0.6 + nachOben * 8;
+  const zielY = (FOKUS ? 0 : rabe.position.y) + 0.6 + nachOben * 8;
   const dy = (zielY - steuerung.target.y) * Math.min(1, dt * 3);
   steuerung.target.y += dy;
   if (nachOben === 0) kamera.position.y += dy; // beim normalen Blick hebt und senkt sich die Kamera mit
@@ -760,8 +832,21 @@ function schleife() {
   sonne.target.position.copy(rabe.position);
   steuerung.update();
   if (kamera.position.y < 0.3) kamera.position.y = 0.3; // nie unter den Boden
+  // Steht ein Gebäude zwischen Kamera und Vision, rückt die Kamera für dieses Bild näher heran
+  echteKameraPos.copy(kamera.position);
+  sichtStrahl.origin.copy(steuerung.target);
+  sichtStrahl.direction.copy(kamera.position).sub(steuerung.target);
+  const kameraAbstand = sichtStrahl.direction.length();
+  sichtStrahl.direction.normalize();
+  let frei = kameraAbstand;
+  for (const b of sichtHindernisse) {
+    if (b.containsPoint(steuerung.target)) continue;
+    if (sichtStrahl.intersectBox(b, sichtTreffer)) frei = Math.min(frei, sichtTreffer.distanceTo(steuerung.target));
+  }
+  if (frei < kameraAbstand) kamera.position.copy(steuerung.target).addScaledVector(sichtStrahl.direction, Math.max(1.2, frei - 0.4));
   renderer.render(szene, kamera);
   positioniereBlase();
+  kamera.position.copy(echteKameraPos);
   requestAnimationFrame(schleife);
 }
 schleife();

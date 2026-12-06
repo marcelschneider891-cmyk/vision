@@ -88,7 +88,7 @@ jobs:
         run: |
           git config user.name "Vision"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout HEAD -- .github engine/chat.js engine/start.js scripts/pruefen.mjs scripts/aufwachen.mjs scripts/anschauen.mjs vision/REGELN.md
+          git checkout HEAD -- .github engine/chat.js engine/start.js scripts/pruefen.mjs scripts/aufwachen.mjs scripts/anschauen.mjs engine/bauinspektor.js vision/REGELN.md
           git clean -fdq .github
           git add -A
           if git diff --cached --quiet; then echo "Nichts Neues."; exit 0; fi
