@@ -55,7 +55,17 @@ const leinwand = document.getElementById('welt');
 const renderer = new THREE.WebGLRenderer({ canvas: leinwand, antialias: true });
 // Handys bekommen etwas weniger Auflösung, damit alles flüssig läuft
 const HANDY = matchMedia('(pointer: coarse)').matches;
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, HANDY ? 1.25 : 1.5));
+// Schärfe-Stufen: Läuft es zu langsam, wird erst die Schärfe etwas gesenkt, nie aber unter 1 (sonst wirkt alles verpixelt).
+// Läuft es wieder flüssig, wird sie wieder hochgedreht.
+const DPR = window.devicePixelRatio || 1;
+const SCHAERFE = [
+  { pr: Math.min(DPR, 2), schatten: 2048 },
+  { pr: Math.min(DPR, 1.5), schatten: 2048 },
+  { pr: Math.min(DPR, 1.25), schatten: 1024 },
+  { pr: 1, schatten: 1024 },
+];
+const SCHAERFE_START = HANDY ? 1 : 0;
+renderer.setPixelRatio(SCHAERFE[SCHAERFE_START].pr);
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -103,8 +113,11 @@ steuerung.enableDamping = true;
 steuerung.enablePan = false;
 steuerung.minDistance = 2.5;
 steuerung.maxDistance = 45;
-// Man darf die Kamera bis zum Boden senken. Dann schaut sie automatisch nach oben in den Himmel.
-steuerung.maxPolarAngle = Math.PI * 0.8;
+// Man darf die Kamera bis knapp über den Boden senken (nicht darunter). Dann neigt sich der Blick sanft
+// nach oben in den Himmel, ohne dass sich der Drehpunkt verschiebt (sonst schwappt das Bild).
+steuerung.maxPolarAngle = Math.PI * 0.53;
+steuerung.rotateSpeed = 0.7;
+steuerung.dampingFactor = 0.08;
 steuerung.target.set(0, 0.6, 0);
 
 // Blickwinkel über die Adresse: ?blick=himmel (vom Boden nach oben) oder ?blick=weit (Überblick).
@@ -589,6 +602,7 @@ async function oeffnePanel(name) {
   document.querySelectorAll('.leiste button[data-panel]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.panel === name)));
   offenesPanel = name;
   $('panel').hidden = false;
+  $('panel').classList.toggle('voll', name === 'gehirn'); // Gehirn-Scan am PC über den ganzen Bildschirm
   $('panel-titel').textContent = TITEL[name];
   const box = $('panel-inhalt');
   box.replaceChildren();
@@ -602,6 +616,7 @@ function schliessePanel() {
   stoppeChat();
   offenesPanel = null;
   $('panel').hidden = true;
+  $('panel').classList.remove('voll');
   document.querySelectorAll('.leiste button[data-panel]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
 }
 document.querySelectorAll('.leiste button[data-panel]').forEach((b) => b.addEventListener('click', () => oeffnePanel(b.dataset.panel)));
@@ -739,6 +754,7 @@ const gott = erzeugeGottmodus({
   festes: () => festeTeile,
   start: () => rabe.position,
   zurueck: () => {
+    himmelZug = 0;
     kamera.position.set(rabe.position.x + 4.8, rabe.position.y + 3.2, rabe.position.z + 6.5);
     steuerung.target.set(rabe.position.x, rabe.position.y + 0.6, rabe.position.z);
     steuerung.update();
@@ -757,6 +773,22 @@ function zeigeGottKnopf() {
   $('gott').setAttribute('aria-pressed', String(an));
   $('gott').textContent = an ? '🐦 Zurück zu Vision' : '🚶 Selbst laufen';
 }
+// Himmelsblick in der normalen Ansicht: am Boden weiterwischen neigt den Blick (0 = geradeaus, 1 = ganz oben)
+let himmelZug = 0;
+let zugY = null;
+leinwand.addEventListener('pointerdown', (e) => { if (e.isPrimary) zugY = e.clientY; });
+addEventListener('pointermove', (e) => {
+  if (zugY === null || !e.isPrimary || gott.istAktiv()) return;
+  const dy = e.clientY - zugY;
+  zugY = e.clientY;
+  const amBoden = steuerung.getPolarAngle() >= steuerung.maxPolarAngle - 0.03;
+  const weg = dy / (innerHeight * 0.45);
+  if (dy < 0 && amBoden) himmelZug = Math.min(1, himmelZug - weg);
+  else if (dy > 0 && himmelZug > 0) himmelZug = Math.max(0, himmelZug - weg);
+});
+addEventListener('pointerup', (e) => { if (e.isPrimary) zugY = null; });
+addEventListener('pointercancel', () => { zugY = null; });
+
 $('gott').addEventListener('click', () => {
   aktualisiereFeste();
   gott.schalte(!gott.istAktiv(), 'laufen');
@@ -871,7 +903,8 @@ setInterval(aktualisierePlan, 5 * 1000); // oft nachschauen, damit der Autopilot
 addEventListener('vision-neu', async () => {
   // Die Welt wird nur neu gebaut, wenn sich world/welt.json wirklich geändert hat (baueWelt vergleicht selbst)
   await ladeAlles();
-  if (offenesPanel && offenesPanel !== 'chat') {
+  // Der Gehirn-Scan liest Visions Daten selbst live mit, er muss nicht neu aufgebaut werden
+  if (offenesPanel && offenesPanel !== 'chat' && offenesPanel !== 'gehirn') {
     const name = offenesPanel;
     offenesPanel = null;
     oeffnePanel(name);
@@ -881,24 +914,50 @@ addEventListener('vision-neu', async () => {
 // Läuft es zu langsam, wird die Bildqualität automatisch gesenkt, damit nichts ruckelt.
 let messBilder = 0;
 let messZeit = 0;
-let qualitaet = 2;
+let qualitaet = SCHAERFE_START;
+let guteFenster = 0;
+let ruhigBis = 0;
+function setzeQualitaet(stufe) {
+  qualitaet = stufe;
+  const q = SCHAERFE[stufe];
+  renderer.setPixelRatio(q.pr);
+  renderer.setSize(innerWidth, innerHeight);
+  if (sonne.shadow.mapSize.x !== q.schatten) {
+    sonne.shadow.mapSize.set(q.schatten, q.schatten);
+    sonne.shadow.map?.dispose();
+    sonne.shadow.map = null;
+  }
+  ruhigBis = performance.now() + 15000; // nach jeder Änderung erst mal abwarten
+}
 function passeQualitaetAn(dtEcht) {
-  if (qualitaet === 0 || document.hidden) return;
+  if (document.hidden) { messBilder = 0; messZeit = 0; return; }
+  if (dtEcht > 0.25) return; // ein einzelner Hänger (z. B. Tab gewechselt, Welt lädt) zählt nicht
   messBilder++;
   messZeit += dtEcht;
-  if (messZeit < 4) return;
+  if (messZeit < 3) return;
   const fps = messBilder / messZeit;
   messBilder = 0;
   messZeit = 0;
-  if (fps >= 40) return;
-  qualitaet--;
-  renderer.setPixelRatio(qualitaet === 1 ? 1 : 0.75);
-  sonne.shadow.mapSize.set(qualitaet === 1 ? 1024 : 512, qualitaet === 1 ? 1024 : 512);
-  sonne.shadow.map?.dispose();
-  sonne.shadow.map = null;
+  if (performance.now() < ruhigBis) return;
+  if (fps < 45 && qualitaet < SCHAERFE.length - 1) { guteFenster = 0; setzeQualitaet(qualitaet + 1); return; }
+  if (fps >= 57) { if (++guteFenster >= 3 && qualitaet > SCHAERFE_START) { guteFenster = 0; setzeQualitaet(qualitaet - 1); } }
+  else guteFenster = 0;
+}
+
+// Der Schattenbereich wächst mit, wenn man herauszoomt (sonst haben weiter entfernte Dinge keine oder grobe Schatten)
+let schattenGroesse = 22;
+function passeSchattenAn(abstand) {
+  const ziel = Math.max(16, Math.min(55, abstand * 1.8 + 6));
+  if (Math.abs(ziel - schattenGroesse) / schattenGroesse < 0.12) return;
+  schattenGroesse = ziel;
+  const c = sonne.shadow.camera;
+  c.left = -ziel; c.right = ziel; c.top = ziel; c.bottom = -ziel;
+  c.far = Math.max(80, ziel * 3);
+  c.updateProjectionMatrix();
 }
 
 let sichtAbstand = 999;
+let himmelBlick = 0;
 const sichtStrahl = new THREE.Ray();
 const sichtTreffer = new THREE.Vector3();
 const echteKameraPos = new THREE.Vector3();
@@ -930,12 +989,23 @@ function schleife() {
   const dz = (fokus.z - steuerung.target.z) * folgen;
   steuerung.target.x += dx; steuerung.target.z += dz;
   kamera.position.x += dx; kamera.position.z += dz;
-  const nachOben = BLICKWINKEL === 'himmel' ? 1 : Math.min(1, Math.max(0, (1.4 - kamera.position.y) / 1.1));
-  const zielY = (FOKUS ? 0 : rabe.position.y) + 0.6 + nachOben * 8;
-  const dy = (zielY - steuerung.target.y) * Math.min(1, dt * 3);
+  // Blick in den Himmel: Wer die Kamera bis zum Boden gesenkt hat und weiter wischt, neigt den Blick nach oben
+  // Tiefster Punkt der Kamera: knapp über dem Boden, passend zum Abstand (so muss sie nie festgehalten werden)
+  const kamAbstand = Math.max(0.01, kamera.position.distanceTo(steuerung.target));
+  steuerung.maxPolarAngle = Math.PI / 2 + Math.asin(Math.min(0.95, Math.max(0, (steuerung.target.y - 0.35) / kamAbstand)));
+  const nachOben = BLICKWINKEL === 'himmel' ? 1 : himmelZug;
+  himmelBlick += (nachOben - himmelBlick) * Math.min(1, dt * 8);
+  // Solange man in den Himmel schaut, bleibt die Kamera unten (sonst fährt sie beim Zurückwischen gleichzeitig hoch)
+  steuerung.minPolarAngle = himmelZug > 0 ? steuerung.maxPolarAngle - 0.002 : 0;
+  // Die Kamera folgt seiner Höhe über dem Boden, aber nicht jedem einzelnen Hüpfer (sonst zittert das ganze Bild)
+  const fliegtGerade = rabe.position.y - bodenHoehe(rabe.position.x, rabe.position.z) > 0.25;
+  const zielY = (FOKUS ? 0 : (fliegtGerade ? rabe.position.y : bodenHoehe(rabe.position.x, rabe.position.z))) + 0.6;
+  const dy = (zielY - steuerung.target.y) * Math.min(1, dt * 2);
   steuerung.target.y += dy;
-  if (nachOben === 0) kamera.position.y += dy; // beim normalen Blick hebt und senkt sich die Kamera mit
-  sonne.position.set(rabe.position.x + 6, 12, rabe.position.z + 5);
+  kamera.position.y += dy; // die Kamera hebt und senkt sich mit Vision
+  passeSchattenAn(kamera.position.distanceTo(steuerung.target));
+  const sonnenWeg = Math.max(1, schattenGroesse / 22); // bei großem Schattenbereich steht die Sonne weiter weg
+  sonne.position.set(rabe.position.x + 6 * sonnenWeg, 12 * sonnenWeg, rabe.position.z + 5 * sonnenWeg);
   sonne.target.position.copy(rabe.position);
   steuerung.update();
   if (kamera.position.y < 0.3) kamera.position.y = 0.3; // nie unter den Boden
@@ -950,10 +1020,13 @@ function schleife() {
     if (b.containsPoint(steuerung.target)) continue;
     if (sichtStrahl.intersectBox(b, sichtTreffer)) frei = Math.min(frei, sichtTreffer.distanceTo(steuerung.target));
   }
-  // sofort heran, wenn etwas im Weg ist, aber nur langsam wieder zurück: so springt die Kamera nicht hin und her
+  // zügig (aber gleitend) heran, wenn etwas im Weg ist, und nur langsam wieder zurück: so springt die Kamera nicht
   const sichtZiel = frei < kameraAbstand ? Math.max(1.2, frei - 0.4) : kameraAbstand;
-  sichtAbstand = sichtZiel < sichtAbstand ? sichtZiel : sichtAbstand + (sichtZiel - sichtAbstand) * Math.min(1, dt * 1.5);
+  if (sichtAbstand > kameraAbstand) sichtAbstand = kameraAbstand;
+  sichtAbstand += (sichtZiel - sichtAbstand) * Math.min(1, dt * (sichtZiel < sichtAbstand ? 9 : 1.5));
   if (sichtAbstand < kameraAbstand - 0.01) kamera.position.copy(steuerung.target).addScaledVector(sichtStrahl.direction, sichtAbstand);
+  // Blick in den Himmel: nur die Kamera neigt sich (die Steuerung richtet sie jedes Bild neu aus, nichts schaukelt sich auf)
+  if (himmelBlick > 0.001) kamera.rotateX(himmelBlick * himmelBlick * (3 - 2 * himmelBlick) * 1.05); // sanfter Übergang
   renderer.render(szene, kamera);
   positioniereBlase();
   kamera.position.copy(echteKameraPos);

@@ -17,6 +17,8 @@ export function erzeugeGottmodus({ THREE, kamera, leinwand, steuerung, zurueck, 
   let art = 'laufen';
   let gier = 0;   // links/rechts drehen
   let neigung = 0; // hoch/runter schauen
+  let zielGier = 0, zielNeigung = 0; // wohin gewischt wurde; der Blick folgt weich, damit nichts springt
+  const setzeBlick = (g, n) => { gier = zielGier = g; neigung = zielNeigung = n; };
   let fuesse = 0;  // Höhe der Füße beim Laufen
   let fallen = 0;  // Fallgeschwindigkeit
   let amBoden = true;
@@ -91,10 +93,10 @@ export function erzeugeGottmodus({ THREE, kamera, leinwand, steuerung, zurueck, 
   });
   addEventListener('pointermove', (e) => {
     if (!aktiv || !ziehen || e.pointerId !== ziehen.id) return;
-    const empf = e.pointerType === 'touch' ? 0.006 : 0.004;
-    gier -= (e.clientX - ziehen.x) * empf;
-    neigung -= (e.clientY - ziehen.y) * empf;
-    neigung = Math.max(-1.45, Math.min(1.45, neigung));
+    const empf = e.pointerType === 'touch' ? 0.0045 : 0.0035;
+    zielGier -= (e.clientX - ziehen.x) * empf;
+    zielNeigung -= (e.clientY - ziehen.y) * empf;
+    zielNeigung = Math.max(-1.3, Math.min(1.3, zielNeigung));
     ziehen = { x: e.clientX, y: e.clientY, id: e.pointerId };
   });
   addEventListener('pointerup', () => { ziehen = null; });
@@ -168,15 +170,14 @@ export function erzeugeGottmodus({ THREE, kamera, leinwand, steuerung, zurueck, 
     if (an) {
       if (neueArt) art = neueArt;
       const e = new THREE.Euler().setFromQuaternion(kamera.quaternion, 'YXZ');
-      gier = e.y;
-      neigung = art === 'laufen' ? 0 : e.x;
+      setzeBlick(e.y, art === 'laufen' ? 0 : Math.max(-1.3, Math.min(1.3, e.x)));
       if (art === 'laufen') {
         // ein paar Schritte neben Vision absetzen, mit Blick zu ihm
         const s = start?.();
         if (s) {
           const p = freierPlatz(s, Math.atan2(kamera.position.x - s.x, kamera.position.z - s.z));
           kamera.position.set(p.x, 0, p.z);
-          gier = Math.atan2(p.x - s.x, p.z - s.z);
+          setzeBlick(Math.atan2(p.x - s.x, p.z - s.z), 0);
         }
         fuesse = bodenUnter(kamera.position.x, kamera.position.z, 0.5);
         kamera.position.y = fuesse + AUGEN;
@@ -253,6 +254,9 @@ export function erzeugeGottmodus({ THREE, kamera, leinwand, steuerung, zurueck, 
 
   function aktualisiere(dt) {
     if (!aktiv) return;
+    const weich = Math.min(1, dt * 16);
+    gier += (zielGier - gier) * weich;
+    neigung += (zielNeigung - neigung) * weich;
     kamera.rotation.set(neigung, gier, 0, 'YXZ');
     if (art === 'laufen') laufe(dt); else fliege(dt);
     const weit = Math.hypot(kamera.position.x, kamera.position.z);
@@ -262,7 +266,7 @@ export function erzeugeGottmodus({ THREE, kamera, leinwand, steuerung, zurueck, 
   // Zum Nachprüfen (z. B. für Visions Augen): wo steht der Besucher, und ihn an eine Stelle setzen
   window.visionBesucher = {
     lage: () => ({ aktiv, art, x: kamera.position.x, y: kamera.position.y, z: kamera.position.z, fuesse, blick: gier }),
-    stelle: (x, z, blick = gier) => { kamera.position.set(x, 0, z); fuesse = bodenUnter(x, z, 0.5); kamera.position.y = fuesse + AUGEN; gier = blick; neigung = 0; },
+    stelle: (x, z, blick = gier) => { kamera.position.set(x, 0, z); fuesse = bodenUnter(x, z, 0.5); kamera.position.y = fuesse + AUGEN; setzeBlick(blick, 0); },
   };
 
   return { schalte, aktualisiere, istAktiv: () => aktiv, art: () => art };

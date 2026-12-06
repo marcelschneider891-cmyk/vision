@@ -539,11 +539,11 @@ body[data-gott="an"] .erlebnis-chips { display: none; }
 .gehirn-svg .schaedel { fill: #d9d6cf; }
 .gehirn-svg .hirn { fill: #2b2b30; stroke: #48484f; stroke-width: 2; }
 .gehirn-svg .furche { fill: none; stroke: #45454c; stroke-width: 2; }
-.gehirn-svg .region circle { fill: #3a3a40; stroke: #77777f; stroke-width: 1.2; transition: fill .4s, stroke .4s; }
-.gehirn-svg .region text { fill: #f1eee8; font-size: 8.5px; letter-spacing: .04em; text-transform: uppercase; pointer-events: none; }
+.gehirn-svg .region circle { fill: rgba(18, 18, 22, 0.55); stroke: rgba(235, 231, 223, 0.55); stroke-width: 1.2; transition: fill .4s, stroke .4s; }
+.gehirn-svg .region text { fill: #f1eee8; font-size: 8.5px; letter-spacing: .04em; text-transform: uppercase; pointer-events: none; paint-order: stroke; stroke: rgba(0,0,0,.7); stroke-width: 2.5px; }
 .gehirn-svg .region .region-klein { font-size: 7px; fill: #c9b6ff; }
 .gehirn-svg .region.ki circle { stroke: #9c7ae8; }
-.gehirn-svg .region.an circle { fill: #e0402c; stroke: #ffb199; filter: drop-shadow(0 0 7px #ff5a3c); }
+.gehirn-svg .region.an circle { fill: rgba(232, 52, 30, 0.92); stroke: #ffc2ad; filter: drop-shadow(0 0 9px #ff4a2a); }
 .gehirn-svg .region.ki.an circle { fill: #8f5cf0; stroke: #e3d4ff; filter: drop-shadow(0 0 8px #a77bff); }
 .gehirn-svg .region.eben circle { stroke-width: 3; }
 .gehirn-svg .leitung { fill: none; stroke: #f5c542; stroke-width: 2; stroke-dasharray: 300; stroke-dashoffset: 300; animation: leiten .5s ease-out forwards; filter: drop-shadow(0 0 3px #f5c542); }
@@ -612,4 +612,34 @@ body[data-gott="an"] .erlebnis-chips { display: none; }
 @media (max-width: 640px) {
   #panel:not([hidden]) ~ .herz-hud { display: none; }
   .herz-hud { top: calc(max(18px, env(safe-area-inset-top)) + 50px); left: 14px; }
+}
+
+/* ---------- Gehirn-Scan: Kopfzeile und Vollbild am PC ---------- */
+.gehirn-kopf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 2px 8px 4px; font: 11px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; color: #cfc9bd; }
+.gehirn-titel { color: #fff; font-weight: 600; }
+.gehirn-live { color: #ff5a3c; animation: atmen 1.6s ease-in-out infinite; }
+.gehirn-uhr { font-variant-numeric: tabular-nums; }
+.gehirn-puls { color: #8a8a90; text-transform: none; letter-spacing: 0; }
+@media (min-width: 900px) {
+  .panel.voll { inset: 12px; width: auto; z-index: 20; background: #0b0b0f; border-color: #222228; color: #e9e6df; padding: 18px 22px; }
+  .panel.voll h2 { color: #fff; }
+  .panel.voll .schliessen { color: #fff; z-index: 2; }
+  .panel.voll #panel-inhalt { overflow: hidden; }
+  .panel.voll .gehirn-ansicht { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 26px; height: 100%; }
+  .panel.voll .gehirn { display: flex; flex-direction: column; min-height: 0; padding: 6px; }
+  .panel.voll .gehirn-svg { flex: 1; min-height: 0; max-height: calc(100vh - 210px); }
+  .panel.voll .gehirn-kopf { font-size: 13px; }
+  .panel.voll .gehirn-gerade { font-size: 15px; }
+  .panel.voll .gehirn-rechts { overflow-y: auto; min-height: 0; padding-right: 6px; }
+  .panel.voll .unterueberschrift { color: #a9a59c; }
+  .panel.voll .gefuehl .name { color: #e9e6df; }
+  .panel.voll .gefuehl .balken { background: #24242a; }
+  .panel.voll .gefuehl .balken > div { background: #f5c542; }
+  .panel.voll .gehirn-protokoll li { border-color: #24242a; }
+  .panel.voll .gehirn-protokoll li span:last-child { color: #e9e6df; }
+  .panel.voll .gehirn-protokoll li.autopilot span:last-child { color: #f5c542; }
+  .panel.voll .gehirn-protokoll li.ki span:last-child { color: #c9b6ff; }
+  .panel.voll .gehirn-protokoll li.begegnung span:last-child { color: #8fb6ff; }
+  body:has(.panel.voll:not([hidden])) .herz-hud,
+  body:has(.panel.voll:not([hidden])) .erlebnis-chips { display: none; }
 }

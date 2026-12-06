@@ -49,10 +49,105 @@ function el(tag, klasse, text) {
 const uhr = (t) => new Date(t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 const warte = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
+// ---------- MRT-Bild eines Gehirns (von oben geschnitten), als SVG gezeichnet ----------
+const MX = 200, MY = 232, RX = 116, RY = 140;
+// Umriss: vorne etwas schmaler, hinten breiter, leicht unregelmäßig
+function umrissRadius(w, s = 1) {
+  const vorne = Math.sin(w) < 0 ? 1 - 0.06 * Math.abs(Math.sin(w)) : 1 + 0.02 * Math.sin(w);
+  return s * vorne * (1 + 0.012 * Math.sin(w * 7) + 0.008 * Math.sin(w * 13 + 1));
+}
+function umrissPfad(s = 1, zacken = 0, zackenZahl = 0) {
+  let d = '';
+  for (let i = 0; i <= 180; i++) {
+    const w = (i / 180) * Math.PI * 2;
+    const r = umrissRadius(w, s) + zacken * Math.sin(w * zackenZahl) * (0.6 + 0.4 * Math.sin(w * 3.3));
+    const x = MX + Math.cos(w) * RX * r, y = MY + Math.sin(w) * RY * r;
+    d += `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
+  }
+  return `${d}Z`;
+}
+let mrtNr = 0;
+function mrtGehirn() {
+  const id = `mrt${++mrtNr}`;
+  const g = knoten('g', { class: 'mrt' });
+  const defs = knoten('defs');
+  defs.innerHTML = `
+    <filter id="${id}-rauschen" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1.1 -0.35" result="k"/>
+      <feComposite in="k" in2="SourceGraphic" operator="in" result="kk"/>
+      <feBlend in="SourceGraphic" in2="kk" mode="overlay"/>
+    </filter>
+    <radialGradient id="${id}-rinde" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#9c9890"/><stop offset="80%" stop-color="#8a867f"/><stop offset="100%" stop-color="#6f6b65"/>
+    </radialGradient>
+    <radialGradient id="${id}-mark" cx="50%" cy="48%" r="60%">
+      <stop offset="0%" stop-color="#d6d1c7"/><stop offset="100%" stop-color="#b9b3a8"/>
+    </radialGradient>
+    <filter id="${id}-korn" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.35" numOctaves="1" seed="3"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.4 -1.25"/>
+    </filter>
+    <filter id="${id}-flecken" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed="11"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 -1.15"/>
+    </filter>
+    <clipPath id="${id}-clip"><path d="${umrissPfad(1)}"/></clipPath>
+    <clipPath id="${id}-kopf"><path d="${umrissPfad(1.17)}"/></clipPath>`;
+  g.append(defs);
+  // Kopfhaut, Schädelknochen, Hirnwasser
+  g.append(knoten('path', { d: umrissPfad(1.17), fill: '#3b3936', stroke: '#6d6963', 'stroke-width': 2 }));
+  g.append(knoten('path', { d: umrissPfad(1.115), fill: 'none', stroke: '#ebe7df', 'stroke-width': 9, filter: `url(#${id}-rauschen)` }));
+  g.append(knoten('path', { d: umrissPfad(1.06), fill: '#0d0d0f' }));
+  // Hirnrinde (grau) mit Windungen
+  const hirn = knoten('g', { 'clip-path': `url(#${id}-clip)`, filter: `url(#${id}-rauschen)` });
+  hirn.append(knoten('path', { d: umrissPfad(1), fill: `url(#${id}-rinde)` }));
+  // Mark (heller, innen) mit zackigem Rand, wo die Windungen hineinreichen
+  hirn.append(knoten('path', { d: umrissPfad(0.74, 0.035, 26), fill: `url(#${id}-mark)` }));
+  // Furchen: dunkle, gewundene Linien vom Rand nach innen
+  let zufall = 12345;
+  const zz = () => { zufall = (zufall * 16807) % 2147483647; return zufall / 2147483647; };
+  let furchen = '';
+  for (let i = 0; i < 64; i++) {
+    const w = (i / 64) * Math.PI * 2 + zz() * 0.05;
+    const tief = 0.7 + zz() * 0.12;
+    let d = '';
+    for (let j = 0; j <= 8; j++) {
+      const f = 1.02 - (j / 8) * (1.02 - tief);
+      const ww = w + Math.sin(j * 1.7 + i) * 0.035 + (zz() - 0.5) * 0.02;
+      const r = umrissRadius(ww, f);
+      d += `${j ? 'L' : 'M'}${(MX + Math.cos(ww) * RX * r).toFixed(1)} ${(MY + Math.sin(ww) * RY * r).toFixed(1)}`;
+    }
+    furchen += d;
+  }
+  hirn.append(knoten('path', { d: furchen, fill: 'none', stroke: '#1d1c1a', 'stroke-width': 2.4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.9 }));
+  // feine Windungen dazwischen
+  let fein = '';
+  for (let i = 0; i < 90; i++) {
+    const w = zz() * Math.PI * 2, r0 = 0.8 + zz() * 0.17;
+    const a = umrissRadius(w, r0), b2 = umrissRadius(w + 0.05, r0 - 0.06);
+    fein += `M${(MX + Math.cos(w) * RX * a).toFixed(1)} ${(MY + Math.sin(w) * RY * a).toFixed(1)} Q${(MX + Math.cos(w + 0.06) * RX * (a - 0.02)).toFixed(1)} ${(MY + Math.sin(w + 0.06) * RY * (a - 0.02)).toFixed(1)} ${(MX + Math.cos(w + 0.05) * RX * b2).toFixed(1)} ${(MY + Math.sin(w + 0.05) * RY * b2).toFixed(1)}`;
+  }
+  hirn.append(knoten('path', { d: fein, fill: 'none', stroke: '#3a3835', 'stroke-width': 1.2, opacity: 0.7 }));
+  // Mittelspalt zwischen den beiden Hirnhälften
+  hirn.append(knoten('path', { d: `M${MX} ${MY - RY * 1.02} C ${MX - 4} ${MY - 90}, ${MX + 4} ${MY - 40}, ${MX} ${MY - 22} M${MX} ${MY + 30} C ${MX - 4} ${MY + 70}, ${MX + 3} ${MY + 110}, ${MX} ${MY + RY * 1.02}`, fill: 'none', stroke: '#111', 'stroke-width': 3.5 }));
+  // Hirnkammern (dunkle Schmetterlingsform in der Mitte)
+  hirn.append(knoten('path', { d: `M${MX - 3} ${MY - 30} C ${MX - 20} ${MY - 34}, ${MX - 30} ${MY - 10}, ${MX - 24} ${MY + 6} C ${MX - 18} ${MY + 20}, ${MX - 34} ${MY + 34}, ${MX - 26} ${MY + 44} C ${MX - 14} ${MY + 36}, ${MX - 6} ${MY + 18}, ${MX - 3} ${MY + 4} Z M${MX + 3} ${MY - 30} C ${MX + 20} ${MY - 34}, ${MX + 30} ${MY - 10}, ${MX + 24} ${MY + 6} C ${MX + 18} ${MY + 20}, ${MX + 34} ${MY + 34}, ${MX + 26} ${MY + 44} C ${MX + 14} ${MY + 36}, ${MX + 6} ${MY + 18}, ${MX + 3} ${MY + 4} Z`, fill: '#161514' }));
+  g.append(hirn);
+  // MRT-Körnung: helle Pünktchen über dem ganzen Kopf, dunkle Flecken im Gewebe
+  const kasten = { x: MX - RX * 1.2, y: MY - RY * 1.2, width: RX * 2.4, height: RY * 2.4 };
+  g.append(knoten('rect', { ...kasten, filter: `url(#${id}-flecken)`, 'clip-path': `url(#${id}-clip)`, opacity: 0.55 }));
+  g.append(knoten('rect', { ...kasten, filter: `url(#${id}-korn)`, 'clip-path': `url(#${id}-kopf)`, opacity: 0.32 }));
+  // leichte Abdunklung, damit die leuchtenden Regionen gut zu sehen sind
+  g.append(knoten('path', { d: umrissPfad(1), fill: 'rgba(8,8,10,0.28)' }));
+  return g;
+}
+
 export function erzeugeGehirn({ herz, leiter, oeffne, beiGedanke, beiBegegnung }) {
   const hoerer = new Set(); // offene Scans, die bei jedem Herzschlag aufleuchten
   let gesehenBis = Date.now();
   let letzterSchlag = null;
+  let naechsterSchlag = Date.now() + 1500;
 
   // ---------- Kleine Anzeige oben links ----------
   const hud = el('button', 'herz-hud');
@@ -120,13 +215,20 @@ export function erzeugeGehirn({ herz, leiter, oeffne, beiGedanke, beiBegegnung }
       if (!h.box.isConnected) { hoerer.delete(h); continue; }
       h.zeige(letzterSchlag);
     }
-    setTimeout(schlag, 4000 + Math.random() * 8000);
+    const pause = 4000 + Math.random() * 8000;
+    naechsterSchlag = Date.now() + pause;
+    setTimeout(schlag, pause);
   }
   setTimeout(() => { aktualisiereAnzeigen(herz.jetzt()); schlag(); }, 1500);
 
   // ---------- Der Scan im Panel ----------
   function zeigeScan(box) {
     const karte = el('div', 'gehirn');
+    const kopfzeile = el('div', 'gehirn-kopf');
+    const liveUhr = el('span', 'gehirn-uhr', '');
+    const puls = el('span', 'gehirn-puls', '');
+    kopfzeile.append(el('span', 'gehirn-titel', 'Visions Gehirn'), el('span', 'gehirn-live', '● LIVE'), liveUhr, puls);
+    karte.append(kopfzeile);
     const svg = knoten('svg', { viewBox: '-52 4 504 432', class: 'gehirn-svg', role: 'img', 'aria-label': 'Visions Gehirn' });
     // Ring außen herum
     svg.append(knoten('circle', { cx: 200, cy: 230, r: 178, class: 'ring' }));
@@ -142,10 +244,8 @@ export function erzeugeGehirn({ herz, leiter, oeffne, beiGedanke, beiBegegnung }
       svg.append(p, t);
       ringPunkte[s.id] = p;
     }
-    // Gehirn
-    svg.append(knoten('ellipse', { cx: 200, cy: 232, rx: 128, ry: 150, class: 'schaedel' }));
-    svg.append(knoten('ellipse', { cx: 200, cy: 232, rx: 116, ry: 138, class: 'hirn' }));
-    svg.append(knoten('path', { d: 'M200 96 C 196 150, 204 190, 200 232 C 196 270, 204 320, 200 368', class: 'furche' }));
+    // Gehirn wie auf einem MRT-Bild (Schnitt von oben)
+    svg.append(mrtGehirn());
     const leitungen = knoten('g');
     svg.append(leitungen);
     const kreise = {};
@@ -178,19 +278,44 @@ export function erzeugeGehirn({ herz, leiter, oeffne, beiGedanke, beiBegegnung }
       fuell[k] = { f, zahl };
     }
     const protokoll = el('ol', 'gehirn-protokoll');
-    box.append(karte, el('h3', 'unterueberschrift', 'Wie es ihm gerade geht'), werteBox, el('h3', 'unterueberschrift', 'Was zuletzt passiert ist'), protokoll);
+    const ansicht = el('div', 'gehirn-ansicht');
+    const rechts = el('div', 'gehirn-rechts');
+    rechts.append(el('h3', 'unterueberschrift', 'Wie es ihm gerade geht'), werteBox, el('h3', 'unterueberschrift', 'Was zuletzt passiert ist'), protokoll);
+    ansicht.append(karte, rechts);
+    box.append(ansicht);
+
+    // Werte, Protokoll und Uhr laufen jede Sekunde mit, nicht nur beim Herzschlag
+    let protokollStand = '';
+    function auffrischen() {
+      const r = herz.jetzt();
+      for (const [k, { f, zahl }] of Object.entries(fuell)) { f.style.width = `${Math.round(r.werte[k])}%`; zahl.textContent = String(Math.round(r.werte[k])); }
+      const stand = r.protokoll.map((e) => e.zeit).join(',');
+      if (stand !== protokollStand) {
+        protokollStand = stand;
+        protokoll.replaceChildren(...[...r.protokoll].reverse().slice(0, 30).map((e) => {
+          const li = el('li', e.art);
+          li.append(el('span', 'zeit', uhr(e.zeit)), el('span', '', e.text));
+          return li;
+        }));
+      }
+      liveUhr.textContent = new Date().toLocaleTimeString('de-DE');
+      const bis = Math.max(0, Math.round((naechsterSchlag - Date.now()) / 1000));
+      puls.textContent = r.wach ? 'wach · KI denkt' : `nächster Herzschlag in ${bis} s`;
+    }
+    auffrischen();
+    let weg = 0; // das Panel baut erst unsichtbar zusammen, darum ein paar Sekunden Geduld, bevor die Uhr stoppt
+    const takt = setInterval(() => {
+      if (!karte.isConnected) { if (++weg > 3) clearInterval(takt); return; }
+      weg = 0;
+      auffrischen();
+    }, 1000);
 
     let laeuft = 0;
     async function zeige(s) {
       const meinLauf = ++laeuft;
       const r = s.r;
-      for (const [k, { f, zahl }] of Object.entries(fuell)) { f.style.width = `${Math.round(r.werte[k])}%`; zahl.textContent = String(Math.round(r.werte[k])); }
+      auffrischen();
       gerade.textContent = s.ereignis ? s.ereignis.text : r.einschub ? `Autopilot: ${r.einschub.text}` : r.wach ? 'Vision ist wach und denkt selbst (KI).' : 'Herzschlag. Nichts Neues. Der Autopilot macht weiter.';
-      protokoll.replaceChildren(...[...r.protokoll].reverse().slice(0, 14).map((e) => {
-        const li = el('li', e.art);
-        li.append(el('span', 'zeit', uhr(e.zeit)), el('span', '', e.text));
-        return li;
-      }));
       // Aufleuchten: Station für Station
       for (const g of Object.values(kreise)) g.classList.remove('an', 'eben');
       for (const p of Object.values(ringPunkte)) p.classList.remove('an');
