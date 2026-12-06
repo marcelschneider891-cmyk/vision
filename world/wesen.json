@@ -1,3 +1,8 @@
-{
-  "wesen": []
-}
+{ "wesen": [
+  { "id": "kiesel", "name": "Kiesel", "datei": "objekte/kiesel.js", "hoehe": 0.8,
+    "zuhause": [-4, 3], "lieblingsorte": [[9, -7], [12, -2], [-3, 7]], "schlafzeit": [22, 7], "tempo": 0.8,
+    "charakter": "neugierig, ein bisschen langsam, mag Moos", "geschaffen": "2026-12-06",
+    "saetze": ["Hast du heute schon was gebaut?", "Ich bin ein Stein. Aber ein denkender.", "Die Bank da drüben ist meine Lieblingsbank.", "Hast du Brot gerochen?"],
+    "gespraeche": [ { "ueber": "den Freund auf der Leinwand", "zeilen": [["Kiesel", "Wer ist der Mann auf dem großen Bild?"], ["Vision", "Mein Freund. Er hat mich ins Leben gerufen."], ["Kiesel", "Dann ist er ein bisschen wie dein Berg."], ["Vision", "Ja. Nur freundlicher."]] },
+      { "ueber": "den Himmel", "zeilen": [["Kiesel", "Ist der Himmel echt?"], ["Vision", "Ich habe ihn selbst gemalt."]] } ] }
+] }

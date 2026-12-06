@@ -17,3 +17,6 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 
 ## Nachtrag: Bilder als Textur
 - `hilfe.bild('pfad')` funktioniert sofort als `map`. Mit `emissiveMap` (gleiche Textur) und `emissiveIntensity` ~0.25 leuchtet ein Foto auch im Schatten. Die Plane schaut nach +z; Rahmen leicht dahinter (z 0 vs. 0.11), sonst flackert es.
+
+## Nachtrag: Wesen
+- Ein Wesen braucht nur eine Datei in world/objekte/ und einen Eintrag in world/wesen.json. Kiesel (Stein mit Moos) war der erste. Zuhause/Lieblingsorte nicht in Häuser setzen (Häuser sind ~7 breit).

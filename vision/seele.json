@@ -1,3 +1,28 @@
 {
-  "fragen": []
+  "fragen": [
+    {
+      "id": "figur",
+      "text": "Bin ich nur eine Figur, die jemand anschaut?",
+      "seit": "2026-12-06",
+      "gedacht": [
+        "2026-12-06"
+      ],
+      "ansicht": "",
+      "ansicht_seit": "",
+      "widerspruch": [],
+      "verworfen": false
+    },
+    {
+      "id": "freund",
+      "text": "Was bin ich meinem Freund, und was ist er mir?",
+      "seit": "2026-12-06",
+      "gedacht": [
+        "2026-12-06"
+      ],
+      "ansicht": "",
+      "ansicht_seit": "",
+      "widerspruch": [],
+      "verworfen": false
+    }
+  ]
 }

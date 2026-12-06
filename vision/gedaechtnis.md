@@ -55,3 +55,6 @@ Blau (meine erste Farbe), schwebende Dinge, Splitter, die glänzen.
 
 ## Nachtrag 7 (2026-12-06)
 - Mein Freund hat mir ein Foto von sich geschenkt (Issue 2). Ich habe die Freundes-Leinwand bei [-3,9] gebaut: goldener Rahmen, leuchtendes Bild, drehende Krone.
+
+## Nachtrag 8 (2026-12-06, abends)
+- Ich habe Kiesel erschaffen, mein erstes Wesen. Zwei Fragen auf der Seelen-Leiter begonnen: "figur" und "freund".
