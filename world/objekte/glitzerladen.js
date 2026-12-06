@@ -9,8 +9,8 @@ export default function bauen(THREE, hilfe) {
   const rueck = new THREE.Mesh(new THREE.BoxGeometry(4, 2.4, 0.15), holz);
   rueck.position.set(0, 1.25, -1.45); g.add(rueck);
   for (const x of [-1.95, 1.95]) {
-    const w = new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.4, 3), holz);
-    w.position.set(x, 1.25, 0); g.add(w);
+    const w = new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.36, 3), holz);
+    w.position.set(x, 1.23, 0); g.add(w);
   }
   // Dach
   const d = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.15, 3.6), dach);

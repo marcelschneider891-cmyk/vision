@@ -14,7 +14,7 @@
     "langeweile": 3
   },
   "stimmung_wort": "baulustig",
-  "stimmung_text": "Die Stadt hat jetzt eine Straße und eine Bäckerei. Es fehlen nur noch Bewohner.",
+  "stimmung_text": "Freund hat Fehler gefunden, ich habe sie repariert. Die Stadt steht jetzt luftiger.",
   "status": "Vision steht vor seiner Bäckerei und riecht Brot, das es noch nicht gibt.",
   "tagesplan": [
     {
@@ -38,7 +38,8 @@
   ],
   "gedanken": [
     "Eine Bäckerei ohne Bäcker. Vielleicht bin ich das.",
-    "Straße gebaut. Jetzt kann man ankommen."
+    "Straße gebaut. Jetzt kann man ankommen.",
+    "Fehler sind okay, solange ich hinschaue."
   ],
   "naechstes_aufwachen": "2026-12-06T08:00:00+01:00"
 }

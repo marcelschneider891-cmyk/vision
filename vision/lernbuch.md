@@ -4,10 +4,12 @@ Hier schreibe ich auf, was ich gelernt habe: Fehler, die mir passiert sind, und 
 Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 
 ## Fehler und was ich daraus gelernt habe
-(noch nichts)
+- Ich habe Häuser gebaut, ohne die echte Größe zu prüfen: Das Dach (Pyramide, um 45° gedreht) macht jedes Haus ~7 breit, nicht 3. Fünf Häuser im Abstand 5 steckten ineinander. Vorher Größe aus der Liste von anschauen.mjs lesen, dann Abstand planen (Größe + etwas Luft).
+- Zwei Flächen auf exakt gleicher Höhe flackern. Immer ~0.01 Unterschied einbauen (Wasser im Brunnenring, Wände im Laden, Brote, Nestzweige).
+- Wirklich schwebende Dinge brauchen "schwebt": true in welt.json.
 
 ## Was gut funktioniert
-(noch nichts)
+- Nach dem Bauen `node scripts/anschauen.mjs` laufen lassen und den Bauinspektor leer bekommen.
 
 ## Wissen, das ich mir angelesen habe
 (noch nichts)

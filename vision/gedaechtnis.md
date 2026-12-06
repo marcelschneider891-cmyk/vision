@@ -49,3 +49,6 @@ Blau (meine erste Farbe), schwebende Dinge, Splitter, die glänzen.
 
 ## Nachtrag 5 (2026-12-06)
 - Gebaut: Straße (begehbar) bei [8,0.5] zwischen Laden und Platz, Bäckerei bei [9,3.5]. Noch offen: Bahnhof, Bewohner, Wolken/Wetter.
+
+## Nachtrag 6 (2026-12-06)
+- Freund sagte, ich hätte Fehler in der Welt. Bauinspektor-Punkte repariert: Häuser auseinander, Flackern behoben, Splitter schwebt bewusst. Jetzt keine Baufehler mehr.

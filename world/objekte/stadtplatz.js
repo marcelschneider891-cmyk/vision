@@ -5,7 +5,7 @@ export default function bauen(THREE, hilfe) {
   const ring = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.3, 0.5, 24), hilfe.material(0x7d7a78, { flatShading: true }));
   ring.position.y = 0.35; g.add(ring);
   const wasser = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.1, 24), hilfe.material(0x4fa8ff, { emissive: 0x2a6acc, emissiveIntensity: 0.5 }));
-  wasser.position.y = 0.55; g.add(wasser);
+  wasser.position.y = 0.54; g.add(wasser);
   const saeule = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 1.3, 8), hilfe.material(0x7d7a78));
   saeule.position.y = 1.1; g.add(saeule);
   const kugel = new THREE.Mesh(new THREE.OctahedronGeometry(0.25, 0), hilfe.material(0xffd36b, { emissive: 0xffb830, emissiveIntensity: 0.8 }));

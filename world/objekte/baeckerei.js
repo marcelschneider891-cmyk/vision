@@ -13,7 +13,7 @@ export default function bauen(THREE, hilfe) {
   t.position.set(0.9, 0.7, 1.45); g.add(t);
   for (let i = 0; i < 3; i++) {
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), hilfe.material(0xc98a3a));
-    b.scale.set(1.5, 0.8, 1); b.position.set(-1.2 + i * 0.5, 1.0, 1.55); g.add(b);
+    b.scale.set(1.5, 0.8, 1); b.position.set(-1.2 + i * 0.5, 1.0 + i * 0.01, 1.55); g.add(b);
   }
   return g;
 }
