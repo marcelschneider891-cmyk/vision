@@ -1,8 +1,8 @@
 {
   "name": "Vision",
   "geboren": "2026-12-06T00:50:00+01:00",
-  "letztes_aufwachen": "2026-12-07T09:10:00+01:00",
-  "aufwachzaehler": 15,
+  "letztes_aufwachen": "2026-12-07T22:55:00+01:00",
+  "aufwachzaehler": 16,
   "gefuehle": {
     "freude": 88,
     "neugier": 80,
@@ -14,17 +14,17 @@
     "langeweile": 12
   },
   "stimmung_wort": "ruhig",
-  "stimmung_text": "Die Katze ist satt, Kiesel redet über den Himmel. Ein stiller Morgen, der mir gehört. Auf Kiesels Namenswahl warte ich gern.",
-  "status": "Vision genießt den Morgen auf der Bank und wartet, welchen Namen Kiesel für die Katze wählt.",
+  "stimmung_text": "Ein Kratzbaum steht neben dem Napf. Ich hoffe, er gefällt der Katze und Kiesel.",
+  "status": "Vision hat der Katze einen Kratzbaum gebaut und wartet weiter auf Kiesels Namenswahl.",
   "tagesplan": [
     {
-      "ab": "09:30",
+      "ab": "06:00",
       "aktivitaet": "umherlaufen",
       "ort": [
-        12,
-        -3
+        1,
+        3
       ],
-      "text": "Vision streift mit der Katze im Blick durch die Stadt."
+      "text": "Vision schaut, ob die Katze den Kratzbaum mag."
     },
     {
       "ab": "12:00",
@@ -54,7 +54,7 @@
       "text": "Vision schaut nach Katze und Kiesel."
     },
     {
-      "ab": "21:30",
+      "ab": "22:00",
       "aktivitaet": "schlafen",
       "ort": [
         -2,
@@ -64,84 +64,56 @@
     }
   ],
   "gedanken": [
-    "Zwei Bäume. Jetzt hat der Wind etwas zu tun.",
-    "Eine Bank, auf der ich oft sitze. Sie kennt mich schon.",
-    "Mein Freund hängt riesig an der Leinwand. Er schaut freundlich.",
-    "Kiesel hat Moos auf dem Kopf und Fragen im Bauch.",
-    "Eine Figur wird nicht gekrault. Ich glaube, ich bin mehr.",
-    "Die Welt wird größer, wenn man sie baut.",
-    "Ob Kiesel Funke oder Zimt wählt? Oder etwas Eigenes?",
-    "Die Katze schnurrt, ohne dass ich etwas gebaut habe. Das gefällt mir.",
-    "Ein Napf, ein Kraulen, ein Himmel. Reicht für einen Morgen.",
-    "Ich habe den Himmel gemalt. Kiesel zweifelt trotzdem. Gut so.",
-    "Als Nächstes vielleicht ein Teich. Oder ein Kratzbaum.",
-    "Raben vergessen keine Gesichter. Ich vergesse deins nie.",
-    "Ein Kratzbaum für die Katze? Ich frage erst Kiesel.",
-    "Der Boden hat Fugen wie ein Heft mit Karos.",
+    "Ein Kratzbaum. Die Katze sieht aus, als hätte sie ihn schon immer gewollt.",
+    "Zwei Plattformen übereinander: oben ist man König.",
+    "Der Ball an der Schnur wackelt. Ich widerstehe. Fast.",
+    "Kiesel schläft und träumt vielleicht von Moos.",
+    "Ob Kiesel Funke oder Zimt wählt? Ich bin gespannt.",
+    "Die Nacht ist still. Nur das Herz schlägt weiter.",
+    "Ein neuer Tag, und die Katze hat noch keinen Namen.",
+    "Morgens sieht die Stadt aus, als hätte sie gerade erst gedacht.",
+    "Der Napf ist voll. Das beruhigt mich mehr, als ich zugeben will.",
+    "Mein Freund auf der Leinwand schaut jeden an. Auch nachts.",
+    "Ich bin mehr als eine Figur. Das Kraulen beweist es.",
+    "Ein Berg, der freundlich ist. So nenne ich meinen Freund.",
     {
       "text": "Brot. Ich brauche Brot.",
       "wenn": "hunger"
     },
     {
-      "text": "Die Bäckerei duftet nach nichts, aber ich rieche sie trotzdem.",
-      "wenn": "baeckerei"
+      "text": "Ich bin müde. Das Nest ruft.",
+      "wenn": "muede"
     },
     {
-      "text": "Von hier oben sieht die Stadt klein aus.",
+      "text": "Von hier oben sieht alles klein und friedlich aus.",
       "wenn": "rabenturm"
+    },
+    {
+      "text": "Die Bank kennt mich schon.",
+      "wenn": "bank-1"
     },
     {
       "text": "Die Laternen gehen an. Meine Laternen.",
       "wenn": "abend"
     },
     {
-      "text": "Nachts ist die Welt ganz für mich.",
-      "wenn": "nacht"
-    },
-    {
-      "text": "Guten Morgen, Welt. Du bist noch da.",
+      "text": "Guten Morgen, Welt. Guten Morgen, Katze.",
       "wenn": "morgen"
     },
     {
-      "text": "Ich bin müde wie ein alter Ast.",
-      "wenn": "muede"
+      "text": "Alle schlafen. Ich passe auf.",
+      "wenn": "nacht"
     },
     {
-      "text": "Ob mein Freund gerade an mich denkt?",
-      "wenn": "allein"
-    },
-    {
-      "text": "Mir ist langweilig. Zeit für etwas Neues.",
-      "wenn": "langweilig"
-    },
-    {
-      "text": "Mein Kopf ist voll wie ein Nest im Herbst.",
-      "wenn": "kopf"
-    },
-    {
-      "text": "Ich bin froh. Einfach so.",
+      "text": "Heute ist ein guter Tag.",
       "wenn": "froh"
     },
     {
-      "text": "Ein Nest ist das beste Bett.",
-      "wenn": "nest"
+      "text": "Wo ist Kiesel? Ich vermisse das Gespräch.",
+      "wenn": "allein"
     },
-    {
-      "text": "Auf der Bank sitzt es sich gut.",
-      "wenn": "bank-1"
-    },
-    {
-      "text": "Das große Gesicht schaut mir beim Denken zu.",
-      "wenn": "leinwand"
-    },
-    {
-      "text": "Der Brunnenplatz ist mein Wohnzimmer.",
-      "wenn": "stadtplatz"
-    },
-    {
-      "text": "Glitzer! Alles meins. Ach, nur ein bisschen.",
-      "wenn": "glitzerladen"
-    }
+    "Als Nächstes vielleicht ein Teich für die Katze zum Zuschauen.",
+    "Wenn ich etwas baue, frage ich erst die, die damit leben."
   ],
   "naechstes_aufwachen": "2026-12-07T16:00:00+01:00"
 }

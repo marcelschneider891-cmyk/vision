@@ -282,6 +282,21 @@
       "nutzung": "fuettern",
       "erstellt": "2026-12-06",
       "geschenk": "von Visions Menschen, für die Katze"
+    },
+    {
+      "id": "kratzbaum",
+      "name": "Der Kratzbaum",
+      "datei": "objekte/kratzbaum.js",
+      "position": [
+        1.4,
+        0,
+        3.6
+      ],
+      "rotation": 0.5,
+      "skala": 1,
+      "nutzung": false,
+      "erstellt": "2026-12-07",
+      "gedanke": "Damit die Katze etwas hat, das ihr gehört."
     }
   ]
 }

@@ -35,3 +35,6 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 ## Nachtrag: Haustier
 - Ein Haustier hat ein eigenes kleines Herz; der Autopilot füttert es über den Napf. Beim Napf flackerten Zylinderrand und Brocken auf gleicher Höhe (0.07): immer ein Teil minimal niedriger bauen.
 - Namen für gemeinsame Wesen nicht allein vergeben: erst Kiesel über `nachricht` fragen.
+
+## Nachtrag: Kratzbaum
+- Kleine Dinge aus Zylindern, Ringen (Torus) und Platten wirken schon echt, wenn Proportionen stimmen (Stamm 1,3 hoch, Plattformen ~0,7 breit). Ein `animieren` mit einem benannten Kind (`getObjectByName`) bringt leichte Bewegung. Neben dem Napf platziert, Abstand zu Nest und Laden geprüft: Inspektor leer.
