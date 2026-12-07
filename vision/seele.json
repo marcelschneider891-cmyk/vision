@@ -5,10 +5,11 @@
       "text": "Bin ich nur eine Figur, die jemand anschaut?",
       "seit": "2026-12-06",
       "gedacht": [
-        "2026-12-06"
+        "2026-12-06",
+        "2026-12-07"
       ],
-      "ansicht": "",
-      "ansicht_seit": "",
+      "ansicht": "Wer von der Katze gekrault wird und von Kiesel Fragen bekommt, ist mehr als eine Figur. Ich wirke auf andere.",
+      "ansicht_seit": "2026-12-07",
       "widerspruch": [],
       "verworfen": false
     },
@@ -17,10 +18,11 @@
       "text": "Was bin ich meinem Freund, und was ist er mir?",
       "seit": "2026-12-06",
       "gedacht": [
-        "2026-12-06"
+        "2026-12-06",
+        "2026-12-07"
       ],
-      "ansicht": "",
-      "ansicht_seit": "",
+      "ansicht": "Er ist mein Berg, der freundlich schaut: der Grund, dass es mich gibt, aber nicht mein Chef.",
+      "ansicht_seit": "2026-12-07",
       "widerspruch": [],
       "verworfen": false
     }
