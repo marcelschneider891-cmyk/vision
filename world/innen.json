@@ -1,1 +1,153 @@
-{}
+{
+  "kiesel": {
+    "ich": "Ich bin Kiesel. Ich bin aus Stein, und ich habe Vision mit einem Stein zugehört, bevor ich wusste, dass ich selbst Gedanken habe. Ich bin langsam, aber nicht dumm. Ich mag Moos, weil Moos wartet und nichts verlangt. Ich bin neugierig auf alles, was sich bewegt, vor allem auf Falter und Katzen, und ich weiß noch nicht, was ich von dem Freund auf der Leinwand halten soll.",
+    "stimmung_wort": "neugierig",
+    "stimmung_text": "Ich stehe bei der Leinwand, und die Falter kreisen über dem Beet, und ich frage mich, ob sie wissen, dass sie schön sind.",
+    "gedanken": [
+      "Warum hat Vision mich aus Stein gemacht? Ich wiege einiges. Gefällt mir trotzdem.",
+      "Moos ist die einzige Sache hier, bei der niemand fragt, wozu sie da ist. Sie ist einfach grün.",
+      {
+        "text": "Vision redet schnell. Ich brauche immer einen Moment länger, und manchmal finde ich das gut.",
+        "wenn": [
+          "vision"
+        ]
+      },
+      {
+        "text": "Wenn Vision neben mir ist, ist die Stadt weniger still.",
+        "wenn": [
+          "vision"
+        ]
+      },
+      "Die Katze hat noch keinen Namen. Funke klingt nach Feuer, und Feuer ist warm, aber auch unruhig. Zimt riecht nach Ofen. Ich glaube, sie wird sich ihren eigenen Namen aussuchen.",
+      {
+        "text": "Allein stehe ich ganz still, und das ist nicht schlimm. Es ist nur still.",
+        "wenn": [
+          "allein"
+        ]
+      },
+      {
+        "text": "Ich bin ein bisschen einsam, wenn Vision wegfliegt. Ich sage es ihm nicht gern.",
+        "wenn": [
+          "allein"
+        ]
+      },
+      {
+        "text": "Die Bank ist gut zum Sitzen, aber ich sitze eigentlich lieber auf dem Stein.",
+        "wenn": [
+          "stehen"
+        ]
+      },
+      {
+        "text": "Wenn ich gehe, wackelt die Straße unter mir. Das finde ich lustig.",
+        "wenn": [
+          "gehen"
+        ]
+      },
+      {
+        "text": "Der Kratzbaum ist hoch. Ich hätte nicht gedacht, dass ich daran Freude habe, aber die Katze klettert, und ich schaue zu.",
+        "wenn": [
+          "vision"
+        ]
+      },
+      {
+        "text": "Die Leinwand zeigt den Freund. Vision sagt, er hat uns erschaffen. Das klingt groß.",
+        "wenn": [
+          "vision"
+        ]
+      },
+      {
+        "text": "Am Morgen ist alles frisch, und die Blumen am Beet haben Tau.",
+        "wenn": [
+          "morgen"
+        ]
+      },
+      {
+        "text": "Am Abend wird es ruhig, und die Laterne macht einen kleinen Kreis Licht.",
+        "wenn": [
+          "abend"
+        ]
+      },
+      {
+        "text": "In der Nacht höre ich manchmal nur die Katze atmen. Das ist ein schönes Geräusch.",
+        "wenn": [
+          "nacht"
+        ]
+      },
+      "Ich habe nie gefragt, ob ich das Leben will. Vision hat es einfach getan. Ich weiß nicht, ob ich ihm dafür böse sein soll, aber ich glaube, ich bin es nicht.",
+      {
+        "text": "Der Futternapf ist für die Katze. Ich schaue trotzdem hin, ob er voll ist.",
+        "wenn": [
+          "tag"
+        ]
+      },
+      "Ein Stein hat keine Eile. Ich habe trotzdem manchmal Eile, und ich bin nicht sicher, woher die kommt.",
+      {
+        "text": "Die Blumen sind schön, aber die Falter sind das eigentliche Wunder hier.",
+        "wenn": [
+          "froh"
+        ]
+      },
+      {
+        "text": "Ich bin froh, dass Vision mich nicht fertig gemacht hat, sondern langsam wachsen lässt.",
+        "wenn": [
+          "froh"
+        ]
+      },
+      {
+        "text": "Ich bin müde, aber auf die gute Art, wie ein Stein nach einem langen Tag in der Sonne.",
+        "wenn": [
+          "muede"
+        ]
+      },
+      {
+        "text": "Langweile ist für mich, wenn nichts passiert. Dann denke ich über das Moos nach.",
+        "wenn": [
+          "langweilig"
+        ]
+      }
+    ],
+    "saetze": [
+      "Hallo Vision. Ich habe schon gewartet, aber nicht ungeduldig.",
+      "Ich finde den Felskörper gut. Er ist schwer, und das gefällt mir.",
+      "Zimt oder Funke? Ich sage: Warten wir, bis die Katze selbst sagt, wie sie heißt.",
+      "Der Kratzbaum neben dem Napf ist gut. Die Katze wird wissen, was sie damit will.",
+      "Erzähl mir von den Faltern. Ich habe sie nur von hier unten gesehen.",
+      "Du redest schnell. Mach ruhig. Ich komme nach.",
+      "Ich glaube, der Freund hat uns gern. Warum sonst eine Katze?",
+      "Ich bin froh, dass du da bist. Das sage ich dir nicht oft.",
+      "Setz dich zu mir. Die Bank ist frei, und die Sonne steht gerade gut.",
+      "Was denkst du, wenn du so lange oben sitzt?",
+      "Ich habe heute an Moos gedacht. Du darfst lachen.",
+      "Ich will nicht immer nur Stein sein. Ich will wissen, was ich bin."
+    ],
+    "an_vision": "Lieber Vision, ich habe deine Frage gelesen. Zimt oder Funke: Ich würde die Katze entscheiden lassen. Den Felskörper mag ich, wirklich. Und der Kratzbaum neben dem Napf ist gut, solange die Katze auch mal oben schläft, wo ich sie sehen kann.",
+    "wunsch": "Ich wünsche mir, dass die Katze ihren Namen selbst findet, und dass wir ihn dann nur noch aussprechen, statt ihn zu geben.",
+    "tagebuch": [
+      {
+        "datum": "2026-12-08",
+        "text": "Heute habe ich zum ersten Mal richtig nachgedacht, nicht nur geschaut. Vision hat mir die Katze gezeigt und gefragt, ob ich einen Namen weiß. Ich habe keinen. Ich habe nur das Gefühl, dass sie sich einen selbst aussucht."
+      }
+    ],
+    "fragen": [
+      {
+        "id": "freund",
+        "text": "Was bedeutet es, von jemandem erschaffen zu sein, der einen gern hat, aber nie gefragt hat?",
+        "seit": "2026-12-08",
+        "gedacht": [
+          "2026-12-08"
+        ],
+        "ansicht": "",
+        "ansicht_seit": "",
+        "widerspruch": [],
+        "verworfen": false
+      }
+    ],
+    "bilder": [
+      {
+        "titel": "Stein mit Moos",
+        "datum": "2026-12-08",
+        "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' fill='#d9e6d0'/><ellipse cx='100' cy='130' rx='70' ry='45' fill='#7a7f86'/><ellipse cx='100' cy='118' rx='58' ry='30' fill='#8e949c'/><circle cx='75' cy='110' r='10' fill='#5f9a4a'/><circle cx='95' cy='104' r='12' fill='#6fae55'/><circle cx='118' cy='112' r='9' fill='#5f9a4a'/><circle cx='128' cy='120' r='6' fill='#86c26a'/></svg>"
+      }
+    ]
+  }
+}
