@@ -11,12 +11,14 @@ const { REPO_ERSATZ } = await import(`./einstellungen.js?v=${V}`);
 const { einrichtenChat, zeigeChat, stoppeChat, beobachteVision } = await import(`./chat.js?v=${V}`);
 const { erzeugeWerkstoffe } = await import(`./werkstoffe.js?v=${V}`);
 const { erzeugeGottmodus } = await import(`./gottmodus.js?v=${V}`);
+const { erzeugeKameras } = await import(`./kameras.js?v=${V}`);
 // Herz, Gehirn-Scan, Seelen-Leiter und Wesen (laufen ohne KI)
-const { erzeugeHerz } = await import(`./herz.js?v=${V}`);
+const { erzeugeHerz, fundstueckeAm, tagVon, wesenLage } = await import(`./herz.js?v=${V}`);
 const { berechneLeiter } = await import(`./seele.js?v=${V}`);
 const { erzeugeGehirn } = await import(`./gehirn.js?v=${V}`);
 const { erzeugeWesen } = await import(`./wesen.js?v=${V}`);
 const { erzeugeTageslicht, lichtWerte } = await import(`./tageslicht.js?v=${V}`);
+const { erzeugeFundstuecke } = await import(`./fundstuecke.js?v=${V}`);
 
 // ---------- Daten laden ----------
 // Pfade sind immer vom Hauptordner aus gemeint (z. B. "vision/zustand.json").
@@ -192,6 +194,8 @@ const hilfe = {
   oberflaeche: erzeugeWerkstoffe(THREE),
   // Wie hell ist es gerade? { tag, nacht, daemmerung } von 0 bis 1 (engine/tageslicht.js), z. B. damit Laternen nachts leuchten
   licht: () => lichtJetzt(),
+  // Die Stadtuhr: { zeit, steht }. Wurde sie über 26 Stunden nicht aufgezogen, steht sie (engine/herz.js)
+  stadtuhr: () => { const u = herz.jetzt().uhr; return u?.steht ? { zeit: u.aufgezogen + 26 * 3600000, steht: true } : { zeit: Date.now(), steht: false }; },
 };
 // Bilder aus dem Repository als Textur, z. B. für eine Leinwand: hilfe.bild('vision/geschenke/freund.jpg')
 const bildLader = new THREE.TextureLoader();
@@ -289,9 +293,10 @@ const herz = erzeugeHerz();
 let seeleDaten = { fragen: [] };
 let innenDaten = {};   // was Visions Freunde selbst denken (world/innen.json, gehört ihnen)
 let wesenListe = [];
+const fundstuecke = erzeugeFundstuecke({ THREE, szene, gueltig: (p) => gueltig(p), bodenHoehe, herz, fundstueckeAm, tagVon });
 const freundGezeigt = new Map(); // "id|Text" -> wann zuletzt ein Gedanke eines Freundes gezeigt wurde
 const naechsterFreundGedanke = new Map();
-const wesen = erzeugeWesen({ THREE, szene, hilfe, frisch, gueltig: (p) => gueltig(p), bodenHoehe, kamera, frei: (x, z) => !steckt(x, z, 0.35), weltStand: () => weltVersion });
+const wesen = erzeugeWesen({ THREE, szene, hilfe, frisch, gueltig: (p) => gueltig(p), bodenHoehe, kamera, frei: (x, z) => !steckt(x, z, 0.35), weltStand: () => weltVersion, wesenLage });
 
 // ---------- Verhalten ----------
 let zustand = {};
@@ -303,7 +308,7 @@ const MODUS = {
   nachdenken: 'nachdenken', lesen: 'nachdenken', traeumen: 'nachdenken', beobachten: 'nachdenken', lernen: 'nachdenken',
   bauen: 'arbeiten', malen: 'arbeiten', musik: 'arbeiten', schreiben: 'arbeiten', arbeiten: 'arbeiten', sammeln: 'arbeiten', basteln: 'arbeiten',
   fliegen: 'fliegen', umherlaufen: 'stehen', spazieren: 'stehen', stehen: 'stehen',
-  essen: 'arbeiten', trinken: 'arbeiten', fuettern: 'arbeiten',
+  essen: 'arbeiten', trinken: 'arbeiten', fuettern: 'arbeiten', kaffee: 'arbeiten', aufziehen: 'arbeiten',
 };
 
 function zeitpunkt(ab, jetzt) {
@@ -628,7 +633,53 @@ const panels = {
       box.append(zeile);
     }
   },
+  // Tagebuch mit Reitern: Der Tag, Wünsche, Begegnungen, Über dich
   async tagebuch(box) {
+    const reiter = el('div', 'tagebuch-reiter');
+    const inhalt = el('div');
+    const SEITEN = [
+      ['tag', 'Der Tag', (b) => panels.tagebuchTag(b)],
+      ['wuensche', 'Wünsche', (b) => panels.wuensche(b)],
+      ['begegnungen', 'Begegnungen', (b) => panels.tagebuchBegegnungen(b)],
+      ['ueber', 'Über dich', (b) => panels.tagebuchUeberDich(b)],
+    ];
+    const knoepfe = [];
+    for (const [id, name, baue] of SEITEN) {
+      const k = el('button', '', name);
+      k.type = 'button';
+      k.setAttribute('aria-pressed', String(id === 'tag'));
+      k.addEventListener('click', async () => {
+        knoepfe.forEach((x) => x.setAttribute('aria-pressed', String(x === k)));
+        const neu = el('div');
+        await baue(neu);
+        inhalt.replaceChildren(...neu.childNodes);
+      });
+      knoepfe.push(k);
+      reiter.append(k);
+    }
+    box.append(reiter, inhalt);
+    await panels.tagebuchTag(inhalt);
+  },
+  // Wem sind Vision und seine Freunde zuletzt begegnet? (live aus dem Herzschlag)
+  async tagebuchBegegnungen(box) {
+    const r = herz.jetzt();
+    const alle = [...r.protokoll.filter((e) => e.art === 'begegnung')];
+    for (const F of Object.values(r.freunde ?? {})) for (const e of F.protokoll) if (e.art === 'begegnung' && !alle.some((x) => x.zeit === e.zeit && x.text === e.text)) alle.push(e);
+    alle.sort((a, b) => b.zeit - a.zeit);
+    if (!alle.length) { box.append(el('p', 'leer', 'Heute ist noch niemand jemandem begegnet.')); return; }
+    for (const e of alle.slice(0, 40)) {
+      const div = el('div', 'eintrag');
+      div.append(el('div', 'datum', datumText(new Date(e.zeit).toISOString())), el('div', 'text', e.text));
+      if (Array.isArray(e.gespraech)) for (const [wer, was] of e.gespraech) div.append(el('div', 'text gespraech-zeile', `${wer}: ${was}`));
+      box.append(div);
+    }
+  },
+  // Was Vision über seinen Menschen denkt (vision/ueber-dich.md, schreibt Vision selbst)
+  async tagebuchUeberDich(box) {
+    const text = await ladeText('vision/ueber-dich.md', '');
+    box.append(el('div', 'markdown', text.trim() || 'Vision hat noch nichts über dich aufgeschrieben.'));
+  },
+  async tagebuchTag(box) {
     const eigene = (await ladeJSON('vision/tagebuch.json', [])).map((e) => ({ ...e, wer: 'vision', name: 'Vision' }));
     const vonFreunden = wesenListe.filter((w) => w?.id && !w.haustier).flatMap((w) => (Array.isArray(innenDaten[w.id]?.tagebuch) ? innenDaten[w.id].tagebuch : [])
       .filter((e) => e && typeof e.text === 'string').map((e) => ({ ...e, wer: w.id, name: w.name ?? w.id })));
@@ -730,9 +781,72 @@ const panels = {
   },
 };
 
+// ---------- Tasche: was Vision gefunden hat ----------
+panels.tasche = async (box) => {
+  const tasche = await ladeJSON('vision/tasche.json', { dinge: [] });
+  const drin = Array.isArray(tasche?.dinge) ? tasche.dinge : [];
+  const neu = (herz.jetzt().funde ?? []).filter((f) => !drin.some((d) => d.id === f.id));
+  box.append(el('p', 'stimmung', 'Jeden Tag liegen drei kleine Dinge irgendwo in Visions Stadt und glitzern. Kommt er vorbei, findet er sie vielleicht.'));
+  if (neu.length) {
+    box.append(el('h3', 'unterueberschrift', 'Gerade gefunden'));
+    for (const f of neu) box.append(el('div', 'seele-karte', `✨ ${f.name.replace(/^(einen|eine|ein) /, '')} · ${new Date(f.zeit).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`));
+  }
+  box.append(el('h3', 'unterueberschrift', 'In seiner Tasche'));
+  if (!drin.length) box.append(el('p', 'leer', 'Noch leer. Was er findet, legt er beim Aufwachen hinein.'));
+  for (const d of drin) {
+    const k = el('div', 'seele-karte');
+    k.append(el('div', 'seele-text', d.name ?? d.id), el('div', 'seele-oben', `gefunden ${d.gefunden ?? ''}${d.notiz ? ' · ' + d.notiz : ''}`));
+    box.append(k);
+  }
+};
+// ---------- Bibliothek: Ausweis, ausgeliehene und gelesene Bücher, Visions eigenes Buch ----------
+panels.bibliothek = async (box) => {
+  const b = await ladeJSON('vision/bibliothek.json', {});
+  const tag = (s) => (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}/.test(s) ? new Date(`${s.slice(0, 10)}T12:00`).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }) : s ?? '');
+  const ausweis = el('div', 'ausweis');
+  ausweis.append(el('div', 'ausweis-kopf', 'BIBLIOTHEKSAUSWEIS'), el('div', 'ausweis-name', b.ausweis?.inhaber ?? 'Vision'),
+    el('div', 'ausweis-nr', `Nr. ${b.ausweis?.nummer ?? '0001'} · seit ${tag(b.ausweis?.ausgestellt)}`));
+  box.append(ausweis);
+  if (b.regeln) box.append(el('p', 'stimmung', b.regeln));
+  const heute = new Date();
+  const aus = Array.isArray(b.ausgeliehen) ? b.ausgeliehen.filter((x) => !x.zurueck) : [];
+  box.append(el('h3', 'unterueberschrift', 'Ausgeliehen'));
+  if (!aus.length) box.append(el('p', 'leer', 'Gerade nichts ausgeliehen.'));
+  for (const x of aus) {
+    const bis = new Date(`${String(x.bis ?? '').slice(0, 10)}T23:59`);
+    const ueber = Math.floor((heute - bis) / 864e5);
+    const k = el('div', `seele-karte${ueber > 0 ? ' ueberfaellig' : ''}`);
+    k.append(el('div', 'seele-text', `${x.titel}${x.autor ? ' · ' + x.autor : ''}`),
+      el('div', 'seele-oben', ueber > 0 ? `${ueber} ${ueber === 1 ? 'Tag' : 'Tage'} überfällig · Mahngebühr: ${ueber} ${ueber === 1 ? 'Fundstück' : 'Fundstücke'}` : `zurück bis ${tag(x.bis)}`));
+    box.append(k);
+  }
+  const gelesen = Array.isArray(b.gelesen) ? b.gelesen : [];
+  box.append(el('h3', 'unterueberschrift', 'Gelesen'));
+  if (!gelesen.length) box.append(el('p', 'leer', 'Noch kein Buch zu Ende gelesen.'));
+  for (const x of [...gelesen].reverse()) {
+    const k = el('div', 'seele-karte');
+    k.append(el('div', 'seele-text', `${x.titel}${x.autor ? ' · ' + x.autor : ''}`));
+    if (x.gedanke) k.append(el('div', 'seele-ansicht', x.gedanke));
+    if (x.lieblingssatz) k.append(el('div', 'seele-frage', `„${x.lieblingssatz}“`));
+    box.append(k);
+  }
+  const buch = b.mein_buch ?? {};
+  box.append(el('h3', 'unterueberschrift', buch.titel ? `Visions eigenes Buch: „${buch.titel}“` : 'Visions eigenes Buch'));
+  if (buch.idee) box.append(el('p', 'stimmung', buch.idee));
+  const kapitel = Array.isArray(buch.kapitel) ? buch.kapitel : [];
+  if (!kapitel.length) box.append(el('p', 'leer', buch.titel ? 'Noch kein Kapitel fertig.' : 'Vision hat noch kein Buch angefangen.'));
+  for (const k of kapitel) {
+    const knopf = el('button', 'werk');
+    const info = el('div');
+    info.append(el('div', 'titel', k.titel ?? k.datei), el('div', 'info', k.datum ? tag(k.datum) : ''));
+    knopf.append(el('span', 'art', '✎'), info);
+    knopf.addEventListener('click', () => zeigeWerk({ typ: 'text', titel: k.titel, datei: k.datei, gedanke: buch.titel ?? '' }));
+    box.append(knopf);
+  }
+};
 panels.gehirn = async (box) => gehirn.zeigeScan(box);
 panels.seele = async (box) => gehirn.zeigeSeele(box);
-const TITEL = { gehirn: 'Gehirn-Scan', seele: 'Seele', gefuehle: 'Gefühle', tagebuch: 'Tagebuch', werke: 'Werke', projekte: 'Projekte', wuensche: 'Wunschliste', chat: 'Mit Vision sprechen' };
+const TITEL = { tasche: 'Visions Tasche', bibliothek: 'Bibliothek', gehirn: 'Gehirn-Scan', seele: 'Seele', gefuehle: 'Gefühle', tagebuch: 'Tagebuch', werke: 'Werke', projekte: 'Projekte', wuensche: 'Wunschliste', chat: 'Mit Vision sprechen' };
 let offenesPanel = null;
 async function oeffnePanel(name) {
   if (offenesPanel === name) { schliessePanel(); return; }
@@ -946,7 +1060,45 @@ addEventListener('pointermove', (e) => {
 addEventListener('pointerup', (e) => { if (e.isPrimary) zugY = null; });
 addEventListener('pointercancel', () => { zugY = null; });
 
+// ---------- Feste Kameras: zwischen festen Blickwinkeln in der Stadt umschalten ----------
+// Ist zwischen Kamera und Ziel etwas im Weg (außer dem Bauwerk selbst)?
+const kameraStrahl = new THREE.Ray();
+const kameraTreffer = new THREE.Vector3();
+function gehoertZu(teil, id) {
+  for (let o = teil; o; o = o.parent) if (o.userData?.eintrag?.id === id) return true;
+  return false;
+}
+const kameras = erzeugeKameras({
+  THREE, kamera, schoepfungen,
+  sichtFrei: (pos, blick, id) => {
+    kameraStrahl.origin.copy(blick);
+    kameraStrahl.direction.copy(pos).sub(blick);
+    const laenge = kameraStrahl.direction.length();
+    kameraStrahl.direction.normalize();
+    for (const s of sichtTeile) {
+      if (s.box.containsPoint(pos)) return false;
+      if (gehoertZu(s.teil, id)) continue;
+      if (s.box.distanceToPoint(pos) < 2) return false; // die Kamera braucht etwas Platz um sich herum
+      if (kameraStrahl.intersectBox(s.box, kameraTreffer) && kameraTreffer.distanceTo(blick) < laenge) return false;
+    }
+    return true;
+  },
+  beiWechsel: (an) => {
+    $('kameras-knopf').setAttribute('aria-pressed', String(kameras?.istAktiv?.() ?? false));
+    if (an === false) {
+      kamera.position.set(rabe.position.x + 4.8, rabe.position.y + 3.2, rabe.position.z + 6.5);
+      steuerung.target.set(rabe.position.x, rabe.position.y + 0.6, rabe.position.z);
+      steuerung.update();
+    }
+  },
+});
+$('kameras-knopf').addEventListener('click', () => {
+  if (gott.istAktiv()) { gott.schalte(false); zeigeGottKnopf(); }
+  kameras.schalte(!kameras.istAktiv());
+});
+
 $('gott').addEventListener('click', () => {
+  if (kameras.istAktiv()) kameras.schalte(false);
   aktualisiereFeste();
   gott.schalte(!gott.istAktiv(), 'laufen');
   zeigeGottKnopf();
@@ -1257,14 +1409,25 @@ function schleife() {
   const t = uhr.elapsedTime;
   verhalte(t, dt);
   for (const { objekt, fn } of animierte) {
-    try { fn(objekt, t, dt); } catch { /* eine kaputte Animation soll die Welt nicht anhalten */ }
+    try { fn(objekt, t, dt, hilfe); } catch { /* eine kaputte Animation soll die Welt nicht anhalten */ }
   }
   wesen.aktualisiere(t, dt, herz.orte(), (id) => herz.jetzt().freunde?.[id]?.halt ?? null);
+  fundstuecke.aktualisiere(t, herz.orte());
   if (gott.istAktiv()) {
     aktualisiereFeste();
     gott.aktualisiere(dt);
     sonne.position.set(kamera.position.x + tageslicht.richtung.x, tageslicht.richtung.y, kamera.position.z + tageslicht.richtung.z);
     sonne.target.position.set(kamera.position.x, 0, kamera.position.z);
+    renderer.render(szene, kamera);
+    positioniereBlase();
+    requestAnimationFrame(schleife);
+    return;
+  }
+  if (kameras.istAktiv()) {
+    kameras.aktualisiere();
+    const z = kameras.ziel() ?? rabe.position, sr2 = tageslicht.richtung;
+    sonne.position.set(z.x + sr2.x * 1.6, sr2.y * 1.6, z.z + sr2.z * 1.6);
+    sonne.target.position.set(z.x, 0, z.z);
     renderer.render(szene, kamera);
     positioniereBlase();
     requestAnimationFrame(schleife);

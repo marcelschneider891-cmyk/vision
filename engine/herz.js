@@ -31,7 +31,7 @@ const MODUS = {
   schlafen: 'schlafen', sitzen: 'sitzen', ausruhen: 'sitzen',
   nachdenken: 'nachdenken', lesen: 'nachdenken', traeumen: 'nachdenken', beobachten: 'nachdenken', lernen: 'nachdenken',
   bauen: 'arbeiten', malen: 'arbeiten', musik: 'arbeiten', schreiben: 'arbeiten', arbeiten: 'arbeiten', sammeln: 'arbeiten', basteln: 'arbeiten',
-  essen: 'essen', trinken: 'essen', fuettern: 'arbeiten',
+  essen: 'essen', trinken: 'essen', fuettern: 'arbeiten', kaffee: 'kaffee', aufziehen: 'arbeiten',
   fliegen: 'fliegen', umherlaufen: 'stehen', spazieren: 'stehen', stehen: 'stehen',
 };
 
@@ -44,6 +44,8 @@ const RATEN = {
   essen: { satt: 220, freude: 8, energie: 6, ruhe: 4 },
   stehen: { energie: -5, satt: -6, neugier: 7, langeweile: -7, kopf: 3 },
   fliegen: { energie: -10, satt: -7, freude: 7, langeweile: -8, neugier: 4 },
+  // Kaffee: macht schnell munter, aber auch etwas unruhig, und die Gedanken rasen (ein Kaffee dauert 12 Minuten)
+  kaffee: { energie: 180, ruhe: -30, kopf: 20, freude: 15, satt: 10, langeweile: -10 },
 };
 
 // Was man mit einem Ding anfangen kann. Vision kann das in world/welt.json mit "nutzung" selbst festlegen,
@@ -59,10 +61,14 @@ export const NUTZUNGEN = {
   lesen: { aktivitaet: 'lesen', tun: 'setzt sich zu „{n}“ und liest' },
   spielen: { aktivitaet: 'umherlaufen', tun: 'spielt bei „{n}“' },
   fuettern: { aktivitaet: 'fuettern', tun: 'füllt „{n}“ auf' },
+  kaffee: { aktivitaet: 'kaffee', tun: 'holt sich bei „{n}“ einen Kaffee' },
+  aufziehen: { aktivitaet: 'aufziehen', tun: 'zieht „{n}“ auf' },
 };
 const tut = (nutzung, name) => NUTZUNGEN[nutzung].tun.replace('{n}', name);
 const RATEN_NACH_NAMEN = [
   [/napf/, 'fuettern'],
+  [/kaffee|café|cafe|espresso/, 'kaffee'],
+  [/stadtuhr|uhrturm|glockenturm/, 'aufziehen'],
   [/bank|stuhl|sofa|sessel|hocker|thron/, 'sitzen'],
   [/nest|bett|schlaf|hoehle|höhle/, 'schlafen'],
   [/baecker|bäcker|brot|cafe|café|kiosk|imbiss|essen|markt|obst|pizza|kuchen|futter|restaurant/, 'essen'],
@@ -125,6 +131,31 @@ export function planZurZeit(tagesplan, zeit) {
   if (vorbei.length) return vorbei[vorbei.length - 1];
   const letzter = mitZeit[mitZeit.length - 1];
   return { ...letzter, zeit: letzter.zeit - 86400000 };
+}
+
+// ---------- Fundstücke: jeden Tag liegen drei kleine Dinge irgendwo in der Stadt ----------
+// Kommt Vision in die Nähe, findet er sie vielleicht. Was er findet, kommt in seine Tasche (vision/tasche.json).
+export const FUNDSACHEN = [
+  ['knopf', 'einen glänzenden Knopf', 0xd9b24a], ['feder', 'eine blaue Feder', 0x3b7fd9], ['murmel', 'eine Glasmurmel', 0x6fd0c8],
+  ['schluessel', 'einen alten Schlüssel', 0x9a8a5a], ['muschel', 'eine Muschel', 0xf2d6c4], ['sternsplitter', 'einen Sternsplitter', 0xfff27a],
+  ['kronkorken', 'einen Kronkorken', 0xc23b3b], ['gloeckchen', 'ein kleines Glöckchen', 0xe0c050], ['beere', 'eine rote Beere', 0xb5122e],
+  ['ring', 'einen Spielzeugring', 0xf0c040], ['notenblatt', 'einen Fetzen Notenblatt', 0xf4efe2], ['leuchtpilz', 'einen Leuchtpilz', 0x7dffb0],
+  ['kieselchen', 'ein winziges Kieselchen', 0xa8a39a], ['bonbon', 'ein Bonbonpapier', 0xff7fbf], ['zahnrad', 'ein kleines Zahnrad', 0xb0b4bc],
+  ['blatt', 'ein goldenes Blatt', 0xe0a030], ['glasscherbe', 'eine grüne Glasscherbe', 0x3fae5a], ['stempel', 'einen Briefmarkenstempel', 0x7a4ad0],
+];
+const TAGES_FMT = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' });
+export function tagVon(zeit) { return TAGES_FMT.format(new Date(zeit)); }
+export function fundstueckeAm(tag, orte) {
+  if (!orte?.length) return [];
+  const zufall = zufallsQuelle(samen(`fund|${tag}`));
+  const liste = [];
+  for (let i = 0; i < 3; i++) {
+    const [id, name, farbe] = FUNDSACHEN[Math.floor(zufall() * FUNDSACHEN.length)];
+    const mitte = orte[Math.floor(zufall() * orte.length)];
+    const w = zufall() * Math.PI * 2, r = 1.6 + zufall() * 1.8;
+    liste.push({ id: `${tag}-${i}-${id}`, art: id, name, farbe, tag, ort: [mitte[0] + Math.cos(w) * r, mitte[1] + Math.sin(w) * r] });
+  }
+  return liste;
 }
 
 // ---------- Wesen, die Vision erschaffen hat ----------
@@ -258,6 +289,10 @@ export function erzeugeHerz() {
       dinge: nutzbares(), orte: orteDerWelt(), wesen: Array.isArray(daten.wesen) ? daten.wesen : [],
       einschub: null, ruheBis: 0, letzterPlan: null, letzteBegegnung: {}, gewarnt: {}, hungerOhneEssen: 0,
       freunde: {},
+      funde: [], gefunden: new Set(),
+      // Die Stadtuhr: muss jeden Tag aufgezogen werden, sonst bleibt sie stehen. Beim Aufwachen kümmert er sich darum.
+      uhr: { aufgezogen: Math.max(start, new Date(z.uhr_aufgezogen ?? 0).getTime() || 0), steht: false },
+      letzterKaffee: 0,
     };
     // Jeder Freund hat sein eigenes Herz mit eigenen Gefühlen und eigenen Erlebnissen
     for (const w of lauf.wesen) {
@@ -294,6 +329,36 @@ export function erzeugeHerz() {
     const aktivitaet = L.einschub?.aktivitaet ?? plan?.aktivitaet ?? 'schlafen';
     const modus = MODUS[aktivitaet] ?? 'stehen';
     const hier = L.einschub?.ort ?? (Array.isArray(plan?.ort) ? plan.ort : [0, 0]);
+
+    // Die Stadtuhr: aufziehen, wenn er dort ist; nach über 26 Stunden ohne Aufziehen bleibt sie stehen
+    const uhrDing = dinge.find((d) => d.nutzung === 'aufziehen');
+    if (uhrDing) {
+      if (aktivitaet === 'aufziehen' && abstand(hier, uhrDing.ort) < 3 && t - L.uhr.aufgezogen > 3600000) {
+        L.uhr.aufgezogen = t;
+        if (L.uhr.steht) merke('gefuehl', 'Die Stadtuhr tickt wieder. Puh.', ['gefuehle', 'handlungen'], { blase: true });
+        else merke('pflicht', `Vision zieht „${uhrDing.name}“ auf.`, ['handlungen', 'stadt', 'gedaechtnis']);
+        L.uhr.steht = false;
+      } else if (!L.uhr.steht && t - L.uhr.aufgezogen > 26 * 3600000) {
+        L.uhr.steht = true;
+        werte.freude = klemme(werte.freude - 12);
+        merke('gefuehl', `„${uhrDing.name}“ ist stehen geblieben. Ich habe vergessen, sie aufzuziehen.`, ['gefuehle', 'gedaechtnis', 'stadt'], { blase: true, lage: 'uhr' });
+      }
+    }
+    if (aktivitaet === 'kaffee' && L.einschub?.grund) L.letzterKaffee = t;
+
+    // Fundstücke: kommt er in die Nähe, findet er vielleicht eins
+    if (modus !== 'schlafen') {
+      for (const f of fundstueckeAm(tagVon(t), orte)) {
+        if (L.gefunden.has(f.id) || abstand(hier, f.ort) > 3.5) continue;
+        if (zufallsQuelle(samen(`finden|${f.id}|${t}`))() < 0.06) {
+          L.gefunden.add(f.id);
+          L.funde.push({ ...f, zeit: t });
+          merke('fund', `Vision findet ${f.name}!`, ['aufmerksamkeit', 'interessen', 'gefuehle', 'gedaechtnis'], { blase: true, lage: 'fund' });
+          werte.freude = klemme(werte.freude + 6);
+          werte.langeweile = klemme(werte.langeweile - 10);
+        }
+      }
+    }
 
     // Bedürfnisse verändern sich
     const rate = RATEN[modus] ?? RATEN.stehen;
@@ -472,6 +537,13 @@ export function erzeugeHerz() {
       const napf = finde('fuettern', hier);
       neu = { aktivitaet: 'fuettern', ort: napf.ort, dauer: 8, grund: 'fuettern', tier: tier.id,
         text: `${nennen(tier, true)} hat Hunger. Vision geht zu „${napf.name}“ und füllt ihn auf.` };
+    } else if (uhrDing && t - L.uhr.aufgezogen > 20 * 3600000 && L.minuteVon(t) >= 8 * 60) {
+      neu = { aktivitaet: 'aufziehen', ort: uhrDing.ort, dauer: 6, grund: 'pflicht',
+        text: `Vision denkt an seine Pflicht und ${tut('aufziehen', uhrDing.name)}.` };
+    } else if (werte.energie < 32 && daten.zustand?.kaffee !== false && finde('kaffee', hier) && t - L.letzterKaffee > 4 * 3600000
+      && L.minuteVon(t) >= 7 * 60 && L.minuteVon(t) < 19 * 60) {
+      const cafe = finde('kaffee', hier);
+      neu = { aktivitaet: 'kaffee', ort: cafe.ort, dauer: 12, grund: 'kaffee', text: `Vision ist müde. Er ${tut('kaffee', cafe.name)}.` };
     } else if (werte.kopf > 85) {
       const platz = finde('sitzen', hier) ?? finde('ausruhen', hier);
       neu = { aktivitaet: 'nachdenken', ort: platz?.ort ?? hier, dauer: 25, grund: 'kopf',
@@ -485,7 +557,7 @@ export function erzeugeHerz() {
       const l = wesenLage(w, t, orte, L.minuteVon(t));
       neu = { aktivitaet: 'umherlaufen', ort: [l.x, l.z], dauer: 20, grund: 'einsamkeit', text: `Vision fühlt sich allein und sucht ${w.name ?? w.id}.` };
     } else if (werte.langeweile > 70) {
-      const auswahl = dinge.length ? dinge : orte.map((o, i) => ({ name: daten.objekte[i]?.name ?? 'etwas, das er gebaut hat', ort: o, nutzung: null }));
+      const auswahl = dinge.length ? dinge.filter((d) => d.nutzung !== 'kaffee' || daten.zustand?.kaffee !== false) : orte.map((o, i) => ({ name: daten.objekte[i]?.name ?? 'etwas, das er gebaut hat', ort: o, nutzung: null }));
       if (auswahl.length) {
         const d = auswahl[Math.floor(zufall() * auswahl.length)];
         const n = d.nutzung ? NUTZUNGEN[d.nutzung] : null;
@@ -495,7 +567,7 @@ export function erzeugeHerz() {
     }
     if (neu) {
       L.einschub = { ...neu, zeit: t, bis: t + neu.dauer * 60000, ab: new Date(t).toISOString(), autopilot: true };
-      const bed = { energie: 'gefuehle', satt: 'wuensche', kopf: 'wissen', ruhe: 'gefuehle', einsamkeit: 'leute', langeweile: 'interessen', fuettern: 'leute' }[neu.grund];
+      const bed = { energie: 'gefuehle', satt: 'wuensche', kopf: 'wissen', ruhe: 'gefuehle', einsamkeit: 'leute', langeweile: 'interessen', fuettern: 'leute', pflicht: 'wissen', kaffee: 'wuensche' }[neu.grund];
       merke('autopilot', neu.text, ['aufmerksamkeit', bed, 'autopilot', 'handlungen', 'stadt'], { grund: neu.grund });
     }
   }
@@ -511,7 +583,8 @@ export function erzeugeHerz() {
       for (const [id, F] of Object.entries(lauf.freunde)) {
         freunde[id] = { werte: { ...F.werte }, protokoll: F.protokoll.slice(-40), nahVision: F.nahVision, modus: F.modus, wach: F.wach, haustier: F.haustier, halt: F.halt, nickerchen: Boolean(F.nickerchen) };
       }
-      antwort = { werte: { ...lauf.werte }, einschub: e && zeit < e.bis ? e : null, protokoll: lauf.protokoll.slice(-60), start: lauf.start, freunde };
+      antwort = { werte: { ...lauf.werte }, einschub: e && zeit < e.bis ? e : null, protokoll: lauf.protokoll.slice(-60), start: lauf.start, freunde,
+        funde: [...lauf.funde], gefunden: [...lauf.gefunden], uhr: { ...lauf.uhr } };
     }
     if (antwort.einschub && zeit >= antwort.einschub.bis) antwort = { ...antwort, einschub: null };
     return { ...antwort, wach };

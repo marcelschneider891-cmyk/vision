@@ -609,6 +609,25 @@ body[data-gott="an"] .erlebnis-chips { display: none; }
   .panel.voll .wesen-wahl button { border-color: #555; }
   .panel.voll .wesen-wahl button[aria-pressed="true"] { background: #e8e2d4; color: #111; }
 }
+.kamera-overlay { position: fixed; inset: 0; z-index: 4; pointer-events: none; font: 600 13px ui-monospace, Menlo, Consolas, monospace; color: #fff; text-shadow: 0 1px 2px #000; }
+.kamera-overlay::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.07) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.45)); }
+.kamera-oben { position: absolute; top: 128px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; align-items: baseline; white-space: nowrap; background: rgba(0,0,0,0.35); padding: 4px 12px; border-radius: 6px; }
+.kamera-rec { color: #ff4a3d; animation: atmen 1.4s ease-in-out infinite; }
+.kamera-unten { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; pointer-events: auto; }
+.kamera-unten button { font: 600 14px var(--ui); padding: 8px 14px; border-radius: 999px; border: 0; background: rgba(255,255,255,0.92); color: #111; cursor: pointer; }
+.kamera-zahl { padding: 0 6px; }
+body.kamera-an #welt { filter: saturate(0.55) contrast(1.08); }
+body.kamera-an .erlebnis-chips, body.kamera-an #status { display: none; }
+@media (max-width: 640px) { .kamera-oben { top: 150px; font-size: 11px; white-space: normal; flex-wrap: wrap; justify-content: center; width: 86vw; } }
+.tagebuch-reiter { display: flex; gap: 4px; flex-wrap: wrap; margin: 0 0 12px; border-bottom: 1px solid var(--linie); }
+.tagebuch-reiter button { font: 600 13px var(--ui); padding: 7px 12px; border: 0; background: transparent; color: inherit; opacity: 0.6; cursor: pointer; border-bottom: 2px solid transparent; }
+.tagebuch-reiter button[aria-pressed="true"] { opacity: 1; border-bottom-color: currentColor; }
+.gespraech-zeile { opacity: 0.8; padding-left: 10px; font-style: italic; }
+.ausweis { background: linear-gradient(135deg, #2f4a6a, #1d2f45); color: #f3ead8; border-radius: 12px; padding: 14px 16px; margin: 0 0 12px; font: 13px var(--ui); box-shadow: 0 4px 14px rgba(0,0,0,0.15); }
+.ausweis-kopf { font: 700 11px var(--ui); letter-spacing: .14em; opacity: .8; }
+.ausweis-name { font: italic 22px var(--schrift); margin: 6px 0 2px; }
+.ausweis-nr { opacity: .8; font-variant-numeric: tabular-nums; }
+.seele-karte.ueberfaellig { border-color: #c0392b; background: #fff3f1; }
 .galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 0 0 14px; }
 .gemalt { margin: 0; background: #fff; border: 1px solid var(--linie); border-radius: 10px; padding: 6px; }
 .gemalt img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; }

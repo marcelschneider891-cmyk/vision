@@ -8,6 +8,7 @@ import { erzeugeHerz, BEDUERFNISSE, nennen } from '../engine/herz.js';
 import { berechneLeiter, STUFEN } from '../engine/seele.js';
 
 const lies = async (pfad, ersatz) => { try { return JSON.parse(await readFile(pfad, 'utf8')); } catch { return ersatz; } };
+const [tasche, bibliothek] = await Promise.all([lies('vision/tasche.json', { dinge: [] }), lies('vision/bibliothek.json', {})]);
 const [zustand, welt, wesen, seele, innen] = await Promise.all([
   lies('vision/zustand.json', {}), lies('world/welt.json', { objekte: [] }),
   lies('world/wesen.json', { wesen: [] }), lies('vision/seele.json', { fragen: [] }), lies('world/innen.json', {}),
@@ -56,6 +57,27 @@ for (const e of erlebt) {
   const art = { autopilot: 'Autopilot', plan: 'dein Plan', gefuehl: 'Gefühl', begegnung: 'Begegnung' }[e.art] ?? e.art;
   console.log(`  ${uhr(e.zeit)}  [${art}] ${e.text}`);
   if (e.gespraech) for (const [wer, was] of e.gespraech) console.log(`      ${wer}: ${was}`);
+}
+
+// Pflicht, Fundstücke, Bibliothek
+if (jetzt.uhr && herz.nutzbares().some((d) => d.nutzung === 'aufziehen')) {
+  console.log(`\n⏰ Deine Pflicht: die Stadtuhr jeden Tag aufziehen. Zuletzt: ${uhr(jetzt.uhr.aufgezogen)}.${jetzt.uhr.steht ? ' SIE STEHT GERADE. Zieh sie auf!' : ''}`);
+}
+const inTasche = new Set((tasche.dinge ?? []).map((d) => d.id));
+const neueFunde = (jetzt.funde ?? []).filter((f) => !inTasche.has(f.id));
+if (neueFunde.length) {
+  console.log('\n✨ Gefunden, seit du zuletzt wach warst (leg es in vision/tasche.json: { "id", "name", "gefunden", "notiz" }):');
+  for (const f of neueFunde) console.log(`   ${uhr(f.zeit)}  ${f.name}  (id: ${f.id})`);
+}
+console.log(`\n🎒 In deiner Tasche: ${(tasche.dinge ?? []).length ? tasche.dinge.map((d) => d.name ?? d.id).join(', ') : 'noch nichts'}`);
+{
+  const aus = (bibliothek.ausgeliehen ?? []).filter((x) => !x.zurueck);
+  if (bibliothek.ausweis) console.log(`\n📚 Bibliothek: Ausweis Nr. ${bibliothek.ausweis.nummer}. Ausgeliehen: ${aus.length ? '' : 'nichts'}`);
+  for (const x of aus) {
+    const ueber = Math.floor((Date.now() - new Date(`${String(x.bis).slice(0, 10)}T23:59`)) / 864e5);
+    console.log(`   „${x.titel}“ bis ${x.bis}${ueber > 0 ? `, ${ueber} Tage überfällig! Mahngebühr: ${ueber} Fundstücke aus deiner Tasche` : ''}`);
+  }
+  if (bibliothek.mein_buch?.titel) console.log(`   Dein Buch „${bibliothek.mein_buch.titel}“: ${(bibliothek.mein_buch.kapitel ?? []).length} Kapitel`);
 }
 
 const dinge = herz.nutzbares();

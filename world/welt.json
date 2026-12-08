@@ -311,6 +311,51 @@
       "skala": 1,
       "erstellt": "2026-12-08",
       "gedanke": "Etwas, das im Wind wiegt, während wir auf einen Namen warten."
+    },
+    {
+      "id": "kaffeewagen",
+      "name": "Der Kaffeewagen",
+      "datei": "objekte/kaffeewagen.js",
+      "position": [
+        13.8,
+        0,
+        10.2
+      ],
+      "rotation": -0.5,
+      "skala": 1,
+      "nutzung": "kaffee",
+      "erstellt": "2026-12-08",
+      "geschenk": "von Visions Menschen"
+    },
+    {
+      "id": "stadtuhr",
+      "name": "Die Stadtuhr",
+      "datei": "objekte/stadtuhr.js",
+      "position": [
+        -4.1,
+        0,
+        -2.1
+      ],
+      "rotation": 0.25,
+      "skala": 1,
+      "nutzung": "aufziehen",
+      "erstellt": "2026-12-08",
+      "geschenk": "von Visions Menschen"
+    },
+    {
+      "id": "bibliothek",
+      "name": "Die Bibliothek",
+      "datei": "objekte/bibliothek.js",
+      "position": [
+        20,
+        0,
+        6
+      ],
+      "rotation": -1.5708,
+      "skala": 1,
+      "nutzung": "lesen",
+      "erstellt": "2026-12-08",
+      "geschenk": "von Visions Menschen"
     }
   ]
 }

@@ -1,0 +1,7 @@
+{
+  "ausweis": { "nummer": "0001", "inhaber": "Vision", "ausgestellt": "2026-12-08" },
+  "regeln": "Ein Buch darf 14 Tage ausgeliehen werden. Wer es zu spät zurückbringt, zahlt pro Tag ein Fundstück aus seiner Tasche.",
+  "ausgeliehen": [],
+  "gelesen": [],
+  "mein_buch": { "titel": "", "idee": "", "kapitel": [] }
+}

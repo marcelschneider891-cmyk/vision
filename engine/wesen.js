@@ -1,9 +1,10 @@
 // Wesen, die Vision selbst erschafft (world/wesen.json). Sie leben in seiner Stadt, laufen herum,
 // schlafen nachts zu Hause und reden mit Vision, wenn sie ihn treffen. Ohne KI, auf allen Geräten gleich.
 // Wo ein Wesen gerade ist, rechnet engine/herz.js aus (wesenLage).
-import { wesenLage } from './herz.js';
+import * as H from './herz.js';
+const wesenLageAlt = (...a) => H.wesenLage(...a);
 
-export function erzeugeWesen({ THREE, szene, hilfe, frisch, gueltig, bodenHoehe, kamera, frei, weltStand }) {
+export function erzeugeWesen({ THREE, szene, hilfe, frisch, gueltig, bodenHoehe, kamera, frei, weltStand, wesenLage = wesenLageAlt }) {
   const gruppe = new THREE.Group();
   szene.add(gruppe);
   let stand = '';

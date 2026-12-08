@@ -2,7 +2,11 @@
 // Alle 4 bis 12 Sekunden schlägt sein Herz. Dann leuchtet auf, was gerade passiert und wie es zusammenhängt.
 // Gelb = sein eigenes Programm (ohne KI), Lila = die KI (nur wenn er wach ist: Entscheiden und Worte).
 // Dazu: kleine Bedürfnis-Anzeige oben links und die letzten Erlebnisse unten rechts.
-import { BEDUERFNISSE, FREUND_BEDUERFNISSE, HAUSTIER_BEDUERFNISSE } from './herz.js';
+// Als Namensraum geladen: Ist herz.js im Browser-Speicher noch eine ältere Version, fehlt höchstens ein Wert, statt dass alles abbricht
+import * as H from './herz.js';
+const BEDUERFNISSE = H.BEDUERFNISSE;
+const FREUND_BEDUERFNISSE = H.FREUND_BEDUERFNISSE ?? { energie: 'Energie', freude: 'Freude', neugier: 'Staunen', einsamkeit: 'Einsamkeit', langeweile: 'Langeweile' };
+const HAUSTIER_BEDUERFNISSE = H.HAUSTIER_BEDUERFNISSE ?? { satt: 'Satt', zuneigung: 'Zuneigung', energie: 'Energie', freude: 'Freude', langeweile: 'Langeweile' };
 import { STUFEN } from './seele.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
