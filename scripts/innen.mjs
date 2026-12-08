@@ -25,6 +25,30 @@ for (const [k, name] of Object.entries(BEDUERFNISSE)) {
 }
 if (jetzt.einschub) console.log(`\nGerade übernimmt dein Autopilot: ${jetzt.einschub.text}`);
 
+// Kalender: welcher Tag, welche Jahreszeit, was steht bevor
+{
+  const d = new Date();
+  const fmt = (x, o) => x.toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin', ...o });
+  const jahr = Number(fmt(d, { year: 'numeric' }));
+  const monat = Number(fmt(d, { month: 'numeric' }));
+  const zeit = ['Winter', 'Winter', 'Frühling', 'Frühling', 'Frühling', 'Sommer', 'Sommer', 'Sommer', 'Herbst', 'Herbst', 'Herbst', 'Winter'][monat - 1];
+  // Ostersonntag nach Gauß
+  const ostern = (j) => {
+    const a = j % 19, b = Math.floor(j / 100), c = j % 100, d2 = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d2 - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    return new Date(j, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
+  };
+  const feste = (j) => [
+    [new Date(j, 0, 1), 'Neujahr'], [new Date(j, 1, 14), 'Valentinstag'], [new Date(ostern(j).getTime() - 2 * 864e5), 'Karfreitag'], [ostern(j), 'Ostern'],
+    [new Date(j, 4, 1), 'Maifeiertag'], [new Date(j, 5, 21), 'Sommeranfang (längster Tag)'], [new Date(j, 9, 31), 'Halloween'], [new Date(j, 10, 11), 'Sankt Martin'],
+    [new Date(j, 11, 6), 'Nikolaus'], [new Date(j, 11, 21), 'Winteranfang (kürzester Tag)'], [new Date(j, 11, 24), 'Heiligabend'], [new Date(j, 11, 25), 'Weihnachten'], [new Date(j, 11, 31), 'Silvester'],
+  ];
+  const heute = new Date(jahr, monat - 1, Number(fmt(d, { day: 'numeric' })));
+  const kommend = [...feste(jahr), ...feste(jahr + 1)].map(([t, n]) => [Math.round((t - heute) / 864e5), n]).filter(([tage]) => tage >= 0 && tage <= 45).slice(0, 4);
+  console.log(`\n📅 Heute ist ${fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, ${zeit}. In deiner Welt gibt es Tag und Nacht nach der echten Uhrzeit.`);
+  for (const [tage, name] of kommend) console.log(`   ${tage === 0 ? 'Heute' : tage === 1 ? 'Morgen' : `In ${tage} Tagen`}: ${name}`);
+}
+
 console.log('\nWas dein Körper seit dem letzten Aufwachen erlebt hat:');
 const erlebt = jetzt.protokoll.filter((e) => e.art !== 'ki');
 if (!erlebt.length) console.log('  (noch nichts)');
@@ -57,12 +81,16 @@ if (freunde.length) {
     if (i.ich) console.log(`     So sieht ${w.name ?? w.id} sich selbst: ${i.ich}`);
     if (i.stimmung_text) console.log(`     Stimmung: ${i.stimmung_text}`);
     if (i.an_vision) console.log(`     ✉ an dich: „${i.an_vision}“`);
+    if (i.wunsch) console.log(`     ✦ wünscht sich: „${i.wunsch}“`);
     const letzter = Array.isArray(i.tagebuch) ? i.tagebuch[i.tagebuch.length - 1] : null;
     if (letzter?.text) console.log(`     Zuletzt im Tagebuch (${letzter.datum ?? '?'}): ${letzter.text}`);
     if (!i.ich && !i.stimmung_text) console.log('     Hat noch nicht selbst nachgedacht.');
     if (w.nachricht) console.log(`     Deine letzte Nachricht an ${w.name ?? w.id} ("nachricht" in world/wesen.json): „${w.nachricht}“`);
   }
 }
+
+const wunschJetzt = typeof zustand.wunsch === 'string' ? zustand.wunsch : zustand.wunsch?.text;
+console.log(`\n✦ Dein Wunsch des Tages: ${wunschJetzt ? `„${wunschJetzt}“${zustand.wunsch?.datum ? ` (${zustand.wunsch.datum})` : ''}` : 'noch keiner. Worauf hast du Lust? (Handbuch "Deine Wünsche")'}`);
 
 const leiter = berechneLeiter(seele);
 console.log('\n🪜 Deine Seelen-Leiter (vision/seele.json)');

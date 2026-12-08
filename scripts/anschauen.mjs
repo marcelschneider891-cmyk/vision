@@ -56,7 +56,7 @@ const server = http.createServer(async (anfrage, antwort) => {
 function foto(chrome, ansicht) {
   return new Promise((fertig) => {
     const ziel = join(ORDNER, `${ansicht.name}.png`);
-    const url = `http://127.0.0.1:${PORT}/?${ansicht.frage}`;
+    const url = `http://127.0.0.1:${PORT}/?licht=tag&${ansicht.frage}`; // immer bei Tageslicht, damit man alles gut sieht
     const prozess = spawn(chrome, [
       '--headless=new', '--no-sandbox', '--hide-scrollbars', '--mute-audio',
       '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',

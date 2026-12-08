@@ -16,6 +16,7 @@ const { erzeugeHerz } = await import(`./herz.js?v=${V}`);
 const { berechneLeiter } = await import(`./seele.js?v=${V}`);
 const { erzeugeGehirn } = await import(`./gehirn.js?v=${V}`);
 const { erzeugeWesen } = await import(`./wesen.js?v=${V}`);
+const { erzeugeTageslicht, lichtWerte } = await import(`./tageslicht.js?v=${V}`);
 
 // ---------- Daten laden ----------
 // Pfade sind immer vom Hauptordner aus gemeint (z. B. "vision/zustand.json").
@@ -76,6 +77,7 @@ const szene = new THREE.Scene();
 const horizont = new THREE.Color(0xffe3b8);
 szene.background = horizont;
 szene.fog = new THREE.Fog(horizont, 30, 120);
+let himmelKugel = null, sternPunkte = null; // für Tag und Nacht (engine/tageslicht.js)
 {
   const himmelGeo = new THREE.SphereGeometry(300, 32, 16);
   const oben = new THREE.Color(0x6f8fd8), mitte = new THREE.Color(0xf4b6b0);
@@ -90,6 +92,7 @@ szene.fog = new THREE.Fog(horizont, 30, 120);
   const himmel = new THREE.Mesh(himmelGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
   himmel.renderOrder = -1;
   szene.add(himmel);
+  himmelKugel = himmel;
 
   // Erste Sterne: hoch oben, wo das Dämmerblau am dunkelsten ist.
   const sternPos = [];
@@ -102,7 +105,8 @@ szene.fog = new THREE.Fog(horizont, 30, 120);
   const sterne = new THREE.Points(sternGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 2.8, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.8, depthWrite: false }));
   sterne.renderOrder = 0;
   szene.add(sterne);
-  setInterval(() => { sterne.material.opacity = 0.55 + Math.random() * 0.4; }, 700);
+  setInterval(() => { sterne.material.opacity = (0.55 + Math.random() * 0.4) * (sterne.userData.helligkeit ?? 1); }, 700);
+  sternPunkte = sterne;
 }
 
 const kamera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.1, 400);
@@ -130,7 +134,8 @@ const ADRESSE = new URLSearchParams(location.search);
 const FOKUS = BLICKWINKEL === 'ort' ? { x: Number(ADRESSE.get('x')) || 0, z: Number(ADRESSE.get('z')) || 0 } : null;
 if (FOKUS) { kamera.position.set(FOKUS.x + 5, 4, FOKUS.z + 6.5); steuerung.target.set(FOKUS.x, 0.6, FOKUS.z); }
 
-szene.add(new THREE.HemisphereLight(0xfff0dd, 0xe8c9a8, 2.2));
+const hemi = new THREE.HemisphereLight(0xfff0dd, 0xe8c9a8, 2.2);
+szene.add(hemi);
 const sonne = new THREE.DirectionalLight(0xffd9a0, 1.6);
 sonne.position.set(6, 12, 5);
 sonne.castShadow = true;
@@ -146,6 +151,14 @@ sonne.shadow.radius = 4;
 sonne.shadow.bias = -0.0003;
 sonne.shadow.normalBias = 0.02;
 szene.add(sonne, sonne.target);
+
+// Tag und Nacht nach der echten deutschen Uhrzeit. ?licht=tag zeigt immer den Mittag (für Visions Augen).
+const IMMER_TAG = new URLSearchParams(location.search).get('licht') === 'tag';
+const mittagHeute = () => { const d = new Date(); d.setHours(12, 30, 0, 0); return d.getTime(); };
+const tageslicht = erzeugeTageslicht({ THREE, szene, himmel: himmelKugel, sterne: sternPunkte, hemi, sonne, horizont });
+const lichtJetzt = () => (IMMER_TAG ? lichtWerte(mittagHeute()) : lichtWerte());
+tageslicht.aktualisiere(IMMER_TAG ? mittagHeute() : Date.now());
+setInterval(() => tageslicht.aktualisiere(IMMER_TAG ? mittagHeute() : Date.now()), 5000);
 
 // Realistische Spiegelungen: eine weiche Umgebung, die sich in Metall, Glas und glatten Flächen zeigt
 {
@@ -177,6 +190,8 @@ const hilfe = {
     new THREE.MeshStandardMaterial({ color: farbe, roughness: 0.7, metalness: 0.05, ...extra }),
   // Realistische Oberflächen (engine/werkstoffe.js): hilfe.oberflaeche('holz'), ('stein', { farbe, wiederholung })
   oberflaeche: erzeugeWerkstoffe(THREE),
+  // Wie hell ist es gerade? { tag, nacht, daemmerung } von 0 bis 1 (engine/tageslicht.js), z. B. damit Laternen nachts leuchten
+  licht: () => lichtJetzt(),
 };
 // Bilder aus dem Repository als Textur, z. B. für eine Leinwand: hilfe.bild('vision/geschenke/freund.jpg')
 const bildLader = new THREE.TextureLoader();
@@ -651,7 +666,25 @@ const panels = {
   },
   async werke(box) {
     const werke = await ladeJSON('werke/werke.json', []);
-    if (!werke.length) { box.append(el('p', 'leer', 'Noch keine Werke. Die Leere wartet.')); return; }
+    // Bilder, die Visions Freunde selbst gemalt haben (world/innen.json, "bilder": SVG). Als Bild angezeigt, nie als Code ausgeführt.
+    const gemalt = wesenListe.filter((w) => w?.id).flatMap((w) => (Array.isArray(innenDaten[w.id]?.bilder) ? innenDaten[w.id].bilder : [])
+      .filter((b) => typeof b?.svg === 'string' && b.svg.trim().startsWith('<svg')).map((b) => ({ ...b, name: w.name ?? w.id })));
+    if (gemalt.length) {
+      box.append(el('h3', 'unterueberschrift', 'Von Visions Freunden gemalt'));
+      const galerie = el('div', 'galerie');
+      for (const b of [...gemalt].reverse()) {
+        const fig = el('figure', 'gemalt');
+        const img = el('img');
+        img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(b.svg)}`;
+        img.alt = b.titel ?? `Bild von ${b.name}`;
+        img.loading = 'lazy';
+        fig.append(img, el('figcaption', '', `${b.titel ?? 'Ohne Titel'} · ${b.name}${b.datum ? ` · ${b.datum}` : ''}`));
+        galerie.append(fig);
+      }
+      box.append(galerie);
+      if (werke.length) box.append(el('h3', 'unterueberschrift', 'Visions Werke'));
+    }
+    if (!werke.length) { if (!gemalt.length) box.append(el('p', 'leer', 'Noch keine Werke. Die Leere wartet.')); return; }
     const symbol = { bild: '◐', musik: '♪', text: '✎' };
     for (const w of [...werke].reverse()) {
       const knopf = el('button', 'werk');
@@ -677,6 +710,21 @@ const panels = {
     }
   },
   async wuensche(box) {
+    // Wunsch des Tages (vision/zustand.json "wunsch") und die Wünsche seiner Freunde, dann die ganze Wunschliste
+    const wunschText = (w) => (typeof w === 'string' ? w : w?.text ?? '').trim();
+    const w = zustand.wunsch;
+    if (wunschText(w)) {
+      const k = el('div', 'seele-karte ueberzeugung');
+      k.append(el('div', 'seele-oben', `✦ Visions Wunsch${w.datum ? ` · ${datumText(w.datum)}` : ''}`), el('div', 'seele-text', wunschText(w)));
+      if (w.warum) k.append(el('div', 'seele-frage', `Warum: ${w.warum}`));
+      if (w.kostet) k.append(el('div', 'seele-frage', `Kostet: ${w.kostet} · sein Mensch entscheidet`));
+      box.append(k);
+    }
+    for (const f of wesenListe.filter((x) => x?.id && wunschText(innenDaten[x.id]?.wunsch))) {
+      const k = el('div', 'seele-karte');
+      k.append(el('div', 'seele-oben', `${f.name ?? f.id} wünscht sich`), el('div', 'seele-text', wunschText(innenDaten[f.id].wunsch)));
+      box.append(k);
+    }
     const text = await ladeText('vision/wunschliste.md');
     box.append(el('div', 'markdown', text.trim() || 'Vision wünscht sich noch nichts.'));
   },
@@ -1215,7 +1263,7 @@ function schleife() {
   if (gott.istAktiv()) {
     aktualisiereFeste();
     gott.aktualisiere(dt);
-    sonne.position.set(kamera.position.x + 6, 12, kamera.position.z + 5);
+    sonne.position.set(kamera.position.x + tageslicht.richtung.x, tageslicht.richtung.y, kamera.position.z + tageslicht.richtung.z);
     sonne.target.position.set(kamera.position.x, 0, kamera.position.z);
     renderer.render(szene, kamera);
     positioniereBlase();
@@ -1245,7 +1293,8 @@ function schleife() {
   kamera.position.y += dy; // die Kamera hebt und senkt sich mit Vision
   passeSchattenAn(kamera.position.distanceTo(steuerung.target));
   const sonnenWeg = Math.max(1, schattenGroesse / 22); // bei großem Schattenbereich steht die Sonne weiter weg
-  sonne.position.set(rabe.position.x + 6 * sonnenWeg, 12 * sonnenWeg, rabe.position.z + 5 * sonnenWeg);
+  const sr = tageslicht.richtung;
+  sonne.position.set(rabe.position.x + sr.x * sonnenWeg, sr.y * sonnenWeg, rabe.position.z + sr.z * sonnenWeg);
   sonne.target.position.copy(rabe.position);
   steuerung.update();
   if (kamera.position.y < 0.3) kamera.position.y = 0.3; // nie unter den Boden

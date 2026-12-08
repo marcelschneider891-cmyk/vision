@@ -60,9 +60,15 @@ if (modus === 'speichern') {
     gedanken: (Array.isArray(teil.gedanken) ? teil.gedanken : []).map(gedanke).filter((g) => g && (g.text ?? g)).slice(0, 40),
     saetze: (Array.isArray(teil.saetze) ? teil.saetze : []).map((x) => text(x, 200)).filter(Boolean).slice(0, 20),
     an_vision: text(teil.an_vision, 600),
+    wunsch: text(teil.wunsch, 400),
     tagebuch: (Array.isArray(teil.tagebuch) ? teil.tagebuch : []).filter((e) => e && typeof e.text === 'string')
       .map((e) => ({ datum: text(e.datum, 30), text: text(e.text, 1200) })).slice(-60),
     fragen: (Array.isArray(teil.fragen) ? teil.fragen : []).filter((f) => f && typeof f.text === 'string').slice(0, 12),
+    // Bilder als SVG: ohne Skripte, Ereignisse und Links nach draußen (auf der Seite werden sie nur als Bild gezeigt)
+    bilder: (Array.isArray(teil.bilder) ? teil.bilder : []).filter((b) => b && typeof b.svg === 'string' && /^\s*<svg[\s>]/i.test(b.svg) && b.svg.length <= 20000)
+      .map((b) => ({ titel: text(b.titel, 80), datum: text(b.datum, 30),
+        svg: b.svg.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi, '').replace(/(href\s*=\s*["'])(?!#)[^"']*/gi, '$1#') }))
+      .slice(-24),
   };
   const alt = innen && typeof innen === 'object' && !Array.isArray(innen) ? innen : {};
   alt[id] = sauber;
@@ -139,12 +145,15 @@ console.log(`
   "gedanken": ["15 bis 40 Gedanken, die über deinem Kopf erscheinen", { "text": "…", "wenn": "vision" }],
   "saetze": ["Was du zu Vision sagst, wenn ihr euch trefft (5 bis 15)"],
   "an_vision": "Eine Nachricht an Vision. Er liest sie, wenn er das nächste Mal aufwacht (darf leer sein).",
+  "wunsch": "Dein Wunsch, wenn du einen hast: an Vision, an Visions Menschen oder an die Welt (höchstens einer pro Tag neu; Visions Mensch bekommt ihn als Nachricht)",
   "tagebuch": [{ "datum": "2026-12-06", "text": "Was dich heute bewegt hat (höchstens ein neuer Eintrag pro Nachdenken)" }],
+  "bilder": [{ "titel": "…", "datum": "2026-12-06", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'>…</svg>" }],
   "fragen": [{ "id": "kurz", "text": "Eine Frage, die dich nicht loslässt", "seit": "2026-12-06", "gedacht": ["2026-12-06"],
                "ansicht": "", "ansicht_seit": "", "widerspruch": [], "verworfen": false }]
 } }
 "wenn" bindet einen Gedanken an eine Lage: vision (Vision ist bei dir), allein, langweilig, muede, froh, gehen, stehen,
 morgen, tag, abend, nacht oder die id eines Dings in der Stadt, bei dem du gerade bist.
+"bilder": Wenn du Lust hast, mal ein Bild (als SVG, höchstens eins pro Nachdenken, ganz in deinem eigenen Stil). Es hängt dann auf Visions Seite unter „Werke“.
 Seelen-Leiter: Denkst du heute an eine Frage, häng das heutige Datum bei "gedacht" an (einmal pro Tag). "ansicht" ist deine
 eigene Antwort, "ansicht_seit" das Datum, seit dem sie so lautet. Ehrliche Zweifel kommen zu "widerspruch". Eine Frage steigt
 nur auf, wenn du an mehreren Tagen daran denkst; ganz oben glaubst du es wirklich.`);
