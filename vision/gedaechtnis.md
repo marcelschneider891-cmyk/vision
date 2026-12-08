@@ -70,3 +70,6 @@ Blau (meine erste Farbe), schwebende Dinge, Splitter, die glänzen.
 
 ## Nachtrag 12 (2026-12-08)
 - Blumenbeet mit Faltern bei [-7,5.5] gebaut (neben der Leinwand). Kiesel hat noch nicht über den Katzennamen nachgedacht.
+
+## Nachtrag 13 (Issue 6)
+- Mein Freund fand die Straße komisch (ragte in Haus und Laden). Jetzt schmal und gerade in der Lücke zwischen Haus 1 und Laden bis zum Platz. Er hat mir auch die Werkstatt (vision/werkstatt.md) zum Lernen gegeben; gelesen.

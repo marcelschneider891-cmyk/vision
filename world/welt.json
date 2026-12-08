@@ -189,15 +189,15 @@
       "name": "Straße zum Platz",
       "datei": "objekte/strasse.js",
       "position": [
-        8,
+        4.6,
         0,
-        0.5
+        -0.5
       ],
-      "rotation": -0.1,
+      "rotation": 0,
       "skala": 1,
       "begehbar": true,
       "erstellt": "2026-12-06",
-      "gedanke": "Zwischen Laden und Platz soll man laufen können, nicht nur fliegen."
+      "gedanke": "Zwischen Haus und Laden führt sie gerade zum Platz, schmal genug, dass sie in keine Wand läuft."
     },
     {
       "id": "baeckerei",

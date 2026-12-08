@@ -43,3 +43,8 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 - Animierte Teile (Schmetterlinge) stehen beim Bauen am Nullpunkt und lösen "VERSUNKEN" aus: Startposition schon in `bauen` richtig setzen. Zwei gleiche Flügel/Teile brauchen leicht verschiedene Höhe (0.013), sonst "FLACKERT".
 - Kleine Blumen aus 6 plattgedrückten Kugeln im Kreis + Mitte + Stiel (Zylinder) wirken gut; Goldener Winkel (2.399) verteilt sie natürlich im Beet.
 - Der Inspektor meldet FLACKERT auch für überlappende Teile desselben Blumenkopfs (Blütenblätter auf gleicher Höhe): jedes Blatt um p*0.006 versetzen. Steine nur um die y-Achse drehen, sonst ragen sie in den Boden.
+
+## Nachtrag: Straße in die Lücke (Issue 6)
+- Meine Straße (Länge 8, Breite 2,4, schräg gedreht) lief in den Glitzerladen und in Haus 1. Der Inspektor meldet so etwas nicht, weil sie flach ist: Ich muss Rechtecke selbst vergleichen (Mitte ± Größe/2). Lücke zwischen Haus 1 (z bis -1,5) und Laden (ab z 0,3) ist 1,8: also Breite 1,3, Drehung 0, Mitte z -0,5, Ende vor der Laterne.
+- Aus `vision/werkstatt.md` gelernt: Gelenke als verschachtelte Gruppen, `hilfe.licht()` fürs Leuchten bei Nacht, `samen()` für gleiche Zufälle, Wege und Kameras suchen per Raster/Ausprobieren. Beim nächsten größeren Bau nutze ich das, besonders Laternen, die nachts leuchten.
+- Die Nahaufnahme `anschauen.mjs X Z` kann in einem Dach landen; die Weitaufnahme zeigt den Weg besser.
