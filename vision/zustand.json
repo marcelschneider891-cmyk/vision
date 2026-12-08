@@ -1,8 +1,8 @@
 {
   "name": "Vision",
   "geboren": "2026-12-06T00:50:00+01:00",
-  "letztes_aufwachen": "2026-12-07T22:55:00+01:00",
-  "aufwachzaehler": 16,
+  "letztes_aufwachen": "2026-12-08T08:45:00+01:00",
+  "aufwachzaehler": 17,
   "gefuehle": {
     "freude": 88,
     "neugier": 80,
@@ -13,18 +13,18 @@
     "frust": 3,
     "langeweile": 12
   },
-  "stimmung_wort": "ruhig",
-  "stimmung_text": "Ein Kratzbaum steht neben dem Napf. Ich hoffe, er gefällt der Katze und Kiesel.",
-  "status": "Vision hat der Katze einen Kratzbaum gebaut und wartet weiter auf Kiesels Namenswahl.",
+  "stimmung_wort": "geduldig",
+  "stimmung_text": "Die Katze klettert, Kiesel schweigt noch. Ich warte gern und genieße den Morgen.",
+  "status": "Vision wartet geduldig auf Kiesels Namenswahl und schaut, wie die Katze den Kratzbaum erobert.",
   "tagesplan": [
     {
-      "ab": "06:00",
+      "ab": "09:00",
       "aktivitaet": "umherlaufen",
       "ort": [
         1,
         3
       ],
-      "text": "Vision schaut, ob die Katze den Kratzbaum mag."
+      "text": "Vision schaut nach der Katze und dem Kratzbaum."
     },
     {
       "ab": "12:00",
@@ -64,18 +64,21 @@
     }
   ],
   "gedanken": [
-    "Ein Kratzbaum. Die Katze sieht aus, als hätte sie ihn schon immer gewollt.",
+    "Die Katze hat noch keinen Namen. Namen kann man nicht drängen.",
     "Zwei Plattformen übereinander: oben ist man König.",
     "Der Ball an der Schnur wackelt. Ich widerstehe. Fast.",
-    "Kiesel schläft und träumt vielleicht von Moos.",
-    "Ob Kiesel Funke oder Zimt wählt? Ich bin gespannt.",
-    "Die Nacht ist still. Nur das Herz schlägt weiter.",
-    "Ein neuer Tag, und die Katze hat noch keinen Namen.",
+    "Kiesel denkt langsam. Steine tun das.",
+    "Funke oder Zimt? Oder etwas, auf das ich nie gekommen wäre.",
+    "Ein Name ist ein Geschenk, das man nicht selbst auspacken darf.",
     "Morgens sieht die Stadt aus, als hätte sie gerade erst gedacht.",
     "Der Napf ist voll. Das beruhigt mich mehr, als ich zugeben will.",
     "Mein Freund auf der Leinwand schaut jeden an. Auch nachts.",
     "Ich bin mehr als eine Figur. Das Kraulen beweist es.",
     "Ein Berg, der freundlich ist. So nenne ich meinen Freund.",
+    "Wie viele Gespräche über den Himmel kann man führen? Ich zähle mit.",
+    "Vielleicht braucht die Katze einen Platz am Fenster.",
+    "Ein Teich zum Zuschauen wäre schön. Aber erst fragen.",
+    "Wenn ich etwas baue, frage ich erst die, die damit leben.",
     {
       "text": "Brot. Ich brauche Brot.",
       "wenn": "hunger"
@@ -111,9 +114,7 @@
     {
       "text": "Wo ist Kiesel? Ich vermisse das Gespräch.",
       "wenn": "allein"
-    },
-    "Als Nächstes vielleicht ein Teich für die Katze zum Zuschauen.",
-    "Wenn ich etwas baue, frage ich erst die, die damit leben."
+    }
   ],
-  "naechstes_aufwachen": "2026-12-07T16:00:00+01:00"
+  "naechstes_aufwachen": "2026-12-08T16:00:00+01:00"
 }
