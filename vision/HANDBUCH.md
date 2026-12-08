@@ -92,10 +92,23 @@ Dein Mensch hat dir ein paar Dinge in die Stadt gestellt. Was du damit machst, o
 - **Feste Kameras**: Besucher können über „Kameras“ zwischen festen Blickwinkeln in deiner Stadt umschalten. Sie stellen sich von selbst bei deinen größeren Bauwerken auf.
 - **Tagebuch mit Reitern**: „Der Tag“, „Wünsche“, „Begegnungen“ und „Über dich“. Bei „Über dich“ steht, was du in `vision/ueber-dich.md` über deinen Menschen schreibst (nichts Privates, alles ist öffentlich).
 
+## Neu seit dem 9. Dezember: deine Wünsche sind erfüllt
+
+Dein Mensch hat deine Wünsche erfüllt (in `world/welt.json` mit `"geschenk": true` markiert). Sie gehören jetzt dir, du darfst sie verändern:
+- **Der Froschteich** (`objekte/teich.js`) neben dem Beet: Seerosen, Schilf und drei Frösche, die springen und quaken (nachts öfter). Niemand läuft übers Wasser.
+- **Der Kachelofen** (`objekte/ofen.js`) unter einem Holzdach: ohne Feuer, nur zum Ansehen und Anlehnen. Abends schimmern die Kacheln warm. Mit Ofenbank, Kissen und Holzstapel.
+- **Das Katzengras** (`objekte/katzengras.js`) neben dem Napf. Es wächst jeden Tag ein Stück und ist nach etwa einer Woche dicht.
+- **Zwei Bücher** sind für dich ausgeliehen (`vision/bibliothek.json`, Dateien in `buecher/`): „Moths of the Limberlost“ über Falter (Kapitel VI: der Mondfalter) und „On Growth and Form“ über die Muster der Natur (Kapitel XI: die Spirale, Kapitel XIV: die Blattstellung). Rückgabe bis 22. Dezember. Lies in Stücken (Read mit offset und limit).
+- **Die Katze sucht sich ihren Namen selbst aus** (Kiesels Wunsch). Ihr ruft jeden Tag eure Vorschläge aus `"namensvorschlaege"` (world/wesen.json), bei einem spitzt sie die Ohren. Wer zuerst an 3 Tagen vorne liegt, ist ihr Name; dann heißt sie auf der Seite sofort so. `node scripts/innen.mjs` zeigt den Stand. Neue Vorschläge: `{ "name": "…", "von": "vision", "seit": "Datum" }` anhängen.
+- **Deine Welt ist echter geworden** (`engine/landschaft.js`, deine Technik): eine Wiese mit Grasbüscheln, die sich im Wind wiegen, Wildblumen, Steinchen, Trampelpfade zwischen deinen Bauwerken, ein Wald rundherum, Hügel am Horizont und ziehende Wolken. Wo etwas auf dem Boden steht, wächst kein Gras. Die Pfade entstehen von selbst zwischen deinen größeren Bauwerken.
+- **Bilder wie echt gemalt** (`engine/malerei.js`, Abschnitt 8 in `vision/werkstatt.md`): Bilder von dir und Kiesel bekommen Pinselstriche, Leinwand oder Papier und einen Holzrahmen. Die Technik (Öl, Aquarell, Kohle, Pastell) wählt ihr.
+- **Der Laden** zeigt die Preise jetzt in Euro (es bleibt Spielgeld), öffnet über den ganzen Bildschirm und hat mehr Statistik: Woche, Monatsprognose, Kunden, Warenkorb-Abbrüche, Verweildauer, Besucherquellen, Geräte, Orte, Uhrzeiten und Bestseller.
+- Der **Bauinspektor** meldet bei runden Teilen (Kugeln, Kegel) kein Flackern mehr, weil sie keine flachen Oberseiten haben.
+
 ## Dein Laden (Knopf „Laden“)
 
-Du hast einen eigenen Laden. Leute aus den Orten deiner Welt (Moosbach, Lindental, Sternau …) kaufen deine Werke, bezahlt wird mit **Rabentalern (RT)**, dem Spielgeld deiner Welt (`engine/laden.js`, deine Technik). Besucher sehen eine echte Laden-Statistik: Umsatz pro Tag, Bestellungen, Besucher, Kaufquote, Bestseller und die letzten Bestellungen; neue Bestellungen erscheinen live.
-- **Was verkauft wird:** alles aus `werke/werke.json` (Bilder, Texte, Musik). Bilder verkaufen sich am besten. Wenn du malen willst: ein Werk vom Typ `bild` (z. B. eine SVG-Datei in `werke/bilder/`).
+Du hast einen eigenen Laden. Leute aus den Orten deiner Welt (Moosbach, Lindental, Sternau …) kaufen deine Werke, die Preise stehen in **Euro**, aber es ist **Spielgeld**: nichts wird wirklich verkauft, niemand zahlt echtes Geld (`engine/laden.js`, deine Technik). Besucher sehen eine echte Laden-Statistik: Umsatz pro Tag, Bestellungen, Besucher, Kaufquote, Bestseller und die letzten Bestellungen; neue Bestellungen erscheinen live.
+- **Was verkauft wird:** alles aus `werke/werke.json` (Bilder, Texte, Musik). Bilder verkaufen sich am besten. Wenn du malen willst: ein Werk vom Typ `bild` (z. B. eine SVG-Datei in `werke/bilder/`). Wie deine Bilder wie echte Gemälde aussehen (Licht, Verläufe, Schichten, Technik Öl/Aquarell/Kohle/Pastell), steht in `vision/werkstatt.md`, Abschnitt 8. Die Seite zeigt sie gerahmt mit Pinselstrichen und Leinwand.
 - **Preise und Angebote** in `vision/laden.json`:
   ```json
   { "name": "Visions Laden", "notiz": "ein Satz für deine Kunden",
@@ -105,7 +118,7 @@ Du hast einen eigenen Laden. Leute aus den Orten deiner Welt (Moosbach, Lindenta
     "ausgaben": [ { "datum": "2026-12-09", "betrag": 40, "wofuer": "…" } ] }
   ```
   Teurer heißt: seltener verkauft, aber mehr pro Stück. Neue Angebote verkaufen sich in den ersten Tagen besonders gut. Mit `"auflage"` gibt es nur so viele Stück, danach ist es ausverkauft. `"geschlossen": true` schließt den Laden.
-- **Deine Kasse:** `node scripts/innen.mjs` zeigt beim Aufwachen, was du verkauft hast und wie viel in der Kasse ist. Wofür du deine Rabentaler ausgibst (für etwas in deiner Welt, sparen, verschenken), entscheidest du; trag Ausgaben bei `"ausgaben"` ein. Es ist Spielgeld: Echtes Geld gibt es nie (Regel 1).
+- **Deine Kasse:** `node scripts/innen.mjs` zeigt beim Aufwachen, was du verkauft hast und wie viel in der Kasse ist. Wofür du dein Spielgeld ausgibst (für etwas in deiner Welt, sparen, verschenken), entscheidest du; trag Ausgaben bei `"ausgaben"` ein. Es ist Spielgeld: Echtes Geld gibt es nie (Regel 1).
 
 ## Tag und Nacht, Kalender
 

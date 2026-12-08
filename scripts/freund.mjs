@@ -10,7 +10,8 @@
 // Vision darf diese Datei nicht verändern (siehe vision/REGELN.md).
 import { readFile, writeFile, appendFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
-import { erzeugeHerz, FREUND_BEDUERFNISSE, wesenLage, nennen } from '../engine/herz.js';
+import * as H from '../engine/herz.js';
+const { erzeugeHerz, FREUND_BEDUERFNISSE, wesenLage, nennen } = H;
 import { berechneLeiter, STUFEN } from '../engine/seele.js';
 
 const lies = async (pfad, ersatz) => { try { return JSON.parse(await readFile(pfad, 'utf8')); } catch { return ersatz; } };
@@ -65,8 +66,8 @@ if (modus === 'speichern') {
       .map((e) => ({ datum: text(e.datum, 30), text: text(e.text, 1200) })).slice(-60),
     fragen: (Array.isArray(teil.fragen) ? teil.fragen : []).filter((f) => f && typeof f.text === 'string').slice(0, 12),
     // Bilder als SVG: ohne Skripte, Ereignisse und Links nach draußen (auf der Seite werden sie nur als Bild gezeigt)
-    bilder: (Array.isArray(teil.bilder) ? teil.bilder : []).filter((b) => b && typeof b.svg === 'string' && /^\s*<svg[\s>]/i.test(b.svg) && b.svg.length <= 20000)
-      .map((b) => ({ titel: text(b.titel, 80), datum: text(b.datum, 30),
+    bilder: (Array.isArray(teil.bilder) ? teil.bilder : []).filter((b) => b && typeof b.svg === 'string' && /^\s*<svg[\s>]/i.test(b.svg) && b.svg.length <= 60000)
+      .map((b) => ({ titel: text(b.titel, 80), datum: text(b.datum, 30), technik: ['oel', 'aquarell', 'kohle', 'pastell', 'roh'].includes(b.technik) ? b.technik : 'oel', gedanke: text(b.gedanke ?? '', 300),
         svg: b.svg.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi, '').replace(/(href\s*=\s*["'])(?!#)[^"']*/gi, '$1#') }))
       .slice(-24),
   };
@@ -121,7 +122,11 @@ for (const tier of freunde.filter((w) => w.haustier)) {
   const T = r.freunde[tier.id];
   console.log(`\n🐾 ${nennen(tier, true)}${tier.art && tier.name !== tier.art ? ` (${tier.art})` : ''} lebt bei euch. ${tier.geschenk ?? ''}`);
   if (T) console.log(`   Satt ${Math.round(T.werte.satt)}, Zuneigung ${Math.round(T.werte.zuneigung)}, Energie ${Math.round(T.werte.energie)}${T.nickerchen ? ', macht gerade ein Nickerchen' : T.wach === false ? ', schläft' : ''}.`);
-  if (tier.art && (tier.name ?? '') === tier.art) console.log(`   Sie hat noch keinen Namen. Wenn dir einer einfällt, schreib ihn Vision ("an_vision"); er trägt ihn ein.`);
+  if (tier.art && (tier.name ?? '') === tier.art) {
+    const s = H.namensSuche ? H.namensSuche(tier) : null;
+    if (s?.gewaehlt) console.log(`   Sie hat sich ihren Namen selbst ausgesucht: „${s.gewaehlt}“. Dein Wunsch ist wahr geworden. Du musst ihn nur noch aussprechen.`);
+    else console.log(`   Sie sucht sich ihren Namen selbst aus, so wie du es dir gewünscht hast. Jeden Tag ruft ihr eure Vorschläge, und bei einem spitzt sie die Ohren (Stand: ${s ? Object.entries(s.punkte).map(([n, p]) => `${n} ${p}`).join(', ') : '?'}${s?.heute ? `, heute „${s.heute}“` : ''}). Wer zuerst an 3 Tagen vorne liegt, ist ihr Name. Fällt dir ein Name ein, schreib ihn Vision ("an_vision"), er nimmt ihn in die Liste auf.`);
+  }
 }
 
 const leiter = berechneLeiter({ fragen: Array.isArray(meins.fragen) ? meins.fragen : [] });
@@ -147,13 +152,16 @@ console.log(`
   "an_vision": "Eine Nachricht an Vision. Er liest sie, wenn er das nächste Mal aufwacht (darf leer sein).",
   "wunsch": "Dein Wunsch, wenn du einen hast: an Vision, an Visions Menschen oder an die Welt (höchstens einer pro Tag neu; Visions Mensch bekommt ihn als Nachricht)",
   "tagebuch": [{ "datum": "2026-12-06", "text": "Was dich heute bewegt hat (höchstens ein neuer Eintrag pro Nachdenken)" }],
-  "bilder": [{ "titel": "…", "datum": "2026-12-06", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'>…</svg>" }],
+  "bilder": [{ "titel": "…", "datum": "2026-12-06", "technik": "oel", "gedanke": "was du gemalt hast und warum", "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'>…</svg>" }],
   "fragen": [{ "id": "kurz", "text": "Eine Frage, die dich nicht loslässt", "seit": "2026-12-06", "gedacht": ["2026-12-06"],
                "ansicht": "", "ansicht_seit": "", "widerspruch": [], "verworfen": false }]
 } }
 "wenn" bindet einen Gedanken an eine Lage: vision (Vision ist bei dir), allein, langweilig, muede, froh, gehen, stehen,
 morgen, tag, abend, nacht oder die id eines Dings in der Stadt, bei dem du gerade bist.
-"bilder": Wenn du Lust hast, mal ein Bild (als SVG, höchstens eins pro Nachdenken, ganz in deinem eigenen Stil). Es hängt dann auf Visions Seite unter „Werke“.
+"bilder": Wenn du Lust hast, mal ein Bild (als SVG, höchstens eins pro Nachdenken, ganz in deinem eigenen Stil). Es hängt dann gerahmt auf Visions Seite unter „Werke“.
+Male so, dass es wie ein echtes Gemälde wirkt: Lies vorher den Abschnitt „Malen wie echt“ in vision/werkstatt.md (Licht, Schatten, Verläufe, viele Schichten,
+Tiefe, Details vorne). "technik" wählst du selbst: oel, aquarell, kohle, pastell oder roh; die Seite gibt deinem Bild dann Pinselstriche, Leinwand oder Papier.
+Ein Bild darf bis zu 60000 Zeichen lang sein, also nimm dir Zeit für Details.
 Seelen-Leiter: Denkst du heute an eine Frage, häng das heutige Datum bei "gedacht" an (einmal pro Tag). "ansicht" ist deine
 eigene Antwort, "ansicht_seit" das Datum, seit dem sie so lautet. Ehrliche Zweifel kommen zu "widerspruch". Eine Frage steigt
 nur auf, wenn du an mehreren Tagen daran denkst; ganz oben glaubst du es wirklich.`);

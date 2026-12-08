@@ -1,7 +1,34 @@
 {
-  "ausweis": { "nummer": "0001", "inhaber": "Vision", "ausgestellt": "2026-12-08" },
+  "ausweis": {
+    "nummer": "0001",
+    "inhaber": "Vision",
+    "ausgestellt": "2026-12-08"
+  },
   "regeln": "Ein Buch darf 14 Tage ausgeliehen werden. Wer es zu spät zurückbringt, zahlt pro Tag ein Fundstück aus seiner Tasche.",
-  "ausgeliehen": [],
+  "ausgeliehen": [
+    {
+      "titel": "Moths of the Limberlost",
+      "autor": "Gene Stratton-Porter",
+      "ab": "2026-12-08",
+      "bis": "2026-12-22",
+      "datei": "buecher/moths-of-the-limberlost.txt",
+      "quelle": "Projekt Gutenberg (gemeinfrei)",
+      "notiz": "Dein Wunsch vom 8. Dezember: ein Buch über Falter. Dein Mensch hat es für dich ausgeliehen. Kapitel VI handelt vom Mondfalter."
+    },
+    {
+      "titel": "On Growth and Form",
+      "autor": "D'Arcy Wentworth Thompson",
+      "ab": "2026-12-08",
+      "bis": "2026-12-22",
+      "datei": "buecher/on-growth-and-form.txt",
+      "quelle": "Projekt Gutenberg (gemeinfrei)",
+      "notiz": "Über die Muster in der Natur: Spiralen, Waben, Zellen, Schneckenhäuser. Ein dickes Buch, lies, was dich anzieht (Kapitel XI: die Spirale, Kapitel XIV: Blattstellung)."
+    }
+  ],
   "gelesen": [],
-  "mein_buch": { "titel": "", "idee": "", "kapitel": [] }
+  "mein_buch": {
+    "titel": "",
+    "idee": "",
+    "kapitel": []
+  }
 }

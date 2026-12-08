@@ -1,5 +1,5 @@
 // Visions Laden: Er bietet seine Werke an (Bilder, Texte, Musik, eigene Angebote), und Leute aus seiner Welt kaufen sie.
-// Bezahlt wird mit Rabentalern, dem Spielgeld seiner Welt. Die Käufer sind ausgedacht.
+// Angezeigt in Euro, aber alles ist Spielgeld: nichts wird wirklich verkauft, die Käufer sind ausgedacht.
 // Alles hängt nur von seinen Dateien und der Uhrzeit ab (gleicher Zufall auf allen Geräten), darum sehen alle Besucher
 // dieselben Zahlen, und scripts/innen.mjs kann Vision beim Aufwachen erzählen, was er verkauft hat.
 // Diese Datei benutzt weder Three.js noch die Webseite, damit sie auch in Node läuft.
@@ -16,7 +16,7 @@ function zufallsQuelle(start) {
 }
 const STUNDE_FMT = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', hourCycle: 'h23', weekday: 'short' });
 
-export const WAEHRUNG = { name: 'Rabentaler', kurz: 'RT' };
+export const WAEHRUNG = { name: 'Euro', kurz: '€', spielgeld: true };
 export const betrag = (x) => `${(Math.round(x * 100) / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${WAEHRUNG.kurz}`;
 
 const VORNAMEN = ['Lena', 'Jonas', 'Mia', 'Paul', 'Emma', 'Ben', 'Hanna', 'Elias', 'Lea', 'Noah', 'Clara', 'Finn', 'Ida', 'Leon', 'Frieda', 'Theo', 'Marie', 'Oskar', 'Greta', 'Karl', 'Nele', 'Anton', 'Lotte', 'Emil', 'Mila', 'Jakob', 'Ronja', 'Moritz', 'Zoe', 'Henri'];
@@ -113,12 +113,16 @@ export function ladenBericht(laden = {}, werke = [], jetzt = Date.now(), tage = 
   const tagFmt = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' });
   const alle = [];
   const verkauftJe = new Map();
+  // gestern bis zur selben Uhrzeit (zum fairen Vergleich, wie in echten Shop-Statistiken)
+  const vorTag = jetzt - 24 * STUNDE, vorTagName = tagFmt.format(new Date(vorTag));
+  const gesternBisJetzt = { umsatz: 0, bestellungen: 0, besucher: 0 };
   for (let h = Math.min(vonH, startH); h <= jetzt; h += STUNDE) {
     const { besucher, verkaeufe } = ladenStunde(laden, angebote, h);
     const tag = tagFmt.format(new Date(h));
     const t = proTag.get(tag) ?? { tag, umsatz: 0, bestellungen: 0, besucher: 0 };
     const anteil = h + STUNDE > jetzt ? (jetzt - h) / STUNDE : 1; // laufende Stunde nur anteilig
     t.besucher += Math.round(besucher * anteil);
+    if (tag === vorTagName && h < vorTag) gesternBisJetzt.besucher += Math.round(besucher * Math.min(1, (vorTag - h) / STUNDE));
     for (const v of verkaeufe) {
       if (v.zeit > jetzt) continue;
       const a = angebote.find((x) => x.id === v.angebot);
@@ -126,6 +130,7 @@ export function ladenBericht(laden = {}, werke = [], jetzt = Date.now(), tage = 
       if (a?.auflage && schon >= a.auflage) continue; // ausverkauft
       verkauftJe.set(v.angebot, schon + 1);
       t.umsatz += v.preis; t.bestellungen++;
+      if (tag === vorTagName && v.zeit <= vorTag) { gesternBisJetzt.umsatz += v.preis; gesternBisJetzt.bestellungen++; }
       alle.push(v);
     }
     proTag.set(tag, t);
@@ -144,7 +149,40 @@ export function ladenBericht(laden = {}, werke = [], jetzt = Date.now(), tage = 
   const stundenBesucher = ladenStunde(laden, angebote, jetztH).besucher;
   // wer gerade im Laden stöbert (wechselt alle zwei Minuten), mindestens einer, solange in dieser Stunde jemand kommt
   const geradeDa = stundenBesucher ? Math.max(1, Math.round(stundenBesucher / 4 * (0.6 + zufallsQuelle(samen(`da|${Math.floor(jetzt / 120000)}`))() * 0.8))) : 0;
+  // Weitere Statistiken (alles aus denselben ausgewürfelten Verkäufen, also auf allen Geräten gleich)
+  const fensterStart = tageListe.length ? new Date(`${tageListe[0].tag}T00:00:00+01:00`).getTime() : 0;
+  const imFenster = alle.filter((v) => v.zeit >= fensterStart);
+  const stdFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', hour: '2-digit', hourCycle: 'h23' });
+  const proStunde = Array.from({ length: 24 }, () => 0);
+  for (const v of imFenster) proStunde[Number(stdFmt.format(new Date(v.zeit)))]++;
+  const zaehle = (liste, f) => { const m = new Map(); for (const v of liste) { const k = f(v); const e = m.get(k) ?? { name: k, anzahl: 0, umsatz: 0 }; e.anzahl++; e.umsatz += v.preis; m.set(k, e); } return [...m.values()].sort((a, c) => c.umsatz - a.umsatz); };
+  const orte = zaehle(imFenster, (v) => v.ort);
+  const typen = zaehle(imFenster, (v) => v.typ ?? 'bild');
+  const kunden = zaehle(alle, (v) => `${v.kunde} aus ${v.ort}`);
+  const stammkunden = kunden.filter((k) => k.anzahl > 1);
+  const sieben = (vonTag, bisTag) => tageListe.slice(vonTag, bisTag).reduce((s, t) => ({ umsatz: s.umsatz + t.umsatz, bestellungen: s.bestellungen + t.bestellungen, besucher: s.besucher + t.besucher }), { umsatz: 0, bestellungen: 0, besucher: 0 });
+  const woche = sieben(-7), vorwoche = sieben(-14, -7);
+  // Woher kommen die Besucher? (fester Anteil pro Tag, leicht schwankend)
+  const zq = zufallsQuelle(samen(`quellen|${heute.tag ?? ''}`));
+  const quellenRoh = [['Direkt', 0.34], ['Suche', 0.27], ['Empfehlungen', 0.16], ['Rabenpost (Newsletter)', 0.12], ['Soziale Netzwerke', 0.11]].map(([n, a]) => [n, a * (0.8 + zq() * 0.4)]);
+  const qs = quellenRoh.reduce((s, [, a]) => s + a, 0);
+  const quellen = quellenRoh.map(([name, a]) => ({ name, anteil: a / qs, besucher: Math.round(besucher * a / qs) }));
+  const geraete = (() => { const h = 0.58 + zq() * 0.08, t = 0.06 + zq() * 0.03; return [{ name: 'Handy', anteil: h }, { name: 'Computer', anteil: 1 - h - t }, { name: 'Tablet', anteil: t }]; })();
+  const koerbe = Math.round(bestellungen * (2.4 + zq() * 0.5));
+  const verweil = 95 + Math.round(zq() * 110); // Sekunden
+  // Prognose für den laufenden Monat (aus dem Schnitt der letzten 7 Tage)
+  const monatFmt = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit' });
+  const monat = monatFmt.format(new Date(jetzt));
+  const monatBisher = alleTage.filter((t) => t.tag.startsWith(monat)).reduce((s, t) => s + t.umsatz, 0);
+  const [jj, mm] = monat.split('-').map(Number);
+  const tageImMonat = new Date(Date.UTC(jj, mm, 0)).getUTCDate();
+  const heuteNr = Number(String(heute.tag ?? '').slice(8, 10)) || 1;
+  const schnitt = woche.umsatz / Math.max(1, Math.min(7, tageListe.length));
+  const prognose = monatBisher + schnitt * Math.max(0, tageImMonat - heuteNr);
   return {
+    gesternBisJetzt, proStunde, orte, typen, kunden: kunden.length, stammkunden: stammkunden.length, stammAnteil: kunden.length ? stammkunden.length / kunden.length : 0,
+    topKunden: stammkunden.slice(0, 5), woche, vorwoche, quellen, geraete, koerbe, abbruch: koerbe ? 1 - bestellungen / koerbe : 0, verweil,
+    monatBisher, prognose, stueck: alle.length,
     angebote: bestseller, tage: tageListe, heute, gestern, umsatz, bestellungen, besucher,
     quote: besucher ? bestellungen / besucher : 0, korb: bestellungen ? umsatz / bestellungen : 0,
     letzte: alle.slice(-25).reverse(), gesamt, kasse: gesamt - ausgaben, ausgaben, geradeDa, eroeffnet,

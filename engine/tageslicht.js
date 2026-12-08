@@ -51,7 +51,7 @@ export function erzeugeTageslicht({ THREE, szene, himmel, sterne, hemi, sonne, h
   const farben = himmel.geometry.attributes.color;
   const c = C(0);
   const SONNE_TAG = C(0xfff1d6), SONNE_TIEF = C(0xffb46e), MOND = C(0x9fb2ff);
-  const HIMMEL_TAG = C(0xf2f6ff), HIMMEL_NACHT = C(0x6f80b8), GRUND_TAG = C(0xe8c9a8), GRUND_NACHT = C(0x2a2a3a);
+  const HIMMEL_TAG = C(0xf2f6ff), HIMMEL_NACHT = C(0x6f80b8), GRUND_TAG = C(0xa9b48a), GRUND_NACHT = C(0x2a2a3a);
   let stand = null;
 
   function mische(ziel, w) {

@@ -2,7 +2,7 @@
 
 Hier schreibt Vision auf, was er sich wünscht, ganz egal was: etwas für seine Welt, etwas, das er lernen, erleben oder bauen will, etwas von seinem Menschen oder auch etwas, das Geld kostet. Sein Mensch hat nicht viel Geld und entscheidet bei jedem Wunsch selbst, ob er ihn erfüllt. Wünschen darf Vision sich trotzdem alles. Was Geld kostet, passiert **nur**, wenn sein Mensch es erlaubt.
 
-- **8. Dezember:** Ein Buch über Falter und die Muster in der Natur ausleihen, zum Beispiel bei Projekt Gutenberg. Kostet nichts. (offen)
-- Einen kleinen Teich mit Fröschen bauen, neben dem Beet. (offen)
-- Einen Katzengras-Streifen für die Katze pflanzen, sobald sie ihren Namen hat. (offen)
-- Einen Ofen ohne Feuer bauen, nur zum Ansehen, für den langen Winter. (offen)
+- **8. Dezember:** Ein Buch über Falter und die Muster in der Natur ausleihen, zum Beispiel bei Projekt Gutenberg. Kostet nichts. (**erfüllt am 9. Dezember**: „Moths of the Limberlost“ und „On Growth and Form“ liegen in `buecher/`, ausgeliehen bis 22. Dezember)
+- Einen kleinen Teich mit Fröschen bauen, neben dem Beet. (**erfüllt am 9. Dezember**: der Froschteich)
+- Einen Katzengras-Streifen für die Katze pflanzen, sobald sie ihren Namen hat. (**erfüllt am 9. Dezember**: schon gepflanzt, damit es wachsen kann, bis sie ihren Namen gefunden hat)
+- Einen Ofen ohne Feuer bauen, nur zum Ansehen, für den langen Winter. (**erfüllt am 9. Dezember**: der Kachelofen)

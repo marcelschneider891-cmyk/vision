@@ -27,7 +27,7 @@ await import(`./main.js?v=${V}`);
 // - Visions Technik geändert: Während man die Seite benutzt, wird NIE automatisch neu geladen.
 //   Es erscheint nur ein Hinweis zum Antippen. Erst wenn man später zur Seite zurückkommt, lädt sie sich neu.
 const DATEN = ['vision/zustand.json', 'world/welt.json', 'werke/werke.json', 'projekte/projekte.json', 'vision/tagebuch.json', 'vision/wunschliste.md', 'vision/seele.json', 'world/wesen.json', 'world/innen.json', 'vision/tasche.json', 'vision/bibliothek.json', 'vision/laden.json'];
-const TECHNIK = ['index.html', 'engine/main.js', 'engine/rabe.js', 'engine/musik.js', 'engine/stil.css', 'engine/chat.js', 'engine/einstellungen.js', 'engine/werkstoffe.js', 'engine/gottmodus.js', 'engine/herz.js', 'engine/seele.js', 'engine/gehirn.js', 'engine/wesen.js', 'engine/tageslicht.js', 'engine/kameras.js', 'engine/fundstuecke.js', 'engine/laden.js'];
+const TECHNIK = ['index.html', 'engine/main.js', 'engine/rabe.js', 'engine/musik.js', 'engine/stil.css', 'engine/chat.js', 'engine/einstellungen.js', 'engine/werkstoffe.js', 'engine/gottmodus.js', 'engine/herz.js', 'engine/seele.js', 'engine/gehirn.js', 'engine/wesen.js', 'engine/tageslicht.js', 'engine/kameras.js', 'engine/fundstuecke.js', 'engine/laden.js', 'engine/malerei.js', 'engine/landschaft.js'];
 
 async function inhalt(pfade) {
   const teile = await Promise.all(pfade.map(async (pfad) => {

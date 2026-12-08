@@ -13,13 +13,15 @@ const { erzeugeWerkstoffe } = await import(`./werkstoffe.js?v=${V}`);
 const { erzeugeGottmodus } = await import(`./gottmodus.js?v=${V}`);
 const { erzeugeKameras } = await import(`./kameras.js?v=${V}`);
 // Herz, Gehirn-Scan, Seelen-Leiter und Wesen (laufen ohne KI)
-const { erzeugeHerz, fundstueckeAm, tagVon, wesenLage } = await import(`./herz.js?v=${V}`);
+const H = await import(`./herz.js?v=${V}`);
+const { erzeugeHerz, fundstueckeAm, tagVon, wesenLage } = H;
 const { berechneLeiter } = await import(`./seele.js?v=${V}`);
 const { erzeugeGehirn } = await import(`./gehirn.js?v=${V}`);
 const { erzeugeWesen } = await import(`./wesen.js?v=${V}`);
 const { erzeugeTageslicht, lichtWerte } = await import(`./tageslicht.js?v=${V}`);
 const { erzeugeFundstuecke } = await import(`./fundstuecke.js?v=${V}`);
 const { ladenBericht, ladenAngebote, ladenStunde, betrag, WAEHRUNG } = await import(`./laden.js?v=${V}`);
+const { gemaeldeQuelle, ladeGemaelde } = await import(`./malerei.js?v=${V}`);
 
 // ---------- Daten laden ----------
 // Pfade sind immer vom Hauptordner aus gemeint (z. B. "vision/zustand.json").
@@ -74,6 +76,9 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+// Filmische Farbwiedergabe: helle Stellen brennen nicht aus, Farben wirken wie mit einer echten Kamera aufgenommen
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
 
 const szene = new THREE.Scene();
 // Himmel: ein warmer Verlauf von Dämmerblau über Rosa zu Gold am Horizont.
@@ -170,14 +175,34 @@ setInterval(() => tageslicht.aktualisiere(IMMER_TAG ? mittagHeute() : Date.now()
   szene.environmentIntensity = 0.12;
 }
 
-// Der Boden: weicher, warmer Sand, der am Horizont im Dunst verschwindet.
-const boden = new THREE.Mesh(
-  new THREE.PlaneGeometry(600, 600),
-  new THREE.MeshStandardMaterial({ color: 0xe9cfa6, roughness: 1 })
-);
-boden.rotation.x = -Math.PI / 2;
-boden.receiveShadow = true;
-szene.add(boden);
+// Der Boden: eine Wiese mit Gras, Blumen, Trampelpfaden, Waldrand, Hügeln und Wolken (engine/landschaft.js)
+const { erzeugeLandschaft } = await import(`./landschaft.js?v=${V}`);
+const landschaft = erzeugeLandschaft({ THREE, szene, handy: HANDY });
+// Wo steht etwas auf dem Boden? (Raster mit 0,25er Feldern, damit dort kein Gras wächst)
+function bodenRaster() {
+  const R = 46, F = 0.25, N = Math.ceil((2 * R) / F);
+  const belegt = new Uint8Array(N * N);
+  const orte = [];
+  schoepfungen.updateMatrixWorld(true);
+  for (const o of schoepfungen.children) {
+    const gesamt = new THREE.Box3().setFromObject(o);
+    if (gesamt.isEmpty()) continue;
+    const g = gesamt.getSize(new THREE.Vector3()), mitte = gesamt.getCenter(new THREE.Vector3());
+    const r = Math.max(g.x, g.z) / 2;
+    const e = o.userData.eintrag ?? {};
+    if (!e.schwebt && !/strasse|laterne/.test(e.id ?? '') && r > 0.8) orte.push({ x: mitte.x, z: mitte.z, r: Math.min(r, 3.5), gross: true });
+    o.traverse((t) => {
+      if (!t.isMesh || t.material?.visible === false) return;
+      const b = new THREE.Box3().setFromObject(t);
+      if (b.isEmpty() || b.min.y > 0.35) return;
+      const x0 = Math.max(0, Math.floor((b.min.x - 0.15 + R) / F)), x1 = Math.min(N - 1, Math.floor((b.max.x + 0.15 + R) / F));
+      const z0 = Math.max(0, Math.floor((b.min.z - 0.15 + R) / F)), z1 = Math.min(N - 1, Math.floor((b.max.z + 0.15 + R) / F));
+      for (let zi = z0; zi <= z1; zi++) belegt.fill(1, zi * N + x0, zi * N + x1 + 1);
+    });
+  }
+  const frei = (x, z) => { const xi = Math.floor((x + R) / F), zi = Math.floor((z + R) / F); return xi < 0 || zi < 0 || xi >= N || zi >= N || !belegt[zi * N + xi]; };
+  return { orte, frei };
+}
 
 const rabe = erzeugeRabe();
 szene.add(rabe);
@@ -216,7 +241,7 @@ async function baueWelt(welt) {
   for (const eintrag of welt.objekte ?? []) {
     try {
       const modul = await import(frisch(`world/${eintrag.datei}`));
-      const objekt = await modul.default(THREE, hilfe);
+      const objekt = await modul.default(THREE, hilfe, eintrag);
       if (!objekt) continue;
       const [x = 0, y = 0, z = 0] = eintrag.position ?? [];
       objekt.position.set(x, y, z);
@@ -232,6 +257,7 @@ async function baueWelt(welt) {
     }
   }
   sammleHindernisse();
+  try { const { orte, frei } = bodenRaster(); landschaft.aktualisiere(orte, frei); } catch (fehler) { console.warn('Landschaft:', fehler); }
   weltVersion = samen(stand); // aus dem Inhalt der Welt, damit alle Geräte denselben Wert haben
   strecke = null; // Weg neu berechnen, die Welt hat sich geändert
 }
@@ -726,11 +752,16 @@ const panels = {
       const galerie = el('div', 'galerie');
       for (const b of [...gemalt].reverse()) {
         const fig = el('figure', 'gemalt');
+        const rahmen = el('button', 'gemaelde');
+        rahmen.type = 'button';
+        rahmen.setAttribute('aria-label', `${b.titel ?? 'Bild'} groß ansehen`);
         const img = el('img');
-        img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(b.svg)}`;
+        img.src = gemaeldeQuelle(b.svg, { technik: b.technik }); // wie echt gemalt (engine/malerei.js)
         img.alt = b.titel ?? `Bild von ${b.name}`;
         img.loading = 'lazy';
-        fig.append(img, el('figcaption', '', `${b.titel ?? 'Ohne Titel'} · ${b.name}${b.datum ? ` · ${b.datum}` : ''}`));
+        rahmen.append(img);
+        rahmen.addEventListener('click', () => zeigeGemaelde(img.src, b.titel ?? 'Ohne Titel', `${b.name}${b.datum ? `, ${b.datum}` : ''}${b.gedanke ? `. ${b.gedanke}` : ''}`));
+        fig.append(rahmen, el('figcaption', '', `${b.titel ?? 'Ohne Titel'} · ${b.name}${b.datum ? ` · ${b.datum}` : ''}`));
         galerie.append(fig);
       }
       box.append(galerie);
@@ -845,7 +876,7 @@ panels.bibliothek = async (box) => {
     box.append(knopf);
   }
 };
-// ---------- Visions Laden: Werke verkaufen (Spielgeld: Rabentaler), mit Statistik ----------
+// ---------- Visions Laden: Werke verkaufen (Spielgeld, in Euro angezeigt), mit Statistik ----------
 let ladenDaten = {};
 let werkeListe = [];
 const zahl = (x) => Math.round(x).toLocaleString('de-DE');
@@ -859,15 +890,21 @@ panels.laden = async (box) => {
   box.append(kopf);
   if (ladenDaten.notiz) box.append(el('p', 'stimmung', ladenDaten.notiz));
   // Kennzahlen
-  const veraenderung = (a, c) => (c ? `${a >= c ? '▲' : '▼'} ${prozent(Math.abs(a - c) / c)} zu gestern` : '');
+  const veraenderung = (a, c) => (c ? `${a >= c ? '▲' : '▼'} ${prozent(Math.abs(a - c) / c)} zu gestern um diese Zeit` : 'gestern um diese Zeit: 0');
   const kacheln = el('div', 'laden-kacheln');
   for (const [titel, wert, unten] of [
-    ['Umsatz heute', betrag(b.heute.umsatz), veraenderung(b.heute.umsatz, b.gestern.umsatz)],
-    ['Bestellungen heute', zahl(b.heute.bestellungen), veraenderung(b.heute.bestellungen, b.gestern.bestellungen)],
-    ['Besucher heute', zahl(b.heute.besucher), veraenderung(b.heute.besucher, b.gestern.besucher)],
+    ['Umsatz heute', betrag(b.heute.umsatz), veraenderung(b.heute.umsatz, b.gesternBisJetzt.umsatz)],
+    ['Bestellungen heute', zahl(b.heute.bestellungen), veraenderung(b.heute.bestellungen, b.gesternBisJetzt.bestellungen)],
+    ['Besucher heute', zahl(Math.max(b.heute.besucher, b.geradeDa)), veraenderung(b.heute.besucher, b.gesternBisJetzt.besucher)],
     ['Kaufquote (30 Tage)', prozent(b.quote), `${zahl(b.bestellungen)} Bestellungen`],
     ['Ø Bestellwert', betrag(b.korb), '30 Tage'],
     ['Kasse', betrag(b.kasse), b.ausgaben ? `${betrag(b.ausgaben)} ausgegeben` : 'seit Eröffnung'],
+    ['Umsatz 7 Tage', betrag(b.woche.umsatz), b.vorwoche.umsatz ? `${b.woche.umsatz >= b.vorwoche.umsatz ? '▲' : '▼'} ${prozent(Math.abs(b.woche.umsatz - b.vorwoche.umsatz) / b.vorwoche.umsatz)} zur Vorwoche` : 'erste Woche'],
+    ['Prognose ' + new Date().toLocaleDateString('de-DE', { month: 'long' }), betrag(b.prognose), `bisher ${betrag(b.monatBisher)}`],
+    ['Kunden', zahl(b.kunden), `${prozent(b.stammAnteil)} kaufen wieder`],
+    ['Verkaufte Stück', zahl(b.stueck), 'seit Eröffnung'],
+    ['Warenkorb-Abbrüche', prozent(b.abbruch), `${zahl(b.koerbe)} Warenkörbe (30 Tage)`],
+    ['Ø Verweildauer', `${Math.floor(b.verweil / 60)}:${String(b.verweil % 60).padStart(2, '0')} min`, 'pro Besuch'],
   ]) {
     const k = el('div', 'laden-kachel');
     k.append(el('div', 'laden-kachel-titel', titel), el('div', 'laden-kachel-wert', wert), el('div', 'laden-kachel-unten', unten));
@@ -896,7 +933,8 @@ panels.laden = async (box) => {
   tage.forEach((t, i) => {
     const h = (t.umsatz / max) * (H - unten - 8);
     const r = document.createElementNS(svg.namespaceURI, 'rect');
-    r.setAttribute('x', links + i * breite + breite * 0.15); r.setAttribute('width', breite * 0.7);
+    const sb = Math.min(breite * 0.7, 22);
+    r.setAttribute('x', links + i * breite + (breite - sb) / 2); r.setAttribute('width', sb);
     r.setAttribute('y', H - unten - h); r.setAttribute('height', Math.max(0.5, h)); r.setAttribute('rx', 2);
     r.setAttribute('class', i === tage.length - 1 ? 'saeule heute' : 'saeule');
     const tip = document.createElementNS(svg.namespaceURI, 'title');
@@ -911,6 +949,61 @@ panels.laden = async (box) => {
     }
   });
   box.append(svg);
+  // Besucher pro Tag und Kaufquote als Linien
+  const raster2 = el('div', 'laden-statistik');
+  const karte = (titel) => { const k = el('section', 'laden-karte'); k.append(el('h3', 'unterueberschrift', titel)); raster2.append(k); return k; };
+  const ns = 'http://www.w3.org/2000/svg';
+  const neuSvg = (b2, h2, label) => { const s = document.createElementNS(ns, 'svg'); s.setAttribute('viewBox', `0 0 ${b2} ${h2}`); s.setAttribute('class', 'laden-diagramm'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', label); return s; };
+  {
+    const k = karte('Besucher und Kaufquote pro Tag');
+    const s = neuSvg(400, 150, 'Besucher und Kaufquote pro Tag');
+    const maxB = Math.max(1, ...tage.map((t) => t.besucher)), maxQ = Math.max(0.01, ...tage.map((t) => (t.besucher ? t.bestellungen / t.besucher : 0)));
+    const x = (i) => 30 + (i / Math.max(1, tage.length - 1)) * 360, y = (v, m) => 130 - (v / m) * 115;
+    const pfad = (f, m) => tage.map((t, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(f(t), m).toFixed(1)}`).join(' ');
+    const flaeche = document.createElementNS(ns, 'path');
+    flaeche.setAttribute('d', `${pfad((t) => t.besucher, maxB)} L${x(tage.length - 1)},130 L30,130 Z`); flaeche.setAttribute('class', 'flaeche');
+    const l1 = document.createElementNS(ns, 'path'); l1.setAttribute('d', pfad((t) => t.besucher, maxB)); l1.setAttribute('class', 'linie');
+    const l2 = document.createElementNS(ns, 'path'); l2.setAttribute('d', pfad((t) => (t.besucher ? t.bestellungen / t.besucher : 0), maxQ)); l2.setAttribute('class', 'linie zwei');
+    s.append(flaeche, l1, l2);
+    for (const [txt, yy] of [[zahl(maxB), 18], ['0', 133]]) { const t = document.createElementNS(ns, 'text'); t.setAttribute('x', 26); t.setAttribute('y', yy); t.setAttribute('text-anchor', 'end'); t.textContent = txt; s.append(t); }
+    k.append(s, el('p', 'laden-legende', `▬ Besucher (gesamt ${zahl(b.besucher)})   ▬ Kaufquote (Ø ${prozent(b.quote)})`));
+  }
+  {
+    const k = karte('Bestellungen nach Uhrzeit (30 Tage)');
+    const s = neuSvg(400, 150, 'Bestellungen nach Uhrzeit');
+    const m = Math.max(1, ...b.proStunde);
+    b.proStunde.forEach((n, i) => {
+      const r = document.createElementNS(ns, 'rect'); const h = (n / m) * 115;
+      r.setAttribute('x', 12 + i * 16 + 2); r.setAttribute('width', 12); r.setAttribute('y', 130 - h); r.setAttribute('height', Math.max(0.5, h)); r.setAttribute('rx', 2); r.setAttribute('class', 'saeule');
+      const tip = document.createElementNS(ns, 'title'); tip.textContent = `${i}–${i + 1} Uhr: ${n} Bestellungen`; r.append(tip); s.append(r);
+      if (i % 6 === 0) { const t = document.createElementNS(ns, 'text'); t.setAttribute('x', 12 + i * 16 + 8); t.setAttribute('y', 145); t.setAttribute('text-anchor', 'middle'); t.textContent = `${i} Uhr`; s.append(t); }
+    });
+    const spitze = b.proStunde.indexOf(Math.max(...b.proStunde));
+    k.append(s, el('p', 'laden-legende', Math.max(...b.proStunde) ? `Die meisten kaufen zwischen ${spitze} und ${spitze + 1} Uhr.` : 'Noch zu wenig Bestellungen.'));
+  }
+  const balken = (k, eintraege, wert, text) => {
+    const m = Math.max(1e-9, ...eintraege.map(wert));
+    const ul = el('ul', 'laden-balken');
+    for (const e of eintraege) {
+      const li = el('li'); const bar = el('div', 'bar'); const fuell = el('div'); fuell.style.width = `${(wert(e) / m) * 100}%`; bar.append(fuell);
+      li.append(el('span', 'name', e.name), bar, el('span', 'wert', text(e))); ul.append(li);
+    }
+    if (!eintraege.length) ul.append(el('li', 'leer', 'Noch keine Daten.'));
+    k.append(ul);
+  };
+  balken(karte('Woher die Besucher kommen'), b.quellen, (e) => e.anteil, (e) => prozent(e.anteil));
+  balken(karte('Geräte'), b.geraete, (e) => e.anteil, (e) => prozent(e.anteil));
+  balken(karte('Wo die Käufer wohnen (Top 6)'), b.orte.slice(0, 6), (e) => e.umsatz, (e) => `${e.anzahl}× · ${betrag(e.umsatz)}`);
+  const ARTEN = { bild: 'Bilder', text: 'Texte', musik: 'Musik', druck: 'Drucke', postkarte: 'Postkarten' };
+  balken(karte('Umsatz nach Art'), b.typen.map((t) => ({ ...t, name: ARTEN[t.name] ?? t.name })), (e) => e.umsatz, (e) => betrag(e.umsatz));
+  {
+    const k = karte('Bestseller');
+    const tab = el('table', 'laden-tabelle');
+    const kopfZeile = el('tr'); for (const t of ['#', 'Werk', 'Stück', 'Umsatz']) kopfZeile.append(el('th', '', t)); tab.append(kopfZeile);
+    b.angebote.slice(0, 6).forEach((a, i) => { const tr = el('tr'); for (const t of [String(i + 1), a.titel, zahl(a.verkauft), betrag(a.umsatz)]) tr.append(el('td', '', t)); tab.append(tr); });
+    k.append(tab);
+  }
+  box.append(raster2);
   // Angebote
   box.append(el('h3', 'unterueberschrift', 'Im Angebot'));
   const raster = el('div', 'laden-raster');
@@ -919,7 +1012,7 @@ panels.laden = async (box) => {
     const karte = el('button', `laden-angebot${a.ausverkauft ? ' ausverkauft' : ''}`);
     karte.type = 'button';
     const bildBox = el('div', 'laden-bild');
-    if (a.bild) { const img = el('img'); img.src = frisch(a.bild); img.alt = a.titel; img.loading = 'lazy'; bildBox.append(img); }
+    if (a.bild) { const img = el('img'); img.alt = a.titel; img.loading = 'lazy'; ladeGemaelde(frisch(a.bild)).then((q) => { img.src = q; }); bildBox.append(img); }
     else bildBox.append(el('span', '', symbol[a.typ] ?? '•'));
     karte.append(bildBox, el('div', 'laden-titel', a.titel), el('div', 'laden-preis', betrag(a.preis)),
       el('div', 'laden-verkauft', a.ausverkauft ? 'Ausverkauft' : `${a.verkauft} verkauft${a.auflage ? ` · ${a.auflage - a.verkauft} übrig` : ''}`));
@@ -940,7 +1033,7 @@ panels.laden = async (box) => {
   }
   if (!b.letzte.length) liste.append(el('li', 'leer', 'Noch keine Bestellungen.'));
   box.append(liste);
-  box.append(el('p', 'laden-fussnote', `Bezahlt wird mit ${WAEHRUNG.name}n (${WAEHRUNG.kurz}), dem Spielgeld aus Visions Welt. Die Käufer kommen aus Orten seiner Welt.`));
+  box.append(el('p', 'laden-fussnote', 'Simulierter Laden in Visions Welt: Spielgeld, nichts wird wirklich verkauft.'));
 };
 // Neue Bestellung? Kurz unten links zeigen
 {
@@ -974,6 +1067,7 @@ async function oeffnePanel(name) {
   offenesPanel = name;
   $('panel').hidden = false;
   $('panel').classList.toggle('voll', name === 'gehirn'); // Gehirn-Scan am PC über den ganzen Bildschirm
+  $('panel').classList.toggle('laden-voll', name === 'laden'); // der Laden immer über den ganzen Bildschirm
   $('panel-titel').textContent = TITEL[name];
   const box = $('panel-inhalt');
   box.replaceChildren();
@@ -987,7 +1081,7 @@ function schliessePanel() {
   stoppeChat();
   offenesPanel = null;
   $('panel').hidden = true;
-  $('panel').classList.remove('voll');
+  $('panel').classList.remove('voll', 'laden-voll');
   document.querySelectorAll('.leiste button[data-panel]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
 }
 document.querySelectorAll('.leiste button[data-panel]').forEach((b) => b.addEventListener('click', () => oeffnePanel(b.dataset.panel)));
@@ -1026,15 +1120,26 @@ const gehirn = erzeugeGehirn({
 });
 
 let laufendesStueck = null;
+// Ein gemaltes Bild groß zeigen, im Rahmen
+function zeigeGemaelde(quelle, titel, unterzeile) {
+  const box = $('betrachter-inhalt');
+  const rahmen = el('div', 'gemaelde gross');
+  const img = el('img'); img.src = quelle; img.alt = titel;
+  rahmen.append(img);
+  box.replaceChildren(el('h3', '', titel), rahmen, el('p', 'gedanke', unterzeile ?? ''));
+  $('betrachter').hidden = false;
+}
 async function zeigeWerk(w) {
   const box = $('betrachter-inhalt');
   box.replaceChildren(el('h3', '', w.titel ?? w.id), el('p', 'gedanke', w.gedanke ?? ''));
   const pfad = `werke/${w.datei}`;
   if (w.typ === 'bild') {
+    const rahmen = el('div', 'gemaelde gross');
     const img = el('img');
-    img.src = frisch(pfad);
     img.alt = w.titel ?? 'Bild von Vision';
-    box.append(img);
+    img.src = await ladeGemaelde(frisch(pfad), { technik: w.technik });
+    rahmen.append(img);
+    box.append(rahmen);
   } else if (w.typ === 'musik') {
     const stueck = await ladeJSON(pfad, null);
     const knopf = el('button', 'abspielen', '▶ Abspielen');
@@ -1098,6 +1203,10 @@ async function ladeAlles() {
   innenDaten = innen && typeof innen === 'object' && !Array.isArray(innen) ? innen : {};
   [ladenDaten, werkeListe] = await Promise.all([ladeJSON('vision/laden.json', {}), ladeJSON('werke/werke.json', [])]);
   wesenListe = Array.isArray(wesenDaten?.wesen) ? wesenDaten.wesen : [];
+  // Hat ein Haustier noch keinen Namen, aber sich schon einen ausgesucht? Dann heißt es jetzt so.
+  for (const w of wesenListe) if (w?.haustier && (!w.name || w.name === w.art) && typeof H.namensSuche === 'function') {
+    const s = H.namensSuche(w); if (s.gewaehlt) { w.name = s.gewaehlt; w.name_gefunden = s.am; }
+  }
   herz.setze({ zustand, objekte: welt?.objekte ?? [], wesen: wesenListe, seele: seeleDaten, innen: innenDaten });
   setzeUnterzeile();
   await baueWelt(welt ?? { objekte: [] });
@@ -1461,6 +1570,7 @@ function setzeQualitaet(stufe) {
     sonne.shadow.map?.dispose();
     sonne.shadow.map = null;
   }
+  landschaft.setzeDetail(stufe);
   ruhigBis = performance.now() + 15000; // nach jeder Änderung erst mal abwarten
 }
 function passeQualitaetAn(dtEcht) {
@@ -1531,6 +1641,7 @@ function schleife() {
   for (const { objekt, fn } of animierte) {
     try { fn(objekt, t, dt, hilfe); } catch { /* eine kaputte Animation soll die Welt nicht anhalten */ }
   }
+  landschaft.bewege(t, lichtJetzt());
   wesen.aktualisiere(t, dt, herz.orte(), (id) => herz.jetzt().freunde?.[id]?.halt ?? null);
   fundstuecke.aktualisiere(t, herz.orte());
   if (gott.istAktiv()) {

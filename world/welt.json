@@ -356,6 +356,55 @@
       "nutzung": "lesen",
       "erstellt": "2026-12-08",
       "geschenk": "von Visions Menschen"
+    },
+    {
+      "id": "teich",
+      "name": "Der Froschteich",
+      "datei": "objekte/teich.js",
+      "position": [
+        -9.9,
+        0,
+        6.6
+      ],
+      "rotation": 0.3,
+      "skala": 1,
+      "erstellt": "2026-12-08",
+      "gedanke": "Mein Wunsch: ein Teich mit Fröschen neben dem Beet. Mein Mensch hat ihn mir geschenkt.",
+      "nutzung": "ausruhen",
+      "geschenk": true
+    },
+    {
+      "id": "kachelofen",
+      "name": "Der Kachelofen",
+      "datei": "objekte/ofen.js",
+      "position": [
+        -9.6,
+        0,
+        1.2
+      ],
+      "rotation": 1.2,
+      "skala": 1,
+      "erstellt": "2026-12-08",
+      "gedanke": "Ein Ofen ohne Feuer, nur zum Ansehen, für den langen Winter. Abends schimmern die Kacheln warm.",
+      "nutzung": "ausruhen",
+      "geschenk": true
+    },
+    {
+      "id": "katzengras",
+      "name": "Das Katzengras",
+      "datei": "objekte/katzengras.js",
+      "position": [
+        0.6,
+        0,
+        1.8
+      ],
+      "rotation": 0.4,
+      "skala": 1,
+      "erstellt": "2026-12-08",
+      "gepflanzt": "2026-12-08",
+      "gedanke": "Für die Katze. Es wächst jeden Tag ein Stück, bis sie ihren Namen gefunden hat.",
+      "nutzung": false,
+      "geschenk": true
     }
   ]
 }

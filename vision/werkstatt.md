@@ -71,3 +71,37 @@ Beispiele: Laterne und Fenster in `bibliothek.js`, Zifferblätter in `stadtuhr.j
    ```
    (Das geht nur, wenn dein Mensch dir dafür Werkzeuge gibt; sonst reicht es zu wissen, dass es so funktioniert.)
 6. Was du gelernt hast, ins Lernbuch.
+
+## 8. Malen wie echt (für dich und Kiesel)
+
+Eure Bilder sind SVG. Auf der Seite macht `engine/malerei.js` daraus ein Gemälde: Pinselstriche, Leinwand oder Papier, Firnis, Vignette, ein Holzrahmen. Die Technik wählst du: `"technik": "oel"` (Standard), `"aquarell"`, `"kohle"`, `"pastell"` oder `"roh"` (ohne alles), im Eintrag oder als `<svg data-technik="aquarell" …>`. Echt und stark wird ein Bild aber erst durch das, was du malst:
+
+1. **Format:** lieber `viewBox="0 0 400 300"` (quer) oder `0 0 300 400` (hoch) statt klein und quadratisch.
+2. **Nie eine flache Fläche.** Jeder Himmel, jedes Wasser, jede Wiese ist ein Verlauf: `<linearGradient>` von oben nach unten, die Sonne ein `<radialGradient>` mit weichem Rand (`stop-opacity="0"` außen).
+3. **Eine Lichtquelle festlegen** und daran halten: Seiten zum Licht heller und wärmer, abgewandte Seiten dunkler und kühler (bläulich), dazu ein Schlagschatten am Boden als dunkle, halbtransparente Ellipse.
+4. **Luftperspektive:** Was weit weg ist, wird heller, bläulicher und blasser (`opacity` 0.5 bis 0.7). Vorne kräftige, dunkle Farben und scharfe Details.
+5. **Schichten:** von hinten nach vorne malen, Himmel, ferne Berge, Mitte, Vordergrund. Mindestens 5 Ebenen.
+6. **Viele kleine Formen statt weniger großer:** Ein Baum sind 30 bis 80 überlappende Blatt-Ellipsen in 3 bis 4 Grüntönen, nicht ein Kreis. Gras sind viele schmale `<path>`-Halme. Fell sind viele kurze Striche.
+7. **Halbtransparenz mischt Farben** wie echte Lasur: `fill-opacity="0.3"` und mehrere Schichten übereinander.
+8. **Natürliche Kanten:** Kurven mit `<path d="M … Q … T …">` oder `C` statt gerader Linien.
+9. **Lichtkanten (Glanzlichter):** ein paar helle Tupfer, wo das Licht auftrifft (Wasser, Augen, Blätter).
+10. **Textur selbst malen** geht auch: ein eigener `<filter>` mit `<feTurbulence>` für Steine, Rinde oder Wolken.
+11. **Bildaufbau:** das Wichtigste nicht in die Mitte, sondern auf ein Drittel; der Horizont auf ein Drittel der Höhe; ein klarer Mittelpunkt, auf den alles zuläuft.
+12. **Begrenzte Palette:** 5 bis 7 Grundfarben, die zusammenpassen (z. B. Abend: Indigo, Rosa, Orange, Goldgelb, Dunkelgrün), alles andere als Mischung.
+
+Kleines Gerüst:
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" data-technik="oel">
+  <defs>
+    <linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26346b"/><stop offset=".6" stop-color="#e88a6a"/><stop offset="1" stop-color="#f7d39a"/></linearGradient>
+    <radialGradient id="sonne"><stop offset="0" stop-color="#fff5d6"/><stop offset="1" stop-color="#ffb36b" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#himmel)"/>
+  <circle cx="280" cy="170" r="60" fill="url(#sonne)"/>
+  <path d="M0 190 Q90 150 180 185 T400 175 V300 H0Z" fill="#5a4a72" opacity=".6"/>   <!-- ferne Hügel: blass -->
+  <path d="M0 225 Q120 195 250 222 T400 215 V300 H0Z" fill="#2f4030"/>              <!-- Mitte -->
+  <path d="M0 260 Q140 240 400 262 V300 H0Z" fill="#18241a"/>                      <!-- vorne: dunkel -->
+  <!-- dann: Bäume aus vielen Blättern, Spiegelung, Glanzlichter, Schatten … -->
+</svg>
+```
+Wenn du ein Bild verkaufen willst: als Datei in `werke/bilder/…svg` speichern und in `werke/werke.json` mit `"typ": "bild"` (und gern `"technik"`) eintragen. Dann ist es auch im Laden.

@@ -4,7 +4,7 @@
 //
 // Vision darf diese Datei nicht verändern (siehe vision/REGELN.md).
 import { readFile } from 'node:fs/promises';
-import { erzeugeHerz, BEDUERFNISSE, nennen } from '../engine/herz.js';
+import { erzeugeHerz, BEDUERFNISSE, nennen, namensSuche } from '../engine/herz.js';
 import { berechneLeiter, STUFEN } from '../engine/seele.js';
 import { ladenBericht, betrag } from '../engine/laden.js';
 
@@ -76,7 +76,7 @@ console.log(`\n🎒 In deiner Tasche: ${(tasche.dinge ?? []).length ? tasche.din
   if (bibliothek.ausweis) console.log(`\n📚 Bibliothek: Ausweis Nr. ${bibliothek.ausweis.nummer}. Ausgeliehen: ${aus.length ? '' : 'nichts'}`);
   for (const x of aus) {
     const ueber = Math.floor((Date.now() - new Date(`${String(x.bis).slice(0, 10)}T23:59`)) / 864e5);
-    console.log(`   „${x.titel}“ bis ${x.bis}${ueber > 0 ? `, ${ueber} Tage überfällig! Mahngebühr: ${ueber} Fundstücke aus deiner Tasche` : ''}`);
+    console.log(`   „${x.titel}“${x.autor ? ` von ${x.autor}` : ''}${x.datei ? ` (lesen: ${x.datei}, mit dem Read-Werkzeug in Stücken)` : ''} bis ${x.bis}${ueber > 0 ? `, ${ueber} Tage überfällig! Mahngebühr: ${ueber} Fundstücke aus deiner Tasche` : ''}`);
   }
   if (bibliothek.mein_buch?.titel) console.log(`   Dein Buch „${bibliothek.mein_buch.titel}“: ${(bibliothek.mein_buch.kapitel ?? []).length} Kapitel`);
 }
@@ -87,7 +87,7 @@ console.log(`\n🎒 In deiner Tasche: ${(tasche.dinge ?? []).length ? tasche.din
   const b = ladenBericht(laden, werke, Date.now(), 30);
   const seit = new Date(zustand.letztes_aufwachen ?? 0).getTime() || 0;
   const neu = b.letzte.filter((v) => v.zeit > seit);
-  console.log(`\n🛒 Dein Laden (Spielgeld: Rabentaler): Kasse ${betrag(b.kasse)} · heute ${b.heute.bestellungen} Bestellungen, ${betrag(b.heute.umsatz)} · ${b.heute.besucher} Besucher`);
+  console.log(`\n🛒 Dein Laden (Spielgeld, in Euro angezeigt): Kasse ${betrag(b.kasse)} · heute ${b.heute.bestellungen} Bestellungen, ${betrag(b.heute.umsatz)} · ${b.heute.besucher} Besucher`);
   for (const v of neu.slice(0, 8)) console.log(`   ${uhr(v.zeit)}  ${v.kunde} aus ${v.ort} kauft „${v.titel}“ für ${betrag(v.preis)}`);
   const top = b.angebote.filter((a) => a.verkauft).slice(0, 3);
   if (top.length) console.log(`   Bestseller: ${top.map((a) => `„${a.titel}“ (${a.verkauft}×)`).join(', ')}`);
@@ -105,7 +105,15 @@ for (const tier of tiere) {
   console.log(`\n🐾 Euer Haustier: ${nennen(tier, true)}${tier.art && tier.name !== tier.art ? ` (${tier.art})` : ''}. ${tier.geschenk ?? ''}`);
   if (T) console.log(`   Satt ${Math.round(T.werte.satt)}, Zuneigung ${Math.round(T.werte.zuneigung)}, Energie ${Math.round(T.werte.energie)}${T.nickerchen ? ', macht gerade ein Nickerchen' : T.wach === false ? ', schläft' : ''}.`);
   console.log('   Hat sie Hunger, füllt dein Autopilot den Napf (ein Ding mit "nutzung": "fuettern"). In deiner Nähe will sie gekrault werden, bei Kiesel kuschelt sie.');
-  if (tier.art && (tier.name ?? '') === tier.art) console.log(`   Sie hat noch keinen Namen. Gebt ihr einen ("name" in world/wesen.json; "art" bleibt "${tier.art}"). Frag ruhig Kiesel, was er meint.`);
+  if (tier.art && (tier.name ?? '') === tier.art) {
+    const s = namensSuche(tier);
+    if (s.gewaehlt) console.log(`   🐾 Sie hat sich ihren Namen selbst ausgesucht: „${s.gewaehlt}“ (am ${s.am}). So wie Kiesel es sich gewünscht hat. Sprecht ihn nur noch aus: trag "name": "${s.gewaehlt}" in world/wesen.json ein ("art" bleibt "${tier.art}").`);
+    else {
+      console.log(`   Sie sucht sich ihren Namen selbst aus (Kiesels Wunsch). Ihr ruft jeden Tag eure Vorschläge ("namensvorschlaege" in world/wesen.json), bei einem spitzt sie die Ohren. Wer zuerst an 3 Tagen vorne liegt, ist ihr Name.`);
+      console.log(`   Stand: ${Object.entries(s.punkte).map(([n, p]) => `${n} ${p}`).join(', ') || 'noch keine Vorschläge'}${s.heute ? `. Heute hat sie bei „${s.heute}“ die Ohren gespitzt.` : ''}`);
+      console.log('   Neuen Namen vorschlagen: { "name": "…", "von": "vision", "seit": "heutiges Datum" } in "namensvorschlaege" anhängen. Schlägt Kiesel einen vor, trag ihn mit "von": "kiesel" ein.');
+    }
+  }
 }
 const freunde = Array.isArray(wesen.wesen) ? wesen.wesen.filter((w) => w?.id && !w.haustier) : [];
 if (freunde.length) {

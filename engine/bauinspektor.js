@@ -29,7 +29,9 @@ export function pruefeWelt(THREE, schoepfungen, kaputt = []) {
     o.traverse((t) => {
       if (!t.isMesh) return;
       const b = new THREE.Box3().setFromObject(t);
-      if (!b.isEmpty()) teile.push({ name: t.name || t.geometry?.type || 'Teil', box: b, obb: drehKiste(THREE, t) });
+      // rund: Kugeln und ähnliche Formen haben oben keine flache Fläche, können also nicht flackern
+      const rund = /Sphere|Dodecahedron|Icosahedron|Octahedron|Torus|Capsule|Lathe|Cone/.test(t.geometry?.type ?? '');
+      if (!b.isEmpty()) teile.push({ name: t.name || t.geometry?.type || 'Teil', box: b, obb: drehKiste(THREE, t), rund, unsichtbar: t.material?.visible === false });
     });
     objekte.push({ id: e.id, name: e.name, box, teile, eintrag: e });
 
@@ -41,6 +43,7 @@ export function pruefeWelt(THREE, schoepfungen, kaputt = []) {
     // Flackern: zwei Flächen genau auf gleicher Höhe, die sich überlappen
     for (let i = 0; i < teile.length; i++) {
       for (let j = i + 1; j < teile.length; j++) {
+        if (teile[i].rund || teile[j].rund || teile[i].unsichtbar || teile[j].unsichtbar) continue;
         const a = teile[i].box, b = teile[j].box;
         const ueberlappX = Math.min(a.max.x, b.max.x) - Math.max(a.min.x, b.min.x);
         const ueberlappZ = Math.min(a.max.z, b.max.z) - Math.max(a.min.z, b.min.z);

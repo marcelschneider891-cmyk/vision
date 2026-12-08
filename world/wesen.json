@@ -114,7 +114,20 @@
       "tempo": 1.1,
       "charakter": "rot getigert, verschmust, neugierig",
       "geschaffen": "2026-12-06",
-      "geschenk": "Ein Geschenk von Visions Menschen an Vision und Kiesel, damit die beiden sich um sie kümmern. Wie sie heißt, entscheidet ihr selbst."
+      "geschenk": "Ein Geschenk von Visions Menschen an Vision und Kiesel, damit die beiden sich um sie kümmern. Ihren Namen sucht sie sich selbst aus (Kiesels Wunsch).",
+      "namensvorschlaege": [
+        {
+          "name": "Funke",
+          "von": "vision",
+          "seit": "2026-12-09"
+        },
+        {
+          "name": "Zimt",
+          "von": "vision",
+          "seit": "2026-12-09"
+        }
+      ],
+      "namenssuche_ab": "2026-12-09"
     }
   ]
 }

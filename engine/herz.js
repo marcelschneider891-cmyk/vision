@@ -158,6 +158,40 @@ export function fundstueckeAm(tag, orte) {
   return liste;
 }
 
+// ---------- Ein Haustier sucht sich seinen Namen selbst aus ----------
+// Vision und Kiesel rufen jeden Tag die Namen aus "namensvorschlaege" (world/wesen.json).
+// Bei einem Namen spitzt das Tier am meisten die Ohren. Wer zuerst an 3 Tagen vorne liegt, ist sein Name.
+// Auf allen Geräten gleich. Vorschläge: "Funke" oder { "name": "Funke", "von": "kiesel", "seit": "2026-12-08" }
+export function namensSuche(w, jetzt = Date.now()) {
+  const vorschlaege = (Array.isArray(w?.namensvorschlaege) ? w.namensvorschlaege : [])
+    .map((v) => (typeof v === 'string' ? { name: v } : v)).filter((v) => v?.name)
+    .map((v) => ({ name: String(v.name).slice(0, 24), von: v.von ?? '', seit: v.seit ?? w.namenssuche_ab ?? '2026-12-08' }));
+  const punkte = {};
+  vorschlaege.forEach((v) => { punkte[v.name] = 0; });
+  const heute = tagVon(jetzt);
+  let tag = w?.namenssuche_ab ?? '2026-12-08', gewaehlt = null, am = null, heuteName = null, sicherung = 0;
+  while (tag <= heute && sicherung++ < 400) {
+    const da = vorschlaege.filter((v) => v.seit <= tag);
+    if (da.length) {
+      const zufall = zufallsQuelle(samen(`${w.id}|name|${tag}`));
+      const gewichte = da.map((v) => 0.6 + (samen(`${w.id}|klang|${v.name.toLowerCase()}`) % 1000) / 1000);
+      let r = zufall() * gewichte.reduce((s, x) => s + x, 0), wahl = da[0];
+      for (let i = 0; i < da.length; i++) { r -= gewichte[i]; if (r <= 0) { wahl = da[i]; break; } }
+      punkte[wahl.name] += 1;
+      if (tag === heute) heuteName = wahl.name;
+      if (!gewaehlt && punkte[wahl.name] >= 3) { gewaehlt = wahl.name; am = tag; }
+    }
+    const d = new Date(`${tag}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); tag = d.toISOString().slice(0, 10);
+  }
+  return { vorschlaege, punkte, heute: heuteName, gewaehlt, am };
+}
+
+// Welchen Namen probieren Vision und Kiesel heute? (nur solange das Tier noch keinen hat)
+function rufName(w, t) {
+  if (!w?.haustier || (w.name && w.name !== w.art)) return null;
+  return namensSuche(w, t).heute;
+}
+
 // ---------- Wesen, die Vision erschaffen hat ----------
 // Wie man ein Wesen im Satz nennt: Ein Haustier ohne eigenen Namen ist "die Katze" (am Satzanfang "Die Katze")
 export function nennen(w, gross = false) {
@@ -430,7 +464,8 @@ export function erzeugeHerz() {
             const k = `${anderer.id}|${w.id}`;
             if (!L.letzteBegegnung[k] || t - L.letzteBegegnung[k] > 60 * 60000) {
               L.letzteBegegnung[k] = t;
-              const text = `${anderer.name ?? anderer.id} und ${nameKlein} kuscheln.`;
+              const ruf = rufName(w, t);
+              const text = `${anderer.name ?? anderer.id} und ${nameKlein} kuscheln.` + (ruf ? ` ${anderer.name ?? anderer.id} probiert „${ruf}“, sie spitzt die Ohren.` : '');
               merkeF('begegnung', text, ['aufmerksamkeit', 'leute', 'gefuehle'], { wesen: w.id });
               if (F2) { F2.protokoll.push({ zeit: t, art: 'begegnung', text, regionen: ['aufmerksamkeit', 'leute', 'gefuehle'], wesen: w.id }); if (F2.protokoll.length > 60) F2.protokoll.shift(); }
             }
@@ -444,7 +479,8 @@ export function erzeugeHerz() {
             fw.langeweile = klemme(fw.langeweile - 12 * h);
             if (!L.letzteBegegnung[w.id] || t - L.letzteBegegnung[w.id] > 45 * 60000) {
               L.letzteBegegnung[w.id] = t;
-              const e = [`Vision krault ${nameKlein}.`, ['aufmerksamkeit', 'leute', 'gefuehle'], { wesen: w.id }];
+              const ruf = rufName(w, t);
+              const e = [`Vision krault ${nameKlein}.` + (ruf ? ` Er ruft „${ruf}“, und sie spitzt die Ohren.` : ''), ['aufmerksamkeit', 'leute', 'gefuehle'], { wesen: w.id }];
               merke('begegnung', ...e); merkeF('begegnung', ...e);
             }
           }

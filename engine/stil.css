@@ -702,3 +702,37 @@ body.kamera-an .erlebnis-chips, body.kamera-an #status { display: none; }
   body:has(.panel.voll:not([hidden])) .herz-hud,
   body:has(.panel.voll:not([hidden])) .erlebnis-chips { display: none; }
 }
+
+/* Laden: über den ganzen Bildschirm, wie ein Shop-Dashboard */
+#panel.laden-voll { inset: 0; top: 0; left: 0; right: 0; bottom: 0; width: auto; max-width: none; max-height: none; border-radius: 0; border: 0; z-index: 20; padding: 18px max(18px, calc((100vw - 1180px) / 2)); background: #faf8f3; }
+#panel.laden-voll #panel-inhalt { overflow-y: auto; }
+#panel.laden-voll .schliessen { position: fixed; top: 12px; right: 16px; z-index: 3; font-size: 28px; }
+.laden-voll .laden-kacheln { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.laden-statistik { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; margin: 6px 0 16px; }
+.laden-karte { border: 1px solid var(--linie); border-radius: 12px; padding: 10px 14px; background: #fff; min-width: 0; }
+.laden-karte .unterueberschrift { margin-top: 2px; }
+.laden-diagramm .linie { fill: none; stroke: #8a5a1c; stroke-width: 2; }
+.laden-diagramm .linie.zwei { stroke: #2e8b57; stroke-dasharray: 4 3; }
+.laden-diagramm .flaeche { fill: #c9a24a; opacity: .18; }
+.laden-legende { font: 11px var(--ui); opacity: .7; margin: 2px 0 0; white-space: pre-wrap; }
+.laden-balken { list-style: none; padding: 0; margin: 0; font: 12px var(--ui); }
+.laden-balken li { display: grid; grid-template-columns: minmax(90px, 38%) 1fr 96px; gap: 8px; align-items: center; padding: 4px 0; }
+.laden-balken .bar { height: 8px; background: #efe9dc; border-radius: 4px; overflow: hidden; }
+.laden-balken .bar > div { height: 100%; background: #c9a24a; border-radius: 4px; }
+.laden-balken .wert { font-variant-numeric: tabular-nums; opacity: .8; }
+.laden-tabelle { width: 100%; border-collapse: collapse; font: 12px var(--ui); }
+.laden-tabelle th { text-align: left; font-weight: 600; opacity: .6; border-bottom: 1px solid var(--linie); padding: 4px 6px 4px 0; }
+.laden-tabelle td { padding: 5px 6px 5px 0; border-bottom: 1px solid var(--linie); font-variant-numeric: tabular-nums; }
+.laden-voll .laden-raster { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+
+/* Gemälde im Rahmen (Bilder von Vision und seinen Freunden, engine/malerei.js) */
+.gemaelde { display: block; width: 100%; padding: 7px; border: 0; cursor: zoom-in; border-radius: 2px;
+  background: linear-gradient(135deg, #6b4423, #a7743f 30%, #5a3519 55%, #9a6a38 80%, #4e2e15);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.28), inset 0 0 0 1px rgba(255,255,255,0.15), inset 0 0 6px rgba(0,0,0,0.5); }
+.gemaelde img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.3), 0 0 0 3px #e9e1cf; }
+.gemaelde.gross { cursor: default; padding: 14px; max-width: min(640px, 100%); margin: 6px auto 10px; }
+.gemaelde.gross img { aspect-ratio: auto; box-shadow: 0 0 0 8px #efe8d8, 0 0 0 9px rgba(0,0,0,0.2); margin: 9px; width: calc(100% - 18px); }
+.galerie figure.gemalt { margin: 0; }
+.galerie figure.gemalt figcaption { font: 12px var(--ui); margin-top: 6px; opacity: .8; }
+.laden-voll .laden-diagramm { max-height: 280px; }
+.laden-balken .wert { text-align: right; }
