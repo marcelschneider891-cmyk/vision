@@ -255,6 +255,8 @@ export function bewegeRabe(rabe, modus, t, dt, laune) {
     f.gier.rotation.y = zu * 1.5;
     f.rolle.rotation.x = zu * -1.45;
     f.gier.position.x = zu * 0.1;
+    f.gier.position.y = zu * 0.1;
+    f.rolle.scale.z = 1 - zu * 0.5; // zusammengelegt liegen die Federn eng übereinander und hängen nicht unter den Bauch
     f.gier.rotation.z = zu * -0.12;
     const hoch = offen * (0.12 + schlagen * 0.62);
     f.schlag.rotation.z = weich(f.schlag.rotation.z, hoch, 16);
