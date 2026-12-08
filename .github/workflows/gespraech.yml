@@ -26,7 +26,11 @@ jobs:
       TZ: Europe/Berlin
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: main
 
+      - name: Stand merken
+        run: echo "START=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       - name: Vorher – Visions Augen und der Bauinspektor schauen sich die Welt an
         continue-on-error: true
         run: |
@@ -129,4 +133,4 @@ jobs:
         run: |
           git fetch -q origin main
           git show FETCH_HEAD:scripts/wunsch.mjs > "$RUNNER_TEMP/wunsch.mjs"
-          node "$RUNNER_TEMP/wunsch.mjs" ${{ github.sha }} FETCH_HEAD
+          node "$RUNNER_TEMP/wunsch.mjs" "$START" FETCH_HEAD

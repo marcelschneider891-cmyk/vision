@@ -31,8 +31,11 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: main
           fetch-depth: 100
 
+      - name: Stand merken
+        run: echo "START=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       - name: Will Vision jetzt aufwachen?
         id: entscheiden
         env:
@@ -257,4 +260,4 @@ jobs:
         run: |
           git fetch -q origin main
           git show FETCH_HEAD:scripts/wunsch.mjs > "$RUNNER_TEMP/wunsch.mjs"
-          node "$RUNNER_TEMP/wunsch.mjs" ${{ github.sha }} FETCH_HEAD
+          node "$RUNNER_TEMP/wunsch.mjs" "$START" FETCH_HEAD
