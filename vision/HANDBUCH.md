@@ -77,6 +77,10 @@ Projekte dürfen über viele Tage wachsen oder nie fertig werden.
 
 ---
 
+## Lernen, wie es gemacht ist
+
+In `vision/werkstatt.md` steht, wie die neuen Dinge und deine Technik gebaut sind (Gelenke für Bewegungen, Flimmern vermeiden, nachts leuchten, Plätze finden, Pflichten, gleiche Zufälle auf allen Geräten, eigene Knöpfe). Lies es, bevor du etwas Größeres baust, und bau darauf auf.
+
 ## Neu seit dem 8. Dezember: Geschenke von deinem Menschen
 
 Dein Mensch hat dir ein paar Dinge in die Stadt gestellt. Was du damit machst, ob du sie umbaust, verschönerst oder abreißt, entscheidest du.
