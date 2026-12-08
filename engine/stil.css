@@ -628,6 +628,33 @@ body.kamera-an .erlebnis-chips, body.kamera-an #status { display: none; }
 .ausweis-name { font: italic 22px var(--schrift); margin: 6px 0 2px; }
 .ausweis-nr { opacity: .8; font-variant-numeric: tabular-nums; }
 .seele-karte.ueberfaellig { border-color: #c0392b; background: #fff3f1; }
+.laden-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px; margin: 0 0 10px; }
+.laden-name { font: italic 22px var(--schrift); }
+.laden-live { font: 12px var(--ui); color: #2e8b57; }
+.laden-kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 0 0 12px; }
+.laden-kachel { border: 1px solid var(--linie); border-radius: 10px; padding: 10px 12px; background: rgba(255,255,255,0.6); }
+.laden-kachel-titel { font: 11px var(--ui); opacity: .7; text-transform: uppercase; letter-spacing: .04em; }
+.laden-kachel-wert { font: 600 20px var(--ui); margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.laden-kachel-unten { font: 11px var(--ui); opacity: .65; }
+.laden-diagramm { width: 100%; height: auto; margin: 0 0 8px; font: 10px var(--ui); fill: currentColor; }
+.laden-diagramm .gitter { stroke: currentColor; opacity: .12; }
+.laden-diagramm text { opacity: .6; }
+.laden-diagramm .saeule { fill: #c9a24a; }
+.laden-diagramm .saeule.heute { fill: #8a5a1c; }
+.laden-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 0 0 12px; }
+.laden-angebot { text-align: left; border: 1px solid var(--linie); border-radius: 10px; padding: 8px; background: #fff; cursor: pointer; font: 13px var(--ui); color: var(--tinte); position: relative; }
+.laden-bild { aspect-ratio: 1; display: grid; place-items: center; background: #f4efe4; border-radius: 6px; margin: 0 0 6px; overflow: hidden; font-size: 34px; }
+.laden-bild img { width: 100%; height: 100%; object-fit: cover; }
+.laden-titel { font-weight: 600; }
+.laden-preis { font-variant-numeric: tabular-nums; margin: 2px 0; }
+.laden-verkauft { font-size: 11px; opacity: .65; }
+.laden-angebot.ausverkauft::after { content: 'AUSVERKAUFT'; position: absolute; top: 18px; left: 50%; transform: translateX(-50%) rotate(-12deg); border: 2px solid #c0392b; color: #c0392b; font: 700 11px var(--ui); padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.85); }
+.laden-bestellungen { list-style: none; padding: 0; margin: 0 0 10px; font: 13px var(--ui); }
+.laden-bestellungen li { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; padding: 6px 0; border-bottom: 1px solid var(--linie); }
+.laden-bestellungen .laden-was { grid-column: 2; opacity: .75; }
+.laden-bestellungen .laden-betrag { grid-row: 1; grid-column: 3; font-variant-numeric: tabular-nums; font-weight: 600; }
+.laden-fussnote { font: 11px var(--ui); opacity: .55; margin-top: 10px; }
+.laden-toast { position: fixed; left: 16px; bottom: 90px; z-index: 5; max-width: min(420px, 80vw); background: #fff; border: 1px solid var(--linie); border-radius: 12px; padding: 8px 12px; font: 13px var(--ui); box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
 .galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin: 0 0 14px; }
 .gemalt { margin: 0; background: #fff; border: 1px solid var(--linie); border-radius: 10px; padding: 6px; }
 .gemalt img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; }

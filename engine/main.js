@@ -19,6 +19,7 @@ const { erzeugeGehirn } = await import(`./gehirn.js?v=${V}`);
 const { erzeugeWesen } = await import(`./wesen.js?v=${V}`);
 const { erzeugeTageslicht, lichtWerte } = await import(`./tageslicht.js?v=${V}`);
 const { erzeugeFundstuecke } = await import(`./fundstuecke.js?v=${V}`);
+const { ladenBericht, ladenAngebote, ladenStunde, betrag, WAEHRUNG } = await import(`./laden.js?v=${V}`);
 
 // ---------- Daten laden ----------
 // Pfade sind immer vom Hauptordner aus gemeint (z. B. "vision/zustand.json").
@@ -844,9 +845,127 @@ panels.bibliothek = async (box) => {
     box.append(knopf);
   }
 };
+// ---------- Visions Laden: Werke verkaufen (Spielgeld: Rabentaler), mit Statistik ----------
+let ladenDaten = {};
+let werkeListe = [];
+const zahl = (x) => Math.round(x).toLocaleString('de-DE');
+const prozent = (x) => `${(x * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })} %`;
+panels.laden = async (box) => {
+  [ladenDaten, werkeListe] = await Promise.all([ladeJSON('vision/laden.json', {}), ladeJSON('werke/werke.json', [])]);
+  const b = ladenBericht(ladenDaten, werkeListe, Date.now(), 30);
+  const kopf = el('div', 'laden-kopf');
+  kopf.append(el('div', 'laden-name', ladenDaten.name || 'Visions Laden'),
+    el('div', 'laden-live', `● ${b.geradeDa} ${b.geradeDa === 1 ? 'Person schaut' : 'Leute schauen'} gerade · geöffnet seit ${new Date(b.eroeffnet).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' })}`));
+  box.append(kopf);
+  if (ladenDaten.notiz) box.append(el('p', 'stimmung', ladenDaten.notiz));
+  // Kennzahlen
+  const veraenderung = (a, c) => (c ? `${a >= c ? '▲' : '▼'} ${prozent(Math.abs(a - c) / c)} zu gestern` : '');
+  const kacheln = el('div', 'laden-kacheln');
+  for (const [titel, wert, unten] of [
+    ['Umsatz heute', betrag(b.heute.umsatz), veraenderung(b.heute.umsatz, b.gestern.umsatz)],
+    ['Bestellungen heute', zahl(b.heute.bestellungen), veraenderung(b.heute.bestellungen, b.gestern.bestellungen)],
+    ['Besucher heute', zahl(b.heute.besucher), veraenderung(b.heute.besucher, b.gestern.besucher)],
+    ['Kaufquote (30 Tage)', prozent(b.quote), `${zahl(b.bestellungen)} Bestellungen`],
+    ['Ø Bestellwert', betrag(b.korb), '30 Tage'],
+    ['Kasse', betrag(b.kasse), b.ausgaben ? `${betrag(b.ausgaben)} ausgegeben` : 'seit Eröffnung'],
+  ]) {
+    const k = el('div', 'laden-kachel');
+    k.append(el('div', 'laden-kachel-titel', titel), el('div', 'laden-kachel-wert', wert), el('div', 'laden-kachel-unten', unten));
+    kacheln.append(k);
+  }
+  box.append(kacheln);
+  // Umsatz der letzten 30 Tage als Säulen
+  box.append(el('h3', 'unterueberschrift', 'Umsatz pro Tag'));
+  const tage = b.tage;
+  const max = Math.max(1, ...tage.map((t) => t.umsatz));
+  const B = 600, H = 170, unten = 22, links = 34;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${B} ${H}`);
+  svg.setAttribute('class', 'laden-diagramm');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Umsatz pro Tag');
+  const breite = (B - links) / Math.max(1, tage.length);
+  const linie = (y, text) => {
+    const l = document.createElementNS(svg.namespaceURI, 'line');
+    l.setAttribute('x1', links); l.setAttribute('x2', B); l.setAttribute('y1', y); l.setAttribute('y2', y); l.setAttribute('class', 'gitter');
+    const tx = document.createElementNS(svg.namespaceURI, 'text');
+    tx.setAttribute('x', links - 4); tx.setAttribute('y', y + 3); tx.setAttribute('text-anchor', 'end'); tx.textContent = text;
+    svg.append(l, tx);
+  };
+  for (const f of [0, 0.5, 1]) linie(H - unten - f * (H - unten - 8), zahl(max * f));
+  tage.forEach((t, i) => {
+    const h = (t.umsatz / max) * (H - unten - 8);
+    const r = document.createElementNS(svg.namespaceURI, 'rect');
+    r.setAttribute('x', links + i * breite + breite * 0.15); r.setAttribute('width', breite * 0.7);
+    r.setAttribute('y', H - unten - h); r.setAttribute('height', Math.max(0.5, h)); r.setAttribute('rx', 2);
+    r.setAttribute('class', i === tage.length - 1 ? 'saeule heute' : 'saeule');
+    const tip = document.createElementNS(svg.namespaceURI, 'title');
+    tip.textContent = `${new Date(`${t.tag}T12:00`).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' })}: ${betrag(t.umsatz)}, ${t.bestellungen} Bestellungen, ${t.besucher} Besucher`;
+    r.append(tip);
+    svg.append(r);
+    if (i % Math.ceil(tage.length / 6) === 0 || i === tage.length - 1) {
+      const tx = document.createElementNS(svg.namespaceURI, 'text');
+      tx.setAttribute('x', links + i * breite + breite / 2); tx.setAttribute('y', H - 6); tx.setAttribute('text-anchor', 'middle');
+      tx.textContent = new Date(`${t.tag}T12:00`).toLocaleDateString('de-DE', { day: 'numeric', month: 'numeric' });
+      svg.append(tx);
+    }
+  });
+  box.append(svg);
+  // Angebote
+  box.append(el('h3', 'unterueberschrift', 'Im Angebot'));
+  const raster = el('div', 'laden-raster');
+  const symbol = { bild: '◐', musik: '♪', text: '✎', druck: '▣', postkarte: '✉' };
+  for (const a of b.angebote) {
+    const karte = el('button', `laden-angebot${a.ausverkauft ? ' ausverkauft' : ''}`);
+    karte.type = 'button';
+    const bildBox = el('div', 'laden-bild');
+    if (a.bild) { const img = el('img'); img.src = frisch(a.bild); img.alt = a.titel; img.loading = 'lazy'; bildBox.append(img); }
+    else bildBox.append(el('span', '', symbol[a.typ] ?? '•'));
+    karte.append(bildBox, el('div', 'laden-titel', a.titel), el('div', 'laden-preis', betrag(a.preis)),
+      el('div', 'laden-verkauft', a.ausverkauft ? 'Ausverkauft' : `${a.verkauft} verkauft${a.auflage ? ` · ${a.auflage - a.verkauft} übrig` : ''}`));
+    const werk = werkeListe.find((w) => w.id === a.werk);
+    if (werk) karte.addEventListener('click', () => zeigeWerk(werk));
+    raster.append(karte);
+  }
+  if (!b.angebote.length) raster.append(el('p', 'leer', 'Noch nichts im Angebot.'));
+  box.append(raster);
+  // Letzte Bestellungen
+  box.append(el('h3', 'unterueberschrift', 'Letzte Bestellungen'));
+  const liste = el('ol', 'laden-bestellungen');
+  for (const v of b.letzte.slice(0, 12)) {
+    const li = el('li');
+    li.append(el('span', 'zeit', new Date(v.zeit).toLocaleString('de-DE', { weekday: 'short', hour: '2-digit', minute: '2-digit' })),
+      el('span', 'laden-wer', `${v.kunde} aus ${v.ort}`), el('span', 'laden-was', v.titel), el('span', 'laden-betrag', betrag(v.preis)));
+    liste.append(li);
+  }
+  if (!b.letzte.length) liste.append(el('li', 'leer', 'Noch keine Bestellungen.'));
+  box.append(liste);
+  box.append(el('p', 'laden-fussnote', `Bezahlt wird mit ${WAEHRUNG.name}n (${WAEHRUNG.kurz}), dem Spielgeld aus Visions Welt. Die Käufer kommen aus Orten seiner Welt.`));
+};
+// Neue Bestellung? Kurz unten links zeigen
+{
+  const toast = el('div', 'laden-toast');
+  toast.hidden = true;
+  document.body.append(toast);
+  let gesehen = Date.now();
+  setInterval(() => {
+    if (document.hidden || !werkeListe.length) return;
+    const jetzt = Date.now();
+    const h = Math.floor(jetzt / 3600000) * 3600000;
+    const angebote = ladenAngebote(ladenDaten, werkeListe);
+    const neu = [...ladenStunde(ladenDaten, angebote, h - 3600000).verkaeufe, ...ladenStunde(ladenDaten, angebote, h).verkaeufe]
+      .filter((v) => v.zeit > gesehen && v.zeit <= jetzt);
+    gesehen = jetzt;
+    const v = neu[neu.length - 1];
+    if (!v) return;
+    toast.textContent = `🛒 Neue Bestellung: „${v.titel}“ · ${betrag(v.preis)} · ${v.kunde} aus ${v.ort}`;
+    toast.hidden = false;
+    setTimeout(() => { toast.hidden = true; }, 7000);
+  }, 20000);
+}
 panels.gehirn = async (box) => gehirn.zeigeScan(box);
 panels.seele = async (box) => gehirn.zeigeSeele(box);
-const TITEL = { tasche: 'Visions Tasche', bibliothek: 'Bibliothek', gehirn: 'Gehirn-Scan', seele: 'Seele', gefuehle: 'Gefühle', tagebuch: 'Tagebuch', werke: 'Werke', projekte: 'Projekte', wuensche: 'Wunschliste', chat: 'Mit Vision sprechen' };
+const TITEL = { laden: 'Laden', tasche: 'Visions Tasche', bibliothek: 'Bibliothek', gehirn: 'Gehirn-Scan', seele: 'Seele', gefuehle: 'Gefühle', tagebuch: 'Tagebuch', werke: 'Werke', projekte: 'Projekte', wuensche: 'Wunschliste', chat: 'Mit Vision sprechen' };
 let offenesPanel = null;
 async function oeffnePanel(name) {
   if (offenesPanel === name) { schliessePanel(); return; }
@@ -977,6 +1096,7 @@ async function ladeAlles() {
   zustand = z ?? {};
   seeleDaten = seele ?? { fragen: [] };
   innenDaten = innen && typeof innen === 'object' && !Array.isArray(innen) ? innen : {};
+  [ladenDaten, werkeListe] = await Promise.all([ladeJSON('vision/laden.json', {}), ladeJSON('werke/werke.json', [])]);
   wesenListe = Array.isArray(wesenDaten?.wesen) ? wesenDaten.wesen : [];
   herz.setze({ zustand, objekte: welt?.objekte ?? [], wesen: wesenListe, seele: seeleDaten, innen: innenDaten });
   setzeUnterzeile();

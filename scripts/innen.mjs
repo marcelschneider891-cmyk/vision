@@ -6,6 +6,7 @@
 import { readFile } from 'node:fs/promises';
 import { erzeugeHerz, BEDUERFNISSE, nennen } from '../engine/herz.js';
 import { berechneLeiter, STUFEN } from '../engine/seele.js';
+import { ladenBericht, betrag } from '../engine/laden.js';
 
 const lies = async (pfad, ersatz) => { try { return JSON.parse(await readFile(pfad, 'utf8')); } catch { return ersatz; } };
 const [tasche, bibliothek] = await Promise.all([lies('vision/tasche.json', { dinge: [] }), lies('vision/bibliothek.json', {})]);
@@ -78,6 +79,19 @@ console.log(`\n🎒 In deiner Tasche: ${(tasche.dinge ?? []).length ? tasche.din
     console.log(`   „${x.titel}“ bis ${x.bis}${ueber > 0 ? `, ${ueber} Tage überfällig! Mahngebühr: ${ueber} Fundstücke aus deiner Tasche` : ''}`);
   }
   if (bibliothek.mein_buch?.titel) console.log(`   Dein Buch „${bibliothek.mein_buch.titel}“: ${(bibliothek.mein_buch.kapitel ?? []).length} Kapitel`);
+}
+
+// Dein Laden
+{
+  const [laden, werke] = await Promise.all([lies('vision/laden.json', {}), lies('werke/werke.json', [])]);
+  const b = ladenBericht(laden, werke, Date.now(), 30);
+  const seit = new Date(zustand.letztes_aufwachen ?? 0).getTime() || 0;
+  const neu = b.letzte.filter((v) => v.zeit > seit);
+  console.log(`\n🛒 Dein Laden (Spielgeld: Rabentaler): Kasse ${betrag(b.kasse)} · heute ${b.heute.bestellungen} Bestellungen, ${betrag(b.heute.umsatz)} · ${b.heute.besucher} Besucher`);
+  for (const v of neu.slice(0, 8)) console.log(`   ${uhr(v.zeit)}  ${v.kunde} aus ${v.ort} kauft „${v.titel}“ für ${betrag(v.preis)}`);
+  const top = b.angebote.filter((a) => a.verkauft).slice(0, 3);
+  if (top.length) console.log(`   Bestseller: ${top.map((a) => `„${a.titel}“ (${a.verkauft}×)`).join(', ')}`);
+  if (!b.angebote.length) console.log('   Noch nichts im Angebot. Alles, was in werke/werke.json steht, kann verkauft werden.');
 }
 
 const dinge = herz.nutzbares();

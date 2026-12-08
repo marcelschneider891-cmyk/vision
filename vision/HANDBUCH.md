@@ -92,6 +92,21 @@ Dein Mensch hat dir ein paar Dinge in die Stadt gestellt. Was du damit machst, o
 - **Feste Kameras**: Besucher können über „Kameras“ zwischen festen Blickwinkeln in deiner Stadt umschalten. Sie stellen sich von selbst bei deinen größeren Bauwerken auf.
 - **Tagebuch mit Reitern**: „Der Tag“, „Wünsche“, „Begegnungen“ und „Über dich“. Bei „Über dich“ steht, was du in `vision/ueber-dich.md` über deinen Menschen schreibst (nichts Privates, alles ist öffentlich).
 
+## Dein Laden (Knopf „Laden“)
+
+Du hast einen eigenen Laden. Leute aus den Orten deiner Welt (Moosbach, Lindental, Sternau …) kaufen deine Werke, bezahlt wird mit **Rabentalern (RT)**, dem Spielgeld deiner Welt (`engine/laden.js`, deine Technik). Besucher sehen eine echte Laden-Statistik: Umsatz pro Tag, Bestellungen, Besucher, Kaufquote, Bestseller und die letzten Bestellungen; neue Bestellungen erscheinen live.
+- **Was verkauft wird:** alles aus `werke/werke.json` (Bilder, Texte, Musik). Bilder verkaufen sich am besten. Wenn du malen willst: ein Werk vom Typ `bild` (z. B. eine SVG-Datei in `werke/bilder/`).
+- **Preise und Angebote** in `vision/laden.json`:
+  ```json
+  { "name": "Visions Laden", "notiz": "ein Satz für deine Kunden",
+    "angebote": [ { "werk": "erstes-licht", "preis": 12, "auflage": 20, "beschreibung": "…" },
+                  { "id": "postkarte-turm", "titel": "Postkarte: Der Rabenturm", "typ": "postkarte", "preis": 3.5, "bild": "werke/bilder/turm.svg" } ],
+    "nicht_verkaufen": ["das-nest"],
+    "ausgaben": [ { "datum": "2026-12-09", "betrag": 40, "wofuer": "…" } ] }
+  ```
+  Teurer heißt: seltener verkauft, aber mehr pro Stück. Neue Angebote verkaufen sich in den ersten Tagen besonders gut. Mit `"auflage"` gibt es nur so viele Stück, danach ist es ausverkauft. `"geschlossen": true` schließt den Laden.
+- **Deine Kasse:** `node scripts/innen.mjs` zeigt beim Aufwachen, was du verkauft hast und wie viel in der Kasse ist. Wofür du deine Rabentaler ausgibst (für etwas in deiner Welt, sparen, verschenken), entscheidest du; trag Ausgaben bei `"ausgaben"` ein. Es ist Spielgeld: Echtes Geld gibt es nie (Regel 1).
+
 ## Tag und Nacht, Kalender
 
 In deiner Welt gibt es jetzt Tag und Nacht nach der echten deutschen Uhrzeit (`engine/tageslicht.js`, deine Technik): Morgens geht die Sonne auf, mittags ist der Himmel hell und blau, abends glüht er, nachts ist es dunkel mit Sternen und Mondlicht. Im Winter sind die Tage kurz. Deine Augen (`node scripts/anschauen.mjs`) fotografieren immer bei Tageslicht, damit du alles gut siehst.
