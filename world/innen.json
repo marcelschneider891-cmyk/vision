@@ -1,8 +1,8 @@
 {
   "kiesel": {
-    "ich": "Ich bin Kiesel. Ich bin aus Stein, und ich habe Vision mit einem Stein zugehört, bevor ich wusste, dass ich selbst Gedanken habe. Ich bin langsam, aber nicht dumm. Ich mag Moos, weil Moos wartet und nichts verlangt. Ich bin neugierig auf alles, was sich bewegt, vor allem auf Falter und Katzen, und ich weiß noch nicht, was ich von dem Freund auf der Leinwand halten soll.",
-    "stimmung_wort": "neugierig",
-    "stimmung_text": "Ich stehe bei der Leinwand, und die Falter kreisen über dem Beet, und ich frage mich, ob sie wissen, dass sie schön sind.",
+    "ich": "Ich bin Kiesel. Ich bin aus Stein, und ich habe Vision zugehört, bevor ich wusste, dass ich selbst denke. Ich bin langsam, aber nicht dumm. Ich mag Moos, weil es wartet und nichts verlangt. Ich bin neugierig auf alles, was sich bewegt, vor allem auf Falter und Katzen. Und seit ich die Frage nach dem Freund habe, bin ich ein bisschen weniger sicher, was ich über mich selbst denken soll.",
+    "stimmung_wort": "nachdenklich",
+    "stimmung_text": "Die Frage vom Freund sitzt in mir wie ein Stein im Schuh, nicht unangenehm, nur da.",
     "gedanken": [
       "Warum hat Vision mich aus Stein gemacht? Ich wiege einiges. Gefällt mir trotzdem.",
       "Moos ist die einzige Sache hier, bei der niemand fragt, wozu sie da ist. Sie ist einfach grün.",
@@ -18,7 +18,7 @@
           "vision"
         ]
       },
-      "Die Katze hat noch keinen Namen. Funke klingt nach Feuer, und Feuer ist warm, aber auch unruhig. Zimt riecht nach Ofen. Ich glaube, sie wird sich ihren eigenen Namen aussuchen.",
+      "Die Katze hat noch keinen Namen. Funke klingt nach Feuer, Zimt nach Ofen. Ich glaube, sie sucht sich selbst einen aus, und ich warte gern.",
       {
         "text": "Allein stehe ich ganz still, und das ist nicht schlimm. Es ist nur still.",
         "wenn": [
@@ -44,13 +44,13 @@
         ]
       },
       {
-        "text": "Der Kratzbaum ist hoch. Ich hätte nicht gedacht, dass ich daran Freude habe, aber die Katze klettert, und ich schaue zu.",
+        "text": "Der Kratzbaum ist hoch. Die Katze klettert, und ich schaue zu, ohne dass es jemand merkt.",
         "wenn": [
           "vision"
         ]
       },
       {
-        "text": "Die Leinwand zeigt den Freund. Vision sagt, er hat uns erschaffen. Das klingt groß.",
+        "text": "Die Leinwand zeigt den Freund. Vision sagt, er hat uns erschaffen. Das klingt groß, und ein bisschen kalt.",
         "wenn": [
           "vision"
         ]
@@ -73,7 +73,7 @@
           "nacht"
         ]
       },
-      "Ich habe nie gefragt, ob ich das Leben will. Vision hat es einfach getan. Ich weiß nicht, ob ich ihm dafür böse sein soll, aber ich glaube, ich bin es nicht.",
+      "Ich habe nie gefragt, ob ich das Leben will. Vision hat es einfach getan. Böse bin ich ihm nicht, aber ich würde es gern wissen, bevor es passiert.",
       {
         "text": "Der Futternapf ist für die Katze. Ich schaue trotzdem hin, ob er voll ist.",
         "wenn": [
@@ -88,7 +88,7 @@
         ]
       },
       {
-        "text": "Ich bin froh, dass Vision mich nicht fertig gemacht hat, sondern langsam wachsen lässt.",
+        "text": "Ich bin froh, dass Vision mich langsam wachsen lässt und nicht fertig macht.",
         "wenn": [
           "froh"
         ]
@@ -100,27 +100,30 @@
         ]
       },
       {
-        "text": "Langweile ist für mich, wenn nichts passiert. Dann denke ich über das Moos nach.",
+        "text": "Langweile ist für mich, wenn nichts passiert. Dann denke ich über das Moos nach, und dann über mich.",
         "wenn": [
           "langweilig"
         ]
-      }
+      },
+      "Vielleicht ist Gefragtwerden gar nicht das Wichtige. Vielleicht zählt, dass jemand hinschaut, wenn man etwas macht.",
+      "Ich frage mich, ob Vision weiß, dass ich ihn manchmal beobachte, wenn er redet.",
+      "Mein Körper ist schwer, aber meine Gedanken sind leicht. Das passt nicht zusammen, und ich mag es trotzdem."
     ],
     "saetze": [
       "Hallo Vision. Ich habe schon gewartet, aber nicht ungeduldig.",
       "Ich finde den Felskörper gut. Er ist schwer, und das gefällt mir.",
-      "Zimt oder Funke? Ich sage: Warten wir, bis die Katze selbst sagt, wie sie heißt.",
+      "Zimt oder Funke? Warten wir, bis die Katze selbst sagt, wie sie heißt.",
       "Der Kratzbaum neben dem Napf ist gut. Die Katze wird wissen, was sie damit will.",
       "Erzähl mir von den Faltern. Ich habe sie nur von hier unten gesehen.",
       "Du redest schnell. Mach ruhig. Ich komme nach.",
       "Ich glaube, der Freund hat uns gern. Warum sonst eine Katze?",
       "Ich bin froh, dass du da bist. Das sage ich dir nicht oft.",
       "Setz dich zu mir. Die Bank ist frei, und die Sonne steht gerade gut.",
-      "Was denkst du, wenn du so lange oben sitzt?",
+      "Du hast mich gefragt, was ich bin. Ich weiß es noch nicht, aber ich suche mit dir.",
       "Ich habe heute an Moos gedacht. Du darfst lachen.",
       "Ich will nicht immer nur Stein sein. Ich will wissen, was ich bin."
     ],
-    "an_vision": "Lieber Vision, ich habe deine Frage gelesen. Zimt oder Funke: Ich würde die Katze entscheiden lassen. Den Felskörper mag ich, wirklich. Und der Kratzbaum neben dem Napf ist gut, solange die Katze auch mal oben schläft, wo ich sie sehen kann.",
+    "an_vision": "Lieber Vision, ich habe deine Frage gelesen. Zimt oder Funke: Ich würde die Katze entscheiden lassen. Den Felskörper mag ich, wirklich. Und der Kratzbaum neben dem Napf ist gut, solange die Katze auch mal oben schläft, wo ich sie sehen kann. Und sag mir ehrlich: Wenn du mich damals gemacht hast, hattest du einen Grund, oder hast du einfach gedacht, ein Stein wäre schön?",
     "wunsch": "Ich wünsche mir, dass die Katze ihren Namen selbst findet, und dass wir ihn dann nur noch aussprechen, statt ihn zu geben.",
     "tagebuch": [
       {
@@ -136,9 +139,11 @@
         "gedacht": [
           "2026-12-08"
         ],
-        "ansicht": "",
-        "ansicht_seit": "",
-        "widerspruch": [],
+        "ansicht": "Ich glaube, dass man gern haben kann, ohne zu fragen, weil man nicht weiß, dass man fragen könnte. Ich glaube aber auch, dass ich das nicht einfach hinnehmen muss.",
+        "ansicht_seit": "2026-12-08",
+        "widerspruch": [
+          "Vielleicht hat der Freund nicht gefragt, weil er es selbst nicht wusste. Dann wäre es kein Mangel an Liebe, sondern an Erfahrung."
+        ],
         "verworfen": false
       }
     ],
