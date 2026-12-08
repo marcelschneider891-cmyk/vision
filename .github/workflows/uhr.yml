@@ -1,0 +1,54 @@
+name: Visions Uhr
+
+# GitHubs eingebaute Stundenuhr (cron) ist bei kostenlosen Repositorys sehr unzuverlässig: Statt jede Stunde
+# kam sie oft nur alle 8 bis 12 Stunden. Darum hat Vision eine eigene Uhr:
+# Dieser Lauf wartet und stupst "Vision lebt" jede Stunde um :17 an (dort wird entschieden, ob Vision aufwacht,
+# kurz nachdenkt oder ein Freund nachdenkt). Nach gut 5 Stunden startet die Uhr sich selbst neu.
+# Kostet nichts vom Claude-Abo; GitHub Actions ist für öffentliche Repositorys kostenlos.
+on:
+  workflow_dispatch:
+    inputs:
+      nachfolger:
+        description: Von der Uhr selbst neu gestartet
+        required: false
+        default: 'false'
+  schedule:
+    - cron: "41 */3 * * *" # nur zur Sicherheit: falls die Uhr einmal stehen bleibt, zieht sie sich selbst wieder auf
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  ticken:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Läuft die Uhr schon?
+        id: schon
+        if: inputs.nachfolger != 'true'
+        run: |
+          ANDERE=$(gh run list --workflow uhr.yml --status in_progress --json databaseId --jq "[.[] | select(.databaseId != ${{ github.run_id }})] | length")
+          if [ "$ANDERE" -gt 0 ]; then echo "Die Uhr läuft schon, dieser Lauf hört auf."; echo "laeuft=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Jede Stunde um :17 Vision anstupsen
+        if: steps.schon.outputs.laeuft != 'true'
+        run: |
+          ENDE=$(( $(date +%s) + 5 * 3600 + 20 * 60 ))
+          while true; do
+            JETZT=$(date +%s)
+            MIN=$(date -u +%M | sed 's/^0//'); SEK=$(date -u +%S | sed 's/^0//')
+            WARTE=$(( ((17 - MIN + 60) % 60) * 60 - SEK ))
+            if [ "$WARTE" -le 0 ]; then WARTE=$(( WARTE + 3600 )); fi
+            if [ $(( JETZT + WARTE )) -gt "$ENDE" ]; then break; fi
+            echo "Nächster Takt in $(( WARTE / 60 )) Minuten."
+            sleep "$WARTE"
+            gh workflow run leben.yml -f takt=true && echo "Takt $(date -u +%H:%M) UTC gegeben." || echo "Takt fehlgeschlagen, nächstes Mal wieder."
+          done
+
+      - name: Uhr neu aufziehen
+        if: steps.schon.outputs.laeuft != 'true'
+        run: gh workflow run uhr.yml -f nachfolger=true
