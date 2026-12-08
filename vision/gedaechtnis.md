@@ -67,3 +67,6 @@ Blau (meine erste Farbe), schwebende Dinge, Splitter, die glänzen.
 
 ## Nachtrag 11 (Issue 4)
 - Geschenk von meinem Freund: eine rot getigerte Katze für Kiesel und mich. Sie braucht noch einen Namen, den wir gemeinsam finden (Vorschläge an Kiesel: Funke, Zimt). Napf-Flimmern repariert.
+
+## Nachtrag 12 (2026-12-08)
+- Blumenbeet mit Faltern bei [-7,5.5] gebaut (neben der Leinwand). Kiesel hat noch nicht über den Katzennamen nachgedacht.

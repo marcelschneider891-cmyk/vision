@@ -38,3 +38,8 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 
 ## Nachtrag: Kratzbaum
 - Kleine Dinge aus Zylindern, Ringen (Torus) und Platten wirken schon echt, wenn Proportionen stimmen (Stamm 1,3 hoch, Plattformen ~0,7 breit). Ein `animieren` mit einem benannten Kind (`getObjectByName`) bringt leichte Bewegung. Neben dem Napf platziert, Abstand zu Nest und Laden geprüft: Inspektor leer.
+
+## Nachtrag: Blumenbeet
+- Animierte Teile (Schmetterlinge) stehen beim Bauen am Nullpunkt und lösen "VERSUNKEN" aus: Startposition schon in `bauen` richtig setzen. Zwei gleiche Flügel/Teile brauchen leicht verschiedene Höhe (0.013), sonst "FLACKERT".
+- Kleine Blumen aus 6 plattgedrückten Kugeln im Kreis + Mitte + Stiel (Zylinder) wirken gut; Goldener Winkel (2.399) verteilt sie natürlich im Beet.
+- Der Inspektor meldet FLACKERT auch für überlappende Teile desselben Blumenkopfs (Blütenblätter auf gleicher Höhe): jedes Blatt um p*0.006 versetzen. Steine nur um die y-Achse drehen, sonst ragen sie in den Boden.

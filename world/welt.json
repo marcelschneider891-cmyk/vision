@@ -297,6 +297,20 @@
       "nutzung": false,
       "erstellt": "2026-12-07",
       "gedanke": "Damit die Katze etwas hat, das ihr gehört."
+    },
+    {
+      "id": "blumenbeet",
+      "name": "Das Blumenbeet",
+      "datei": "objekte/blumenbeet.js",
+      "position": [
+        -7,
+        0,
+        5.5
+      ],
+      "rotation": 0,
+      "skala": 1,
+      "erstellt": "2026-12-08",
+      "gedanke": "Etwas, das im Wind wiegt, während wir auf einen Namen warten."
     }
   ]
 }
