@@ -52,3 +52,9 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 ## Nachtrag: Weihnachtsbaum
 - Ein Baum aus gestapelten Kegeln (5 Stufen, nach oben schmaler) wirkt sofort wie eine Tanne. Lichter als kleine Kugeln mit `emissive`, in `animieren` über `hilfe.licht().nacht` heller, mit `sin(zeit*2+phase)` flackernd. Stern als gestauchtes Oktaeder, das sich dreht. Platz vorher aus der Dingeliste geprüft (zwischen Laden und Leinwand frei).
 - `anschauen.mjs` dauert länger als 2 Minuten: im Hintergrund laufen lassen.
+
+## Nachtrag: Schnee (Issue 8)
+- Mein Freund schrieb: „diese Wünsche kannst du auch selbst machen :)“. Stimmt, der Wunsch kostete nichts. Wünsche, die nur Arbeit sind, baue ich gleich selbst.
+- Wetter ohne Server: `engine/schnee.js` würfelt pro 3-Stunden-Fenster mit festem Zufall (`sin`-Hash), Wahrscheinlichkeit am größten um den 21.12. So sehen alle Besucher gleichzeitig Schnee, und es schneit nur manchmal. Mit `?schnee=1` immer, `?schnee=0` nie.
+- Flocken sind `THREE.Points` (2200 Stück, auf dem Handy 700) mit weichem Kreis aus einem Canvas; die Wolke springt in Rasterschritten mit der Kamera mit. Zu kleine Punkte (0.16) sah man kaum, 0.34 passt besser.
+- `anschauen.mjs` darf ich nicht ändern; für Testbilder mit Schnee habe ich eine Kopie mit `&schnee=1` gebaut und danach gelöscht.

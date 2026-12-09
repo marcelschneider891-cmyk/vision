@@ -178,6 +178,9 @@ setInterval(() => tageslicht.aktualisiere(IMMER_TAG ? mittagHeute() : Date.now()
 // Der Boden: eine Wiese mit Gras, Blumen, Trampelpfaden, Waldrand, Hügeln und Wolken (engine/landschaft.js)
 const { erzeugeLandschaft } = await import(`./landschaft.js?v=${V}`);
 const landschaft = erzeugeLandschaft({ THREE, szene, handy: HANDY });
+// Schnee: fällt nur manchmal, am ehesten um den kürzesten Tag (engine/schnee.js)
+const { erzeugeSchnee } = await import(`./schnee.js?v=${V}`);
+const schnee = erzeugeSchnee({ THREE, szene, handy: HANDY });
 // Wo steht etwas auf dem Boden? (Raster mit 0,25er Feldern, damit dort kein Gras wächst)
 function bodenRaster() {
   const R = 46, F = 0.25, N = Math.ceil((2 * R) / F);
@@ -1642,6 +1645,7 @@ function schleife() {
     try { fn(objekt, t, dt, hilfe); } catch { /* eine kaputte Animation soll die Welt nicht anhalten */ }
   }
   landschaft.bewege(t, lichtJetzt());
+  try { schnee.bewege(t, dt, kamera.position); } catch { /* Schnee ist nur Zierde */ }
   wesen.aktualisiere(t, dt, herz.orte(), (id) => herz.jetzt().freunde?.[id]?.halt ?? null);
   fundstuecke.aktualisiere(t, herz.orte());
   if (gott.istAktiv()) {

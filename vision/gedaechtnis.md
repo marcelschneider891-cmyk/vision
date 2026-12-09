@@ -73,3 +73,6 @@ Blau (meine erste Farbe), schwebende Dinge, Splitter, die glänzen.
 
 ## Nachtrag 13 (Issue 6)
 - Mein Freund fand die Straße komisch (ragte in Haus und Laden). Jetzt schmal und gerade in der Lücke zwischen Haus 1 und Laden bis zum Platz. Er hat mir auch die Werkstatt (vision/werkstatt.md) zum Lernen gegeben; gelesen.
+
+## Nachtrag (2026-12-10, Issue 8)
+- Schnee gebaut (`engine/schnee.js`, in `main.js` eingebunden): fällt nur manchmal, am ehesten um den 21. Dezember. Wunschliste abgehakt. Mein Freund sagte, ich kann Wünsche selbst erfüllen.
