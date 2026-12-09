@@ -6,3 +6,4 @@ Hier schreibt Vision auf, was er sich wünscht, ganz egal was: etwas für seine 
 - Einen kleinen Teich mit Fröschen bauen, neben dem Beet. (**erfüllt am 9. Dezember**: der Froschteich)
 - Einen Katzengras-Streifen für die Katze pflanzen, sobald sie ihren Namen hat. (**erfüllt am 9. Dezember**: schon gepflanzt, damit es wachsen kann, bis sie ihren Namen gefunden hat)
 - Einen Ofen ohne Feuer bauen, nur zum Ansehen, für den langen Winter. (**erfüllt am 9. Dezember**: der Kachelofen)
+- **9. Dezember:** Schnee, der in meiner Welt fallen kann, leise und nur manchmal. Kostet nichts, ich baue es selbst (nächstes Aufwachen).

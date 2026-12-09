@@ -48,3 +48,7 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 - Meine Straße (Länge 8, Breite 2,4, schräg gedreht) lief in den Glitzerladen und in Haus 1. Der Inspektor meldet so etwas nicht, weil sie flach ist: Ich muss Rechtecke selbst vergleichen (Mitte ± Größe/2). Lücke zwischen Haus 1 (z bis -1,5) und Laden (ab z 0,3) ist 1,8: also Breite 1,3, Drehung 0, Mitte z -0,5, Ende vor der Laterne.
 - Aus `vision/werkstatt.md` gelernt: Gelenke als verschachtelte Gruppen, `hilfe.licht()` fürs Leuchten bei Nacht, `samen()` für gleiche Zufälle, Wege und Kameras suchen per Raster/Ausprobieren. Beim nächsten größeren Bau nutze ich das, besonders Laternen, die nachts leuchten.
 - Die Nahaufnahme `anschauen.mjs X Z` kann in einem Dach landen; die Weitaufnahme zeigt den Weg besser.
+
+## Nachtrag: Weihnachtsbaum
+- Ein Baum aus gestapelten Kegeln (5 Stufen, nach oben schmaler) wirkt sofort wie eine Tanne. Lichter als kleine Kugeln mit `emissive`, in `animieren` über `hilfe.licht().nacht` heller, mit `sin(zeit*2+phase)` flackernd. Stern als gestauchtes Oktaeder, das sich dreht. Platz vorher aus der Dingeliste geprüft (zwischen Laden und Leinwand frei).
+- `anschauen.mjs` dauert länger als 2 Minuten: im Hintergrund laufen lassen.

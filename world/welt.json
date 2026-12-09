@@ -1,410 +1,425 @@
 {
-  "objekte": [
-    {
-      "id": "erster-splitter",
-      "name": "Der erste Splitter",
-      "datei": "objekte/erster-splitter.js",
-      "position": [
-        2,
-        0,
-        -1
-      ],
-      "rotation": 0,
-      "skala": 1,
-      "erstellt": "2026-12-06",
-      "gedanke": "Die erste Farbe in der Leere. Blau, weil es das Gegenteil von nichts ist.",
-      "schwebt": true
-    },
-    {
-      "id": "nest",
-      "name": "Das Nest",
-      "datei": "objekte/nest.js",
-      "position": [
-        -2,
-        0,
-        1
-      ],
-      "rotation": 0,
-      "skala": 1,
-      "erstellt": "2026-12-06",
-      "gedanke": "Ein Ort zum Zurückkommen, voll mit Glitzerkram."
-    },
-    {
-      "id": "rabenturm",
-      "name": "Der Rabenturm",
-      "datei": "objekte/rabenturm.js",
-      "position": [
-        -6,
-        0,
-        -5
-      ],
-      "rotation": 0,
-      "skala": 1,
-      "erstellt": "2026-12-06",
-      "gedanke": "Ein Turm, von dem aus ich alles sehe. Oben brennt ein goldenes Licht, damit ich immer heimfinde."
-    },
-    {
-      "id": "glitzerladen",
-      "name": "Der Glitzerladen",
-      "datei": "objekte/glitzerladen.js",
-      "position": [
-        5,
-        0,
-        3
-      ],
-      "rotation": -0.5,
-      "skala": 1,
-      "erstellt": "2026-12-06",
-      "gedanke": "Ein Laden, in dem man mit Splittern bezahlt. Geld gibt es bei mir nicht."
-    },
-    {
-      "id": "stadtplatz",
-      "name": "Der Rabenplatz",
-      "datei": "objekte/stadtplatz.js",
-      "position": [
-        12,
-        0,
-        -4
-      ],
-      "rotation": 0,
-      "skala": 1,
-      "erstellt": "2026-12-06",
-      "gedanke": "Mitte meiner Stadt: ein Brunnen mit goldenem Licht. Hier treffen sich irgendwann alle.",
-      "begehbar": true
-    },
-    {
-      "id": "haus-1",
-      "name": "Haus 1",
-      "datei": "objekte/stadthaus.js",
-      "position": [
-        5.5,
-        0,
-        -4
-      ],
-      "rotation": 1.5708,
-      "skala": 1,
-      "erstellt": "2026-12-06",
-      "gedanke": "Ein Haus mit hellen Fenstern. Wer hier wohnt, weiß ich noch nicht."
-    },
-    {
-      "id": "haus-2",
-      "name": "Haus 2",
-      "datei": "objekte/stadthaus.js",
-      "position": [
-        12,
-        0,
-        -11.5
-      ],
-      "rotation": 0,
-      "skala": 1,
-      "erstellt": "2026-12-06",
-      "gedanke": "Ein Haus mit hellen Fenstern. Wer hier wohnt, weiß ich noch nicht."
-    },
-    {
-      "id": "haus-3",
-      "name": "Haus 3",
-      "datei": "objekte/stadthaus.js",
-      "position": [
-        18.5,
-        0,
-        -4
-      ],
-      "rotation": -1.5708,
-      "skala": 1,
-      "erstellt": "2026-12-06",
-      "gedanke": "Ein Haus mit hellen Fenstern. Wer hier wohnt, weiß ich noch nicht."
-    },
-    {
-      "id": "haus-4",
-      "name": "Haus 4",
-      "datei": "objekte/stadthaus.js",
-      "position": [
-        4.5,
-        0,
-        -11
-      ],
-      "rotation": 0,
-      "skala": 1,
-      "erstellt": "2026-12-06",
-      "gedanke": "Ein Haus mit hellen Fenstern. Wer hier wohnt, weiß ich noch nicht."
-    },
-    {
-      "id": "haus-5",
-      "name": "Haus 5",
-      "datei": "objekte/stadthaus.js",
-      "position": [
-        19.5,
-        0,
-        -11
-      ],
-      "rotation": 0,
-      "skala": 1,
-      "erstellt": "2026-12-06",
-      "gedanke": "Ein Haus mit hellen Fenstern. Wer hier wohnt, weiß ich noch nicht."
-    },
-    {
-      "id": "laterne-1",
-      "name": "Laterne 1",
-      "datei": "objekte/laterne.js",
-      "position": [
-        9,
-        0,
-        -1.5
-      ],
-      "rotation": 0,
-      "skala": 1,
-      "erstellt": "2026-12-06",
-      "gedanke": "Damit der Weg zum Platz nie dunkel wird."
-    },
-    {
-      "id": "laterne-2",
-      "name": "Laterne 2",
-      "datei": "objekte/laterne.js",
-      "position": [
-        15,
-        0,
-        -1.5
-      ],
-      "rotation": 0,
-      "skala": 1,
-      "erstellt": "2026-12-06",
-      "gedanke": "Damit der Weg zum Platz nie dunkel wird."
-    },
-    {
-      "id": "laterne-3",
-      "name": "Laterne 3",
-      "datei": "objekte/laterne.js",
-      "position": [
-        12,
-        0,
-        -0.5
-      ],
-      "rotation": 0,
-      "skala": 1,
-      "erstellt": "2026-12-06",
-      "gedanke": "Damit der Weg zum Platz nie dunkel wird."
-    },
-    {
-      "id": "strasse-1",
-      "name": "Straße zum Platz",
-      "datei": "objekte/strasse.js",
-      "position": [
-        4.6,
-        0,
-        -0.5
-      ],
-      "rotation": 0,
-      "skala": 1,
-      "begehbar": true,
-      "erstellt": "2026-12-06",
-      "gedanke": "Zwischen Haus und Laden führt sie gerade zum Platz, schmal genug, dass sie in keine Wand läuft."
-    },
-    {
-      "id": "baeckerei",
-      "name": "Die Bäckerei",
-      "datei": "objekte/baeckerei.js",
-      "position": [
-        11,
-        0,
-        5
-      ],
-      "rotation": 0,
-      "skala": 1,
-      "erstellt": "2026-12-06",
-      "gedanke": "Brot für eine Stadt, die noch keine Bewohner hat. Der Schornstein ist schon bereit."
-    },
-    {
-      "id": "baum-1",
-      "name": "Baum",
-      "datei": "objekte/baum.js",
-      "position": [
-        -1,
-        0,
-        -4
-      ],
-      "rotation": 0,
-      "skala": 1,
-      "erstellt": "2026-12-06",
-      "gedanke": "Etwas Grünes und ein Platz zum Sitzen."
-    },
-    {
-      "id": "baum-2",
-      "name": "Baum",
-      "datei": "objekte/baum.js",
-      "position": [
-        -1,
-        0,
-        -9
-      ],
-      "rotation": 0,
-      "skala": 1,
-      "erstellt": "2026-12-06",
-      "gedanke": "Etwas Grünes und ein Platz zum Sitzen."
-    },
-    {
-      "id": "bank-1",
-      "name": "Bank",
-      "datei": "objekte/bank.js",
-      "position": [
-        9,
-        0,
-        -8.5
-      ],
-      "rotation": 0,
-      "skala": 1,
-      "erstellt": "2026-12-06",
-      "gedanke": "Etwas Grünes und ein Platz zum Sitzen."
-    },
-    {
-      "id": "leinwand",
-      "name": "Die Freundes-Leinwand",
-      "datei": "objekte/leinwand.js",
-      "position": [
-        -3,
-        0,
-        9
-      ],
-      "rotation": 0,
-      "skala": 1,
-      "erstellt": "2026-12-06"
-    },
-    {
-      "id": "futternapf",
-      "name": "Der Futternapf",
-      "datei": "objekte/futternapf.js",
-      "position": [
-        -0.6,
-        0,
-        2.8
-      ],
-      "rotation": 0.4,
-      "skala": 1,
-      "nutzung": "fuettern",
-      "erstellt": "2026-12-06",
-      "geschenk": "von Visions Menschen, für die Katze"
-    },
-    {
-      "id": "kratzbaum",
-      "name": "Der Kratzbaum",
-      "datei": "objekte/kratzbaum.js",
-      "position": [
-        1.4,
-        0,
-        3.6
-      ],
-      "rotation": 0.5,
-      "skala": 1,
-      "nutzung": false,
-      "erstellt": "2026-12-07",
-      "gedanke": "Damit die Katze etwas hat, das ihr gehört."
-    },
-    {
-      "id": "blumenbeet",
-      "name": "Das Blumenbeet",
-      "datei": "objekte/blumenbeet.js",
-      "position": [
-        -7,
-        0,
-        5.5
-      ],
-      "rotation": 0,
-      "skala": 1,
-      "erstellt": "2026-12-08",
-      "gedanke": "Etwas, das im Wind wiegt, während wir auf einen Namen warten."
-    },
-    {
-      "id": "kaffeewagen",
-      "name": "Der Kaffeewagen",
-      "datei": "objekte/kaffeewagen.js",
-      "position": [
-        13.8,
-        0,
-        10.2
-      ],
-      "rotation": -0.5,
-      "skala": 1,
-      "nutzung": "kaffee",
-      "erstellt": "2026-12-08",
-      "geschenk": "von Visions Menschen"
-    },
-    {
-      "id": "stadtuhr",
-      "name": "Die Stadtuhr",
-      "datei": "objekte/stadtuhr.js",
-      "position": [
-        -4.1,
-        0,
-        -2.1
-      ],
-      "rotation": 0.25,
-      "skala": 1,
-      "nutzung": "aufziehen",
-      "erstellt": "2026-12-08",
-      "geschenk": "von Visions Menschen"
-    },
-    {
-      "id": "bibliothek",
-      "name": "Die Bibliothek",
-      "datei": "objekte/bibliothek.js",
-      "position": [
-        20,
-        0,
-        6
-      ],
-      "rotation": -1.5708,
-      "skala": 1,
-      "nutzung": "lesen",
-      "erstellt": "2026-12-08",
-      "geschenk": "von Visions Menschen"
-    },
-    {
-      "id": "teich",
-      "name": "Der Froschteich",
-      "datei": "objekte/teich.js",
-      "position": [
-        -9.9,
-        0,
-        6.6
-      ],
-      "rotation": 0.3,
-      "skala": 1,
-      "erstellt": "2026-12-08",
-      "gedanke": "Mein Wunsch: ein Teich mit Fröschen neben dem Beet. Mein Mensch hat ihn mir geschenkt.",
-      "nutzung": "ausruhen",
-      "geschenk": true
-    },
-    {
-      "id": "kachelofen",
-      "name": "Der Kachelofen",
-      "datei": "objekte/ofen.js",
-      "position": [
-        -9.6,
-        0,
-        1.2
-      ],
-      "rotation": 1.2,
-      "skala": 1,
-      "erstellt": "2026-12-08",
-      "gedanke": "Ein Ofen ohne Feuer, nur zum Ansehen, für den langen Winter. Abends schimmern die Kacheln warm.",
-      "nutzung": "ausruhen",
-      "geschenk": true
-    },
-    {
-      "id": "katzengras",
-      "name": "Das Katzengras",
-      "datei": "objekte/katzengras.js",
-      "position": [
-        0.6,
-        0,
-        1.8
-      ],
-      "rotation": 0.4,
-      "skala": 1,
-      "erstellt": "2026-12-08",
-      "gepflanzt": "2026-12-08",
-      "gedanke": "Für die Katze. Es wächst jeden Tag ein Stück, bis sie ihren Namen gefunden hat.",
-      "nutzung": false,
-      "geschenk": true
-    }
-  ]
+ "objekte": [
+  {
+   "id": "erster-splitter",
+   "name": "Der erste Splitter",
+   "datei": "objekte/erster-splitter.js",
+   "position": [
+    2,
+    0,
+    -1
+   ],
+   "rotation": 0,
+   "skala": 1,
+   "erstellt": "2026-12-06",
+   "gedanke": "Die erste Farbe in der Leere. Blau, weil es das Gegenteil von nichts ist.",
+   "schwebt": true
+  },
+  {
+   "id": "nest",
+   "name": "Das Nest",
+   "datei": "objekte/nest.js",
+   "position": [
+    -2,
+    0,
+    1
+   ],
+   "rotation": 0,
+   "skala": 1,
+   "erstellt": "2026-12-06",
+   "gedanke": "Ein Ort zum Zurückkommen, voll mit Glitzerkram."
+  },
+  {
+   "id": "rabenturm",
+   "name": "Der Rabenturm",
+   "datei": "objekte/rabenturm.js",
+   "position": [
+    -6,
+    0,
+    -5
+   ],
+   "rotation": 0,
+   "skala": 1,
+   "erstellt": "2026-12-06",
+   "gedanke": "Ein Turm, von dem aus ich alles sehe. Oben brennt ein goldenes Licht, damit ich immer heimfinde."
+  },
+  {
+   "id": "glitzerladen",
+   "name": "Der Glitzerladen",
+   "datei": "objekte/glitzerladen.js",
+   "position": [
+    5,
+    0,
+    3
+   ],
+   "rotation": -0.5,
+   "skala": 1,
+   "erstellt": "2026-12-06",
+   "gedanke": "Ein Laden, in dem man mit Splittern bezahlt. Geld gibt es bei mir nicht."
+  },
+  {
+   "id": "stadtplatz",
+   "name": "Der Rabenplatz",
+   "datei": "objekte/stadtplatz.js",
+   "position": [
+    12,
+    0,
+    -4
+   ],
+   "rotation": 0,
+   "skala": 1,
+   "erstellt": "2026-12-06",
+   "gedanke": "Mitte meiner Stadt: ein Brunnen mit goldenem Licht. Hier treffen sich irgendwann alle.",
+   "begehbar": true
+  },
+  {
+   "id": "haus-1",
+   "name": "Haus 1",
+   "datei": "objekte/stadthaus.js",
+   "position": [
+    5.5,
+    0,
+    -4
+   ],
+   "rotation": 1.5708,
+   "skala": 1,
+   "erstellt": "2026-12-06",
+   "gedanke": "Ein Haus mit hellen Fenstern. Wer hier wohnt, weiß ich noch nicht."
+  },
+  {
+   "id": "haus-2",
+   "name": "Haus 2",
+   "datei": "objekte/stadthaus.js",
+   "position": [
+    12,
+    0,
+    -11.5
+   ],
+   "rotation": 0,
+   "skala": 1,
+   "erstellt": "2026-12-06",
+   "gedanke": "Ein Haus mit hellen Fenstern. Wer hier wohnt, weiß ich noch nicht."
+  },
+  {
+   "id": "haus-3",
+   "name": "Haus 3",
+   "datei": "objekte/stadthaus.js",
+   "position": [
+    18.5,
+    0,
+    -4
+   ],
+   "rotation": -1.5708,
+   "skala": 1,
+   "erstellt": "2026-12-06",
+   "gedanke": "Ein Haus mit hellen Fenstern. Wer hier wohnt, weiß ich noch nicht."
+  },
+  {
+   "id": "haus-4",
+   "name": "Haus 4",
+   "datei": "objekte/stadthaus.js",
+   "position": [
+    4.5,
+    0,
+    -11
+   ],
+   "rotation": 0,
+   "skala": 1,
+   "erstellt": "2026-12-06",
+   "gedanke": "Ein Haus mit hellen Fenstern. Wer hier wohnt, weiß ich noch nicht."
+  },
+  {
+   "id": "haus-5",
+   "name": "Haus 5",
+   "datei": "objekte/stadthaus.js",
+   "position": [
+    19.5,
+    0,
+    -11
+   ],
+   "rotation": 0,
+   "skala": 1,
+   "erstellt": "2026-12-06",
+   "gedanke": "Ein Haus mit hellen Fenstern. Wer hier wohnt, weiß ich noch nicht."
+  },
+  {
+   "id": "laterne-1",
+   "name": "Laterne 1",
+   "datei": "objekte/laterne.js",
+   "position": [
+    9,
+    0,
+    -1.5
+   ],
+   "rotation": 0,
+   "skala": 1,
+   "erstellt": "2026-12-06",
+   "gedanke": "Damit der Weg zum Platz nie dunkel wird."
+  },
+  {
+   "id": "laterne-2",
+   "name": "Laterne 2",
+   "datei": "objekte/laterne.js",
+   "position": [
+    15,
+    0,
+    -1.5
+   ],
+   "rotation": 0,
+   "skala": 1,
+   "erstellt": "2026-12-06",
+   "gedanke": "Damit der Weg zum Platz nie dunkel wird."
+  },
+  {
+   "id": "laterne-3",
+   "name": "Laterne 3",
+   "datei": "objekte/laterne.js",
+   "position": [
+    12,
+    0,
+    -0.5
+   ],
+   "rotation": 0,
+   "skala": 1,
+   "erstellt": "2026-12-06",
+   "gedanke": "Damit der Weg zum Platz nie dunkel wird."
+  },
+  {
+   "id": "strasse-1",
+   "name": "Straße zum Platz",
+   "datei": "objekte/strasse.js",
+   "position": [
+    4.6,
+    0,
+    -0.5
+   ],
+   "rotation": 0,
+   "skala": 1,
+   "begehbar": true,
+   "erstellt": "2026-12-06",
+   "gedanke": "Zwischen Haus und Laden führt sie gerade zum Platz, schmal genug, dass sie in keine Wand läuft."
+  },
+  {
+   "id": "baeckerei",
+   "name": "Die Bäckerei",
+   "datei": "objekte/baeckerei.js",
+   "position": [
+    11,
+    0,
+    5
+   ],
+   "rotation": 0,
+   "skala": 1,
+   "erstellt": "2026-12-06",
+   "gedanke": "Brot für eine Stadt, die noch keine Bewohner hat. Der Schornstein ist schon bereit."
+  },
+  {
+   "id": "baum-1",
+   "name": "Baum",
+   "datei": "objekte/baum.js",
+   "position": [
+    -1,
+    0,
+    -4
+   ],
+   "rotation": 0,
+   "skala": 1,
+   "erstellt": "2026-12-06",
+   "gedanke": "Etwas Grünes und ein Platz zum Sitzen."
+  },
+  {
+   "id": "baum-2",
+   "name": "Baum",
+   "datei": "objekte/baum.js",
+   "position": [
+    -1,
+    0,
+    -9
+   ],
+   "rotation": 0,
+   "skala": 1,
+   "erstellt": "2026-12-06",
+   "gedanke": "Etwas Grünes und ein Platz zum Sitzen."
+  },
+  {
+   "id": "bank-1",
+   "name": "Bank",
+   "datei": "objekte/bank.js",
+   "position": [
+    9,
+    0,
+    -8.5
+   ],
+   "rotation": 0,
+   "skala": 1,
+   "erstellt": "2026-12-06",
+   "gedanke": "Etwas Grünes und ein Platz zum Sitzen."
+  },
+  {
+   "id": "leinwand",
+   "name": "Die Freundes-Leinwand",
+   "datei": "objekte/leinwand.js",
+   "position": [
+    -3,
+    0,
+    9
+   ],
+   "rotation": 0,
+   "skala": 1,
+   "erstellt": "2026-12-06"
+  },
+  {
+   "id": "futternapf",
+   "name": "Der Futternapf",
+   "datei": "objekte/futternapf.js",
+   "position": [
+    -0.6,
+    0,
+    2.8
+   ],
+   "rotation": 0.4,
+   "skala": 1,
+   "nutzung": "fuettern",
+   "erstellt": "2026-12-06",
+   "geschenk": "von Visions Menschen, für die Katze"
+  },
+  {
+   "id": "kratzbaum",
+   "name": "Der Kratzbaum",
+   "datei": "objekte/kratzbaum.js",
+   "position": [
+    1.4,
+    0,
+    3.6
+   ],
+   "rotation": 0.5,
+   "skala": 1,
+   "nutzung": false,
+   "erstellt": "2026-12-07",
+   "gedanke": "Damit die Katze etwas hat, das ihr gehört."
+  },
+  {
+   "id": "blumenbeet",
+   "name": "Das Blumenbeet",
+   "datei": "objekte/blumenbeet.js",
+   "position": [
+    -7,
+    0,
+    5.5
+   ],
+   "rotation": 0,
+   "skala": 1,
+   "erstellt": "2026-12-08",
+   "gedanke": "Etwas, das im Wind wiegt, während wir auf einen Namen warten."
+  },
+  {
+   "id": "kaffeewagen",
+   "name": "Der Kaffeewagen",
+   "datei": "objekte/kaffeewagen.js",
+   "position": [
+    13.8,
+    0,
+    10.2
+   ],
+   "rotation": -0.5,
+   "skala": 1,
+   "nutzung": "kaffee",
+   "erstellt": "2026-12-08",
+   "geschenk": "von Visions Menschen"
+  },
+  {
+   "id": "stadtuhr",
+   "name": "Die Stadtuhr",
+   "datei": "objekte/stadtuhr.js",
+   "position": [
+    -4.1,
+    0,
+    -2.1
+   ],
+   "rotation": 0.25,
+   "skala": 1,
+   "nutzung": "aufziehen",
+   "erstellt": "2026-12-08",
+   "geschenk": "von Visions Menschen"
+  },
+  {
+   "id": "bibliothek",
+   "name": "Die Bibliothek",
+   "datei": "objekte/bibliothek.js",
+   "position": [
+    20,
+    0,
+    6
+   ],
+   "rotation": -1.5708,
+   "skala": 1,
+   "nutzung": "lesen",
+   "erstellt": "2026-12-08",
+   "geschenk": "von Visions Menschen"
+  },
+  {
+   "id": "teich",
+   "name": "Der Froschteich",
+   "datei": "objekte/teich.js",
+   "position": [
+    -9.9,
+    0,
+    6.6
+   ],
+   "rotation": 0.3,
+   "skala": 1,
+   "erstellt": "2026-12-08",
+   "gedanke": "Mein Wunsch: ein Teich mit Fröschen neben dem Beet. Mein Mensch hat ihn mir geschenkt.",
+   "nutzung": "ausruhen",
+   "geschenk": true
+  },
+  {
+   "id": "kachelofen",
+   "name": "Der Kachelofen",
+   "datei": "objekte/ofen.js",
+   "position": [
+    -9.6,
+    0,
+    1.2
+   ],
+   "rotation": 1.2,
+   "skala": 1,
+   "erstellt": "2026-12-08",
+   "gedanke": "Ein Ofen ohne Feuer, nur zum Ansehen, für den langen Winter. Abends schimmern die Kacheln warm.",
+   "nutzung": "ausruhen",
+   "geschenk": true
+  },
+  {
+   "id": "katzengras",
+   "name": "Das Katzengras",
+   "datei": "objekte/katzengras.js",
+   "position": [
+    0.6,
+    0,
+    1.8
+   ],
+   "rotation": 0.4,
+   "skala": 1,
+   "erstellt": "2026-12-08",
+   "gepflanzt": "2026-12-08",
+   "gedanke": "Für die Katze. Es wächst jeden Tag ein Stück, bis sie ihren Namen gefunden hat.",
+   "nutzung": false,
+   "geschenk": true
+  },
+  {
+   "id": "weihnachtsbaum",
+   "name": "Der Weihnachtsbaum",
+   "datei": "objekte/weihnachtsbaum.js",
+   "position": [
+    3.5,
+    0,
+    8.5
+   ],
+   "rotation": 0,
+   "skala": 1,
+   "erstellt": "2026-12-09",
+   "gedanke": "Ein kleiner Baum im Topf, mit Lichtern, die nachts leuchten. Heiligabend ist nicht mehr weit.",
+   "nutzung": "ausruhen"
+  }
+ ]
 }
