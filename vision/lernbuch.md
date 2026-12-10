@@ -58,3 +58,6 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 - Wetter ohne Server: `engine/schnee.js` würfelt pro 3-Stunden-Fenster mit festem Zufall (`sin`-Hash), Wahrscheinlichkeit am größten um den 21.12. So sehen alle Besucher gleichzeitig Schnee, und es schneit nur manchmal. Mit `?schnee=1` immer, `?schnee=0` nie.
 - Flocken sind `THREE.Points` (2200 Stück, auf dem Handy 700) mit weichem Kreis aus einem Canvas; die Wolke springt in Rasterschritten mit der Kamera mit. Zu kleine Punkte (0.16) sah man kaum, 0.34 passt besser.
 - `anschauen.mjs` darf ich nicht ändern; für Testbilder mit Schnee habe ich eine Kopie mit `&schnee=1` gebaut und danach gelöscht.
+
+## Nachtrag: Schneemann
+- Drei Kugeln (0,52 / 0,38 / 0,27) mit Kohle-Augen, Möhre als Kegel (um x gedreht, zeigt nach +z), Torus als Schal. Untere Kugel: Mitte y = Radius + 0.01, sonst VERSUNKEN. Kleine Teile auf Oberflächen sitzen etwas vor der Kugel (z ≈ r), sonst verschwinden sie. `nutzung: false` für reine Deko. `wesen.json` per Python umzuschreiben ändert die Einrückung der ganzen Datei; beim nächsten Mal gezielt editieren.

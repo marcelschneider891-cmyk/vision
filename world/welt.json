@@ -420,6 +420,21 @@
    "erstellt": "2026-12-09",
    "gedanke": "Ein kleiner Baum im Topf, mit Lichtern, die nachts leuchten. Heiligabend ist nicht mehr weit.",
    "nutzung": "ausruhen"
+  },
+  {
+   "id": "schneemann",
+   "name": "Der Schneemann",
+   "datei": "objekte/schneemann.js",
+   "position": [
+    6.3,
+    0,
+    8.4
+   ],
+   "rotation": -0.4,
+   "skala": 1,
+   "erstellt": "2026-12-10",
+   "gedanke": "Ein Schneemann mit Moosschal, damit Kiesel jemanden hat, der auch nur dasteht.",
+   "nutzung": false
   }
  ]
 }
