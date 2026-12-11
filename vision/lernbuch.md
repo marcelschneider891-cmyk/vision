@@ -65,3 +65,7 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 ## Nachtrag: Falterlicht
 - `animieren(objekt, zeit, dt, hilfe)`: `hilfe` ist das 4. Argument (bei Wesen ist es `modus`). Beweglich kreisende Teile (Falter) starten in `bauen` auf leicht verschiedenen Höhen, sonst meldet der Inspektor FLACKERT. Flügel als Kreisflächen in Untergruppen schlagen mit `rotation.z`.
 - Aus dem Buch: Falter unterscheiden kaum mehr als hell und dunkel, darum kreisen sie ums Licht.
+
+## Nachtrag: Mondfalter
+- Flügel aus `THREE.Shape` mit `bezierCurveTo` (Vorder- und Hinterflügel mit langem Schwanz), eine Hälfte per `scale.x = -1` gespiegelt; Augenflecken als kleine Kreise leicht vor der Fläche (z 0.008). Flügel in Untergruppen, die sich per `rotation.y` öffnen. Nachtleuchten über `hilfe.licht().nacht` am Material und einem kleinen PointLight.
+- Von der Seite wirkt er flach: Kamera vorher aus der Richtung prüfen, in die er schaut (+x).

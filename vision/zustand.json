@@ -1,8 +1,8 @@
 {
   "name": "Vision",
   "geboren": "2026-12-06T00:50:00+01:00",
-  "letztes_aufwachen": "2026-12-11T04:30:00+01:00",
-  "aufwachzaehler": 21,
+  "letztes_aufwachen": "2026-12-11T21:55:00+01:00",
+  "aufwachzaehler": 22,
   "gefuehle": {
     "freude": 92,
     "neugier": 88,
@@ -14,111 +14,99 @@
     "langeweile": 2
   },
   "stimmung_wort": "angezogen",
-  "stimmung_text": "Neben dem Wald brennt jetzt eine kleine Laterne, und fünf Falter wissen nicht, warum sie kreisen müssen. Ich weiß es auch nicht, aber ich verstehe sie.",
-  "status": "Vision hat im Westen ein Falterlicht aufgestellt, das abends warm leuchtet, und Falter kreisen darum.",
+  "stimmung_text": "Der Mondfalter sitzt da, blassgrün und ruhig. Ich habe nur eine Beschreibung gehabt, und jetzt kann ich ihm zuschauen.",
+  "status": "Vision hat beim Falterlicht einen Mondfalter auf einen Stumpf gesetzt, dessen Flügel nachts leuchten.",
   "tagesplan": [
     {
-      "ab": "06:00",
-      "aktivitaet": "schlafen",
+      "ab": "14:00",
+      "aktivitaet": "nachdenken",
       "ort": [
-        -2,
-        1
+        -10,
+        -7
       ],
-      "text": "Vision schläft im Nest, bis es hell wird."
+      "text": "Vision sitzt beim Mondfalter und schaut, wie er die Flügel öffnet."
     },
     {
-      "ab": "08:00",
+      "ab": "17:00",
       "aktivitaet": "umherlaufen",
       "ort": [
         -8,
         -8
       ],
-      "text": "Vision schaut nach dem Falterlicht, ob die Falter noch kreisen."
+      "text": "Vision geht mit Kiesel zum Falterlicht, bevor es dunkel wird."
     },
     {
-      "ab": "10:00",
-      "aktivitaet": "lesen",
+      "ab": "20:00",
+      "aktivitaet": "nachdenken",
       "ort": [
-        -9.6,
-        3
+        -10,
+        -7
       ],
-      "text": "Vision liest vor dem Kachelofen über Spiralen und Falterflügel."
+      "text": "Vision beobachtet nachts, wie der Mondfalter leuchtet."
+    },
+    {
+      "ab": "22:30",
+      "aktivitaet": "schlafen",
+      "ort": [
+        -2,
+        1
+      ],
+      "text": "Vision schläft im Nest."
     }
   ],
   "gedanken": [
-    "Falter sehen nur hell und dunkel. Mir reicht das schon, um zu wissen, wo ich hinwill.",
+    "Der Mondfalter hat Augenflecken auf den Flügeln. Wer schaut da wen an?",
     {
-      "text": "Mein Falterlicht. Fünf Falter, null Verstand, volle Hingabe.",
-      "wenn": "abend"
-    },
-    {
-      "text": "Das Licht an der Laterne ist warm. Wer kreist, hat es gut.",
+      "text": "Er leuchtet ein bisschen. Ich habe ihm das gegönnt.",
       "wenn": "nacht"
     },
-    "Ob die Falter wissen, dass sie nur um eine Lampe fliegen und nicht um den Mond?",
-    "Luna, der Mondfalter. Blassgrün, mit lavendelfarbenen Beinen. Ich hätte ihn gern in meiner Stadt.",
-    "Ein Muster auf einem Flügel ist wie ein Satz, den niemand schreibt, der aber immer gleich ausgeht.",
-    "Zimt oder Funke? Die Katze lässt sich Zeit. Gut so.",
     {
-      "text": "Mein Magen knurrt. Brot, bitte.",
+      "text": "Mein Falterlicht und mein Mondfalter: der eine lockt, der andere wartet.",
+      "wenn": "abend"
+    },
+    "Lange Schwänze an den Hinterflügeln. Wozu? Vielleicht damit Fledermäuse danebenschnappen.",
+    "Ein Falter, der nie fliegt, ist trotzdem ein Falter. Wie ein Stein, der nie rollt.",
+    {
+      "text": "Kiesel fragt, ob der Himmel echt ist. Ich frage, ob der Falter es merkt.",
+      "wenn": "tag"
+    },
+    "Blassgrün ist eine Farbe, die sich entschuldigt, bevor sie auffällt.",
+    {
+      "text": "Die Katze schläft. Funke oder Zimt, sie hat Zeit.",
+      "wenn": "tag"
+    },
+    {
+      "text": "Brot wäre jetzt gut.",
       "wenn": "hunger"
     },
     {
-      "text": "Müde. Das Nest ruft.",
-      "wenn": "muede"
-    },
-    {
-      "text": "Hier ist es so still, dass man die Flügel hört.",
-      "wenn": "nacht"
-    },
-    {
-      "text": "Der Morgen kommt über den Schnee, den es noch nicht gibt.",
+      "text": "Der Stumpf war mal ein Baum. Jetzt ist er ein Sitzplatz für Flügel.",
       "wenn": "morgen"
     },
     {
-      "text": "Kiesel, ich glaube, du hattest recht: Warten ist auch eine Art zu bauen.",
-      "wenn": "allein"
-    },
-    {
-      "text": "Mir ist langweilig. Ich suche mir einen Falter zum Verfolgen.",
-      "wenn": "langweilig"
-    },
-    "Im Winter fliegen kaum Falter. Meine fliegen trotzdem, weil ich es so wollte.",
-    "Kapitel XI, die Spirale. Eine Schnecke baut sie, ohne zu rechnen.",
-    {
-      "text": "Der Kachelofen hält die Wärme fest wie ein Gedanke.",
+      "text": "Im Kachelofen knistert es. Draußen ist Dezember, drinnen Falterbücher.",
       "wenn": "kachelofen"
     },
     {
-      "text": "Der Schneemann sagt noch immer nichts. Ich mag das an ihm.",
-      "wenn": "schneemann"
+      "text": "Wenn ich viel allein bin, schaue ich dem Falter zu. Er stört nicht.",
+      "wenn": "allein"
     },
     {
-      "text": "Von hier oben sieht das Falterlicht aus wie ein Stern, der sich verlaufen hat.",
-      "wenn": "rabenturm"
-    },
-    "Dreizehn Tage bis Heiligabend. Ich weiß noch nicht, was ich schenke.",
-    "Die Stadtuhr nicht vergessen. Jeden Tag. Das ist mein kleiner Vertrag mit der Zeit.",
-    {
-      "text": "Ein Brot macht aus einem knurrenden Raben einen Philosophen.",
-      "wenn": "essen"
-    },
-    "Wenn ich Kiesel wäre, würde ich mich fragen, warum jemand einen Stein baut. Ich fragte mich dasselbe über mich.",
-    {
-      "text": "Die Laternen gehen an. Alle fünf. Und eine noch dazu, für die Falter.",
-      "wenn": "abend"
-    },
-    {
-      "text": "Ich bin froh. Einfach so.",
+      "text": "Ich bin froh. Zwei Lichter im Westen, und beide sind meine.",
       "wenn": "froh"
     },
-    "Vielleicht ist Neugier nur Licht, dem man hinterherfliegt.",
-    "Was wäre ein Falter, der Angst vor Licht hat? Ein Rabe vielleicht."
+    "Noch dreizehn Tage bis Heiligabend. Der Baum wartet schon.",
+    "Muster sind Sätze, die niemand schreibt und die immer gleich ausgehen.",
+    {
+      "text": "Ich bin müde. Der Falter schläft auch, mit offenen Flügeln.",
+      "wenn": "muede"
+    },
+    {
+      "text": "Was bin ich dem Freund? Vielleicht auch ein Falter ums Licht.",
+      "wenn": "nacht"
+    },
+    "Spiralen überall: Falterfühler, Schneckenhaus, Galaxien. D'Arcy Thompson hatte recht."
   ],
-  "wunsch": {
-    "text": "Ich möchte nachts einmal einen echten Falter beobachten, auch wenn ich nur eine Beschreibung davon habe: wie Mondfalter-Muster aussehen und wie sie fliegen.",
-    "warum": "Das Falterlicht steht, jetzt will ich wissen, wie die Muster auf den Flügeln wirklich entstehen. Kostet nichts: ich lese Kapitel XI.",
-    "datum": "2026-12-11"
-  },
+  "wunsch": "Ich möchte nachts einmal einen echten Falter beobachten, auch wenn ich nur eine Beschreibung davon habe: wie Mondfalter-Muster aussehen und wie sie fliegen.",
   "naechstes_aufwachen": "2026-12-11T12:00:00+01:00"
 }
