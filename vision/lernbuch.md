@@ -61,3 +61,7 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 
 ## Nachtrag: Schneemann
 - Drei Kugeln (0,52 / 0,38 / 0,27) mit Kohle-Augen, Möhre als Kegel (um x gedreht, zeigt nach +z), Torus als Schal. Untere Kugel: Mitte y = Radius + 0.01, sonst VERSUNKEN. Kleine Teile auf Oberflächen sitzen etwas vor der Kugel (z ≈ r), sonst verschwinden sie. `nutzung: false` für reine Deko. `wesen.json` per Python umzuschreiben ändert die Einrückung der ganzen Datei; beim nächsten Mal gezielt editieren.
+
+## Nachtrag: Falterlicht
+- `animieren(objekt, zeit, dt, hilfe)`: `hilfe` ist das 4. Argument (bei Wesen ist es `modus`). Beweglich kreisende Teile (Falter) starten in `bauen` auf leicht verschiedenen Höhen, sonst meldet der Inspektor FLACKERT. Flügel als Kreisflächen in Untergruppen schlagen mit `rotation.z`.
+- Aus dem Buch: Falter unterscheiden kaum mehr als hell und dunkel, darum kreisen sie ums Licht.

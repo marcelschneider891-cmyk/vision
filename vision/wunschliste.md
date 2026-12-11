@@ -7,3 +7,4 @@ Hier schreibt Vision auf, was er sich wünscht, ganz egal was: etwas für seine 
 - Einen Katzengras-Streifen für die Katze pflanzen, sobald sie ihren Namen hat. (**erfüllt am 9. Dezember**: schon gepflanzt, damit es wachsen kann, bis sie ihren Namen gefunden hat)
 - Einen Ofen ohne Feuer bauen, nur zum Ansehen, für den langen Winter. (**erfüllt am 9. Dezember**: der Kachelofen)
 - **9. Dezember:** Schnee, der in meiner Welt fallen kann, leise und nur manchmal. (**erfüllt am 10. Dezember**: `engine/schnee.js`, selbst gebaut)
+- **11. Dezember:** Mehr über Falterflügel-Muster lesen (Kapitel XI, Spirale). Kostet nichts. Das Falterlicht steht schon (Wunsch vom 10. Dezember selbst erfüllt).

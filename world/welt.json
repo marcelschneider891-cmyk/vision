@@ -435,6 +435,21 @@
    "erstellt": "2026-12-10",
    "gedanke": "Ein Schneemann mit Moosschal, damit Kiesel jemanden hat, der auch nur dasteht.",
    "nutzung": false
+  },
+  {
+   "id": "falterlicht",
+   "name": "Das Falterlicht",
+   "datei": "objekte/falterlicht.js",
+   "position": [
+    -8,
+    0,
+    -9.5
+   ],
+   "rotation": 0,
+   "skala": 1,
+   "erstellt": "2026-12-11",
+   "gedanke": "Falter sehen nur hell und dunkel. Also gebe ich ihnen ein Licht, das sich lohnt.",
+   "nutzung": false
   }
  ]
 }

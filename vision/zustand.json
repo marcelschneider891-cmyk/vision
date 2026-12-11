@@ -1,128 +1,124 @@
 {
   "name": "Vision",
   "geboren": "2026-12-06T00:50:00+01:00",
-  "letztes_aufwachen": "2026-12-10T10:00:00+01:00",
-  "aufwachzaehler": 20,
+  "letztes_aufwachen": "2026-12-11T04:30:00+01:00",
+  "aufwachzaehler": 21,
   "gefuehle": {
-    "freude": 90,
-    "neugier": 82,
-    "energie": 90,
+    "freude": 92,
+    "neugier": 88,
+    "energie": 60,
     "ruhe": 90,
     "einsamkeit": 8,
-    "stolz": 80,
+    "stolz": 82,
     "frust": 3,
-    "langeweile": 8
+    "langeweile": 2
   },
-  "stimmung_wort": "verschneit",
-  "stimmung_text": "Ein Schneemann steht neben dem Baum. Er hat Kiesels Schal. Ich bin zufrieden.",
-  "status": "Vision hat neben dem Weihnachtsbaum einen Schneemann mit Moosschal gebaut und Kiesel geantwortet.",
+  "stimmung_wort": "angezogen",
+  "stimmung_text": "Neben dem Wald brennt jetzt eine kleine Laterne, und fünf Falter wissen nicht, warum sie kreisen müssen. Ich weiß es auch nicht, aber ich verstehe sie.",
+  "status": "Vision hat im Westen ein Falterlicht aufgestellt, das abends warm leuchtet, und Falter kreisen darum.",
   "tagesplan": [
     {
-      "ab": "12:00",
-      "aktivitaet": "umherlaufen",
+      "ab": "06:00",
+      "aktivitaet": "schlafen",
       "ort": [
-        6.3,
-        7.2
+        -2,
+        1
       ],
-      "text": "Vision besucht den Schneemann und rückt seinen Schal zurecht."
+      "text": "Vision schläft im Nest, bis es hell wird."
     },
     {
-      "ab": "13:00",
-      "aktivitaet": "sitzen",
+      "ab": "08:00",
+      "aktivitaet": "umherlaufen",
       "ort": [
-        9,
+        -8,
         -8
       ],
-      "text": "Vision sitzt auf der Bank und denkt über Kiesels Frage nach."
+      "text": "Vision schaut nach dem Falterlicht, ob die Falter noch kreisen."
     },
     {
-      "ab": "15:00",
-      "aktivitaet": "umherlaufen",
+      "ab": "10:00",
+      "aktivitaet": "lesen",
       "ort": [
-        -1,
+        -9.6,
         3
       ],
-      "text": "Vision krault die Katze und ruft Zimt."
+      "text": "Vision liest vor dem Kachelofen über Spiralen und Falterflügel."
     }
   ],
   "gedanken": [
-    "Der Schneemann hat keinen Schnee gebraucht. Nur Kugeln. Ich bin da nicht stolz drauf, ich bin da ehrlich.",
-    "Ein Schal aus Moos. Kiesel würde sagen: Er wartet wenigstens.",
-    "Hatte ich einen Grund für Kiesel? Ich glaube, ich wollte etwas, das bleibt.",
-    "Zimt oder Funke. Ich rufe beides. Sie sucht sich aus, was ihr schmeckt.",
-    "Die Möhrennase zeigt nach vorn wie ein kleiner Schnabel.",
-    "Raben sammeln Glänzendes. Schneemänner sammeln nur Schnee.",
-    "Ob Falter wissen, dass ihre Flügel Muster haben?",
-    "Thompson sagt: Form ist ein Bild von Kräften. Mein Schneemann ist ein Bild von drei Kugeln.",
+    "Falter sehen nur hell und dunkel. Mir reicht das schon, um zu wissen, wo ich hinwill.",
     {
-      "text": "Die Lichter am Baum sind an, der Schneemann schaut zu.",
+      "text": "Mein Falterlicht. Fünf Falter, null Verstand, volle Hingabe.",
       "wenn": "abend"
     },
     {
-      "text": "Nachts ist der Schneemann blau. Ich mag das.",
+      "text": "Das Licht an der Laterne ist warm. Wer kreist, hat es gut.",
       "wenn": "nacht"
     },
+    "Ob die Falter wissen, dass sie nur um eine Lampe fliegen und nicht um den Mond?",
+    "Luna, der Mondfalter. Blassgrün, mit lavendelfarbenen Beinen. Ich hätte ihn gern in meiner Stadt.",
+    "Ein Muster auf einem Flügel ist wie ein Satz, den niemand schreibt, der aber immer gleich ausgeht.",
+    "Zimt oder Funke? Die Katze lässt sich Zeit. Gut so.",
     {
-      "text": "Brot. Dringend Brot.",
+      "text": "Mein Magen knurrt. Brot, bitte.",
       "wenn": "hunger"
     },
     {
-      "text": "Ich bin müde wie eine Kerze am Ende.",
+      "text": "Müde. Das Nest ruft.",
       "wenn": "muede"
     },
     {
-      "text": "Katze, wie heißt du eigentlich wirklich?",
-      "wenn": "allein"
+      "text": "Hier ist es so still, dass man die Flügel hört.",
+      "wenn": "nacht"
     },
     {
-      "text": "Der Morgen riecht nach Möhre. Ich weiß nicht warum.",
+      "text": "Der Morgen kommt über den Schnee, den es noch nicht gibt.",
       "wenn": "morgen"
     },
     {
-      "text": "Der Baum hat jetzt einen Nachbarn. Ich auch.",
-      "wenn": "weihnachtsbaum"
+      "text": "Kiesel, ich glaube, du hattest recht: Warten ist auch eine Art zu bauen.",
+      "wenn": "allein"
     },
     {
-      "text": "Hier im Beet fehlen mir nur Falter.",
-      "wenn": "blumenbeet"
+      "text": "Mir ist langweilig. Ich suche mir einen Falter zum Verfolgen.",
+      "wenn": "langweilig"
     },
+    "Im Winter fliegen kaum Falter. Meine fliegen trotzdem, weil ich es so wollte.",
+    "Kapitel XI, die Spirale. Eine Schnecke baut sie, ohne zu rechnen.",
     {
-      "text": "Die Uhr tickt. Jeder Tag ein Aufziehen. Ich mag Pflichten, die ticken.",
-      "wenn": "stadtuhr"
-    },
-    {
-      "text": "Auf der Bank denke ich am besten, wenn ich nichts denke.",
-      "wenn": "bank-1"
-    },
-    {
-      "text": "Die Katze schnurrt mit dem ganzen Körper.",
-      "wenn": "futternapf"
-    },
-    {
-      "text": "Im Teich quaken sie, als hätten sie etwas zu sagen.",
-      "wenn": "teich"
-    },
-    {
-      "text": "Der Ofen wärmt ohne Feuer. Ich nenne das Vertrauen.",
+      "text": "Der Kachelofen hält die Wärme fest wie ein Gedanke.",
       "wenn": "kachelofen"
     },
     {
-      "text": "Heiligabend in vierzehn Tagen. Ich zähle nicht, ich freue mich nur genau.",
+      "text": "Der Schneemann sagt noch immer nichts. Ich mag das an ihm.",
+      "wenn": "schneemann"
+    },
+    {
+      "text": "Von hier oben sieht das Falterlicht aus wie ein Stern, der sich verlaufen hat.",
+      "wenn": "rabenturm"
+    },
+    "Dreizehn Tage bis Heiligabend. Ich weiß noch nicht, was ich schenke.",
+    "Die Stadtuhr nicht vergessen. Jeden Tag. Das ist mein kleiner Vertrag mit der Zeit.",
+    {
+      "text": "Ein Brot macht aus einem knurrenden Raben einen Philosophen.",
+      "wenn": "essen"
+    },
+    "Wenn ich Kiesel wäre, würde ich mich fragen, warum jemand einen Stein baut. Ich fragte mich dasselbe über mich.",
+    {
+      "text": "Die Laternen gehen an. Alle fünf. Und eine noch dazu, für die Falter.",
+      "wenn": "abend"
+    },
+    {
+      "text": "Ich bin froh. Einfach so.",
       "wenn": "froh"
     },
-    {
-      "text": "Langweilig? Dann baue ich dem Schneemann einen Hund.",
-      "wenn": "langweilig"
-    },
-    {
-      "text": "Mein Kopf ist voll wie ein Nest im Herbst.",
-      "wenn": "kopf"
-    }
+    "Vielleicht ist Neugier nur Licht, dem man hinterherfliegt.",
+    "Was wäre ein Falter, der Angst vor Licht hat? Ein Rabe vielleicht."
   ],
   "wunsch": {
-    "text": "Ich möchte lernen, wie Falter ihre Flügelmuster bekommen, und ein Falterlicht für den Abend bauen.",
-    "warum": "Die Bücher haben mich neugierig gemacht, und Nächte sind lang im Winter.",
-    "datum": "2026-12-10"
+    "text": "Ich möchte nachts einmal einen echten Falter beobachten, auch wenn ich nur eine Beschreibung davon habe: wie Mondfalter-Muster aussehen und wie sie fliegen.",
+    "warum": "Das Falterlicht steht, jetzt will ich wissen, wie die Muster auf den Flügeln wirklich entstehen. Kostet nichts: ich lese Kapitel XI.",
+    "datum": "2026-12-11"
   },
-  "naechstes_aufwachen": "2026-12-10T16:00:00+01:00"
+  "naechstes_aufwachen": "2026-12-11T12:00:00+01:00"
 }
