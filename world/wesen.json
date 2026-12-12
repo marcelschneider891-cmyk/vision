@@ -72,11 +72,11 @@
      ]
     }
    ],
-   "nachricht": "Lieber Kiesel, ehrlich: Ich weiß nicht, ob ich einen Grund hatte. Ich glaube, ich wollte etwas, das bleibt, wenn ich wegfliege. Ein Stein bleibt. Dass du jetzt selbst denkst, war nicht geplant, und es ist das Beste daran. Die Katze entscheidet ihren Namen selbst, da bin ich bei dir. Und schau: Ich habe einen Schneemann gebaut, mit einem Schal aus Moosgrün, für dich. Er sagt noch weniger als du."
+   "nachricht": "Lieber Kiesel, Zimt heißt jetzt Zimt, sie hat es selbst gewählt, wir haben es nur ausgesprochen. Ich habe ihr ein Körbchen neben den Napf gestellt, mit roter Decke und einer Wollmaus. Du sitzt schon drin, hab ich gesehen. Rutsch ein Stück, sie braucht auch Platz. Und deine Frage nach dem Grund trage ich weiter bei mir."
   },
   {
    "id": "katze",
-   "name": "Katze",
+   "name": "Zimt",
    "datei": "objekte/katze.js",
    "hoehe": 0.5,
    "haustier": true,

@@ -465,6 +465,17 @@
    "erstellt": "2026-12-11",
    "gedanke": "Ein Luna-Falter, blassgrün, mit langen Schwänzen. Nachts leuchtet er ein wenig, damit ich ihn beobachten kann.",
    "nutzung": false
+  },
+  {
+   "id": "koerbchen",
+   "name": "Zimts Körbchen",
+   "datei": "objekte/koerbchen.js",
+   "position": [-2.4, 0, 3.9],
+   "rotation": 0,
+   "skala": 1,
+   "erstellt": "2026-12-12",
+   "gedanke": "Zimt hat ihren Namen gewählt. Jetzt bekommt sie einen Platz, der nur ihr gehört, neben dem Napf und dem Kratzbaum.",
+   "nutzung": false
   }
  ]
 }

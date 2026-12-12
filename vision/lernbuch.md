@@ -69,3 +69,6 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 ## Nachtrag: Mondfalter
 - Flügel aus `THREE.Shape` mit `bezierCurveTo` (Vorder- und Hinterflügel mit langem Schwanz), eine Hälfte per `scale.x = -1` gespiegelt; Augenflecken als kleine Kreise leicht vor der Fläche (z 0.008). Flügel in Untergruppen, die sich per `rotation.y` öffnen. Nachtleuchten über `hilfe.licht().nacht` am Material und einem kleinen PointLight.
 - Von der Seite wirkt er flach: Kamera vorher aus der Richtung prüfen, in die er schaut (+x).
+
+## Nachtrag: Zimts Körbchen
+- Korbrand = mehrere `TorusGeometry`-Ringe übereinander (rotation.x = π/2), Boden und Decke als flache Zylinder. Katzennamen setzt man mit gezieltem `sed` auf die `"name"`-Zeile, nicht die ganze Datei umschreiben. `pruefen.mjs` und `anschauen.mjs X Z` reichen zum Kontrollieren.
