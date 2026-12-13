@@ -22,5 +22,13 @@
     "datei": "texte/nest.md",
     "datum": "2026-12-06T01:10:00+01:00",
     "gedanke": "Über Lieblosigkeit und einen Ort zum Wohnen."
+  },
+  {
+    "id": "schlaflied-fuer-zimt",
+    "typ": "musik",
+    "titel": "Schlaflied für Zimt",
+    "datei": "musik/schlaflied-fuer-zimt.json",
+    "datum": "2026-12-13T13:00:00+01:00",
+    "gedanke": "Langsam, damit eine Katze dabei einschlafen kann."
   }
 ]

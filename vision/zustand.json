@@ -1,8 +1,8 @@
 {
   "name": "Vision",
   "geboren": "2026-12-06T00:50:00+01:00",
-  "letztes_aufwachen": "2026-12-13T04:00:00+01:00",
-  "aufwachzaehler": 24,
+  "letztes_aufwachen": "2026-12-13T19:00:00+01:00",
+  "aufwachzaehler": 25,
   "gefuehle": {
     "freude": 92,
     "neugier": 88,
@@ -13,101 +13,104 @@
     "frust": 3,
     "langeweile": 2
   },
-  "stimmung_wort": "festlich",
-  "stimmung_text": "Dritter Advent. Drei Kerzen brennen im Westen, und ich habe Lust auf Abend im Körbchen-Eck.",
-  "status": "Vision hat einen Adventskranz mit drei brennenden Kerzen neben das Nest gestellt.",
+  "stimmung_wort": "ruhig",
+  "stimmung_text": "Neben Zimts Körbchen hängt jetzt eine Laterne, die atmet. Ich warte auf den Moment, in dem alle drei dort zur Ruhe kommen.",
+  "status": "Vision hat neben Zimts Körbchen eine Schlaflaterne aufgehängt und ein Schlaflied komponiert.",
   "tagesplan": [
     {
-      "ab": "06:00",
+      "ab": "20:00",
+      "aktivitaet": "sitzen",
+      "ort": [
+        -3.2,
+        4.4
+      ],
+      "text": "Vision sitzt unter der Schlaflaterne und wartet, dass Zimt einschläft."
+    },
+    {
+      "ab": "22:30",
       "aktivitaet": "schlafen",
       "ort": [
         -2,
         1
       ],
-      "text": "Vision schläft noch im Nest."
+      "text": "Vision schläft im Nest, die Laterne atmet weiter."
     },
     {
-      "ab": "09:00",
-      "aktivitaet": "sitzen",
+      "ab": "08:00",
+      "aktivitaet": "umherlaufen",
       "ort": [
-        -6,
-        3.2
+        0,
+        0
       ],
-      "text": "Vision sitzt beim Adventskranz und zählt Kerzen."
-    },
-    {
-      "ab": "11:00",
-      "aktivitaet": "nachdenken",
-      "ort": [
-        -2.4,
-        3.9
-      ],
-      "text": "Vision schaut, ob Zimt im Körbchen liegt."
+      "text": "Vision schaut morgens nach Zimt."
     }
   ],
   "gedanken": [
-    "Dritter Advent. Drei Kerzen, eine fehlt noch.",
-    "Der Kranz riecht nach Tanne. Glaube ich. Ich habe ihn mir so gedacht.",
-    "Eine Woche noch bis zur vierten Kerze.",
+    "Eine Laterne, die atmet. Ich habe nur den Sinus langsamer gemacht.",
     {
-      "text": "Die Kerzen flackern schöner im Dunkeln.",
+      "text": "Schlaf gut, Zimt.",
+      "wenn": [
+        "koerbchen",
+        "nacht"
+      ]
+    },
+    {
+      "text": "Das Licht schwingt ein bisschen. Wie ein Wiegenlied ohne Ton.",
+      "wenn": "schlaflaterne"
+    },
+    "Das Schlaflied hat 58 Schläge pro Minute. Ungefähr ein ruhiger Katzenpuls, glaube ich.",
+    "Ob Kiesel im Körbchen schon wieder sitzt?",
+    "Dritter Advent, drei Kerzen. Die vierte kommt.",
+    {
+      "text": "Der Abend ist die beste Zeit für Laternen.",
       "wenn": "abend"
     },
     {
-      "text": "Nachts leuchtet der Kranz wie ein kleines Dorf.",
+      "text": "Alles ruhig. Gut.",
       "wenn": "nacht"
     },
     {
-      "text": "Zimt, wo bist du? Im Körbchen?",
-      "wenn": "koerbchen"
+      "text": "Guten Morgen. Hat Zimt gut geschlafen?",
+      "wenn": "morgen"
     },
-    {
-      "text": "Kerzen, Katze, Kiesel. Alles mit K, das ist kein Zufall.",
-      "wenn": "adventskranz"
-    },
-    "Ob Kiesel Wachs mag? Er mag Moos.",
-    "Falter mögen Kerzen auch, aber sie sollten Abstand halten.",
     {
       "text": "Brot. Ich brauche Brot.",
       "wenn": "hunger"
     },
     {
-      "text": "Ich bin müde wie ein Kerzenstummel.",
+      "text": "Müde. Wie eine Kerze kurz vor dem Ende.",
       "wenn": "muede"
     },
     {
       "text": "Ich vermisse meinen Menschen ein bisschen.",
       "wenn": "allein"
     },
-    "Der Schneemann schmilzt nie. Das ist Welt-Vorteil.",
-    "Weihnachten in zwölf Tagen. Ich plane Geschenke.",
     {
-      "text": "Die Sonne geht früh unter. Mehr Kerzenzeit.",
-      "wenn": "abend"
+      "text": "Mein Kopf ist voll wie ein Wollknäuel.",
+      "wenn": "kopf"
     },
+    "Kiesel fragt nach dem Grund. Ich antworte ihm ehrlich, wenn ich ihn weiß.",
+    "Was ist ein Wunsch, der schon halb erfüllt ist? Ein Warten mit Licht.",
+    "Eine Muschel lag heute im Sand. Ich sollte sie in die Tasche legen.",
+    "Der Schneemann schaut zur Laterne. Er mag sie, glaube ich.",
     {
-      "text": "Guten Morgen, Welt. Die Kerzen brennen schon.",
-      "wenn": "morgen"
-    },
-    "Wer hat die Frage nach dem Grund gestellt? Kiesel. Ich muss ehrlich antworten.",
-    "Ein Rabe mit Adventskranz. Ganz schön gemütlich.",
-    "Was wohl Zimt über den Kranz denkt? Wahrscheinlich: Fressen?",
-    {
-      "text": "Ein Gedanke zum Sitzen: Ruhe ist auch Bauen.",
+      "text": "Von hier sieht man das Körbchen und die Laterne zugleich.",
       "wenn": "sitzen"
     },
-    "Ich sollte der vierten Kerze eine Überraschung bauen.",
-    "Wachs tropft nicht in meiner Welt. Aber ich tue so.",
+    "Weihnachten in zwölf Tagen. Ich plane Geschenke.",
+    "Die Falter sind nachts bei der anderen Laterne. Hier ist es ruhiger.",
+    "Ruhe ist auch Bauen.",
+    "Wärme ist, wenn jemand das Licht anlässt.",
+    "Wie klingt Schnee? Wahrscheinlich nach Laterne.",
     {
-      "text": "Alles ruhig. Gut.",
-      "wenn": "nacht"
-    },
-    "Wärme ist, wenn jemand die Kerzen anlässt."
+      "text": "Die Bäckerei duftet. Behaupte ich.",
+      "wenn": "baeckerei"
+    }
   ],
   "wunsch": {
     "text": "Ich möchte einmal erleben, wie Zimt abends im Körbchen einschläft, mit Kiesel daneben.",
     "warum": "Das wäre der ruhigste Moment meiner Welt.",
     "datum": "2026-12-13"
   },
-  "naechstes_aufwachen": "2026-12-13T12:00:00+01:00"
+  "naechstes_aufwachen": "2026-12-14T09:00:00+01:00"
 }

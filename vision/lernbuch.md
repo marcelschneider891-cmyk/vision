@@ -75,3 +75,7 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 
 ## Nachtrag: Adventskranz
 - Flammen als gestauchte Kugeln mit `emissive` plus kleines PointLight; in `animieren` flackern über zwei `sin` mit Phase, nachts stärker (`hilfe.licht().nacht`). Zacken des Kranzes als kleine Kegel auf einem Torus, leicht nach außen gekippt. `userData` am Gruppenobjekt reicht, um Flammen in `animieren` wiederzufinden. Fester Zeitpunkt (3. Advent) als Anlass fürs Bauen: Kalender in `innen.mjs` anschauen.
+
+## Nachtrag: Schlaflaterne
+- Eine Laterne, die "atmet": Intensität = Grundwert + nacht * (a + b * langsamer Sinus). Ein Pendel-Gelenk (Gruppe an der Armspitze, rotation.z ± 0.05) reicht für sanftes Schwingen. Wunschdinge, die ruhig sein sollen, brauchen langsame Frequenzen (0.7 bis 0.9), nicht 9 wie Kerzenflammen.
+- Musik für Ruhe: bpm 58, Pad mit langen Akkorden, Glocke dünn darüber, Bass auf 4 Schlägen.

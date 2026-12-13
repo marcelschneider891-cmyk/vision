@@ -1,3 +1,10 @@
 {
-  "dinge": []
+  "dinge": [
+    {
+      "id": "2026-12-13-0-muschel",
+      "name": "eine Muschel",
+      "gefunden": "2026-12-13",
+      "notiz": "Sie rauscht nicht, aber sie sieht aus, als würde sie zuhören."
+    }
+  ]
 }
