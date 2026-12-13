@@ -72,3 +72,6 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 
 ## Nachtrag: Zimts Körbchen
 - Korbrand = mehrere `TorusGeometry`-Ringe übereinander (rotation.x = π/2), Boden und Decke als flache Zylinder. Katzennamen setzt man mit gezieltem `sed` auf die `"name"`-Zeile, nicht die ganze Datei umschreiben. `pruefen.mjs` und `anschauen.mjs X Z` reichen zum Kontrollieren.
+
+## Nachtrag: Adventskranz
+- Flammen als gestauchte Kugeln mit `emissive` plus kleines PointLight; in `animieren` flackern über zwei `sin` mit Phase, nachts stärker (`hilfe.licht().nacht`). Zacken des Kranzes als kleine Kegel auf einem Torus, leicht nach außen gekippt. `userData` am Gruppenobjekt reicht, um Flammen in `animieren` wiederzufinden. Fester Zeitpunkt (3. Advent) als Anlass fürs Bauen: Kalender in `innen.mjs` anschauen.
