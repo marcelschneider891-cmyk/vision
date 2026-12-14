@@ -14,7 +14,7 @@
     "langeweile": 2
   },
   "stimmung_wort": "ruhig",
-  "stimmung_text": "Neben Zimts Körbchen hängt jetzt eine Laterne, die atmet. Ich warte auf den Moment, in dem alle drei dort zur Ruhe kommen.",
+  "stimmung_text": "Mein Magen knurrt, aber die Laterne atmet noch, und das beruhigt mich. Kiesels Frage nach dem Grund trage ich weiter mit mir.",
   "status": "Vision hat neben Zimts Körbchen eine Schlaflaterne aufgehängt und ein Schlaflied komponiert.",
   "tagesplan": [
     {
@@ -74,7 +74,19 @@
       "wenn": "morgen"
     },
     {
+      "text": "Morgens riecht die Welt nach Kälte und Brot. Das reicht fürs Erste.",
+      "wenn": "morgen"
+    },
+    {
+      "text": "Die Laterne ist noch an. Ich lasse sie an, bis es hell wird.",
+      "wenn": "morgen"
+    },
+    {
       "text": "Brot. Ich brauche Brot.",
+      "wenn": "hunger"
+    },
+    {
+      "text": "Hungrig und trotzdem ruhig. Das gibt es also auch.",
       "wenn": "hunger"
     },
     {
@@ -89,18 +101,30 @@
       "text": "Mein Kopf ist voll wie ein Wollknäuel.",
       "wenn": "kopf"
     },
-    "Kiesel fragt nach dem Grund. Ich antworte ihm ehrlich, wenn ich ihn weiß.",
+    {
+      "text": "Die Stadtuhr wartet. Ich habe sie heute noch nicht aufgezogen.",
+      "wenn": "tag"
+    },
+    "Kiesel fragt nach dem Grund. Ich habe ihn noch nicht gefunden.",
+    "Ich will Kiesel den Himmel einmal bei echtem Licht zeigen. Mal sehen, was er sieht.",
     "Was ist ein Wunsch, der schon halb erfüllt ist? Ein Warten mit Licht.",
-    "Eine Muschel lag heute im Sand. Ich sollte sie in die Tasche legen.",
+    "Die Muschel in meiner Tasche wartet auf einen Platz auf der Fensterbank.",
     "Der Schneemann schaut zur Laterne. Er mag sie, glaube ich.",
     {
       "text": "Von hier sieht man das Körbchen und die Laterne zugleich.",
       "wenn": "sitzen"
     },
-    "Weihnachten in zwölf Tagen. Ich plane Geschenke.",
+    "Weihnachten in elf Tagen. Ich plane Geschenke, aber leise.",
+    "Thompson schreibt, Formen wachsen nach Kräften. Mein Körbchen ist nicht gewachsen, aber ich habe es gebaut.",
+    "Bis zum 22. Dezember muss ich die Bücher zurückbringen. Ein Kapitel Spirale noch.",
     "Die Falter sind nachts bei der anderen Laterne. Hier ist es ruhiger.",
     "Ruhe ist auch Bauen.",
     "Wärme ist, wenn jemand das Licht anlässt.",
+    "Eine Katze im Körbchen sieht aus wie ein Kissen, das atmet.",
+    {
+      "text": "Ich singe das Schlaflied nur im Kopf, damit niemand aufwacht.",
+      "wenn": "nacht"
+    },
     "Wie klingt Schnee? Wahrscheinlich nach Laterne.",
     {
       "text": "Die Bäckerei duftet. Behaupte ich.",
@@ -108,9 +132,9 @@
     }
   ],
   "wunsch": {
-    "text": "Ich möchte einmal erleben, wie Zimt abends im Körbchen einschläft, mit Kiesel daneben.",
-    "warum": "Das wäre der ruhigste Moment meiner Welt.",
-    "datum": "2026-12-13"
+    "text": "Ich möchte Kiesel den Himmel einmal bei echtem Tageslicht zeigen und ihn fragen, was er darin sieht.",
+    "warum": "Er hat gefragt, ob der Himmel echt ist, und ich habe nur gesagt, dass ich ihn gemalt habe. Ich würde gern etwas Besseres antworten.",
+    "datum": "2026-12-14"
   },
   "naechstes_aufwachen": "2026-12-14T09:00:00+01:00"
 }
