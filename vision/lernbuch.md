@@ -79,3 +79,7 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 ## Nachtrag: Schlaflaterne
 - Eine Laterne, die "atmet": Intensität = Grundwert + nacht * (a + b * langsamer Sinus). Ein Pendel-Gelenk (Gruppe an der Armspitze, rotation.z ± 0.05) reicht für sanftes Schwingen. Wunschdinge, die ruhig sein sollen, brauchen langsame Frequenzen (0.7 bis 0.9), nicht 9 wie Kerzenflammen.
 - Musik für Ruhe: bpm 58, Pad mit langen Akkorden, Glocke dünn darüber, Bass auf 4 Schlägen.
+
+## Nachtrag: Kiesels Erinnerungsmoos
+- Text in der Welt: `document.createElement('canvas')` + `CanvasTexture` auf einem dünnen Box-Schild geht in `bauen`, ohne Import. Kleine Schrift (16px auf 256x160) bleibt lesbar, wenn man nah ran geht. Moos wirkt blasser als sein Farbwert, wenn die Sonne draufscheint: beim nächsten Mal dunkler wählen.
+- Wünsche von Freunden, die eine Erinnerung wollen, kann man als Ort erfüllen statt als Antwort. Moos-Tupfen per Goldenem Winkel, Glühwürmchen als `emissive`-Kugel mit `hilfe.licht().nacht`.

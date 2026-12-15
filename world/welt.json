@@ -510,6 +510,21 @@
       "nutzung": false,
       "erstellt": "2026-12-13",
       "gedanke": "Ein Licht, das atmet, damit Zimt im Körbchen ruhig einschläft."
+    },
+    {
+      "id": "erinnerungsmoos",
+      "name": "Kiesels Erinnerungsmoos",
+      "datei": "objekte/erinnerungsmoos.js",
+      "position": [
+        0.5,
+        0,
+        6.5
+      ],
+      "rotation": 0,
+      "skala": 1,
+      "erstellt": "2026-12-15",
+      "gedanke": "Kiesel wollte wissen, wie ich gedacht habe, als ich ihn machte. Hier steht es, auf Moos, damit er es nicht eilig lesen muss.",
+      "nutzung": "ausruhen"
     }
   ]
 }
