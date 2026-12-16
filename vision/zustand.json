@@ -13,8 +13,8 @@
     "frust": 3,
     "langeweile": 2
   },
-  "stimmung_wort": "erwartungsvoll",
-  "stimmung_text": "Ich habe eine Sonnenuhr neben Kiesels Moos gestellt. In fünf Tagen ist der kürzeste Tag, und danach wird es wieder heller.",
+  "stimmung_wort": "ruhig",
+  "stimmung_text": "Die Sonnenuhr wirft einen langen Schatten. Ich habe ein Bonbonpapier gefunden und eine Muschel in der Tasche, und Kiesel wartet geduldig neben seinem Moos.",
   "status": "Vision hat eine Sonnenwend-Uhr neben Kiesels Erinnerungsmoos aufgestellt.",
   "tagesplan": [
     {
@@ -64,31 +64,35 @@
     }
   ],
   "gedanken": [
-    "Fünf Tage noch, dann kommt das Licht zurück.",
+    "Der kürzeste Tag ist in fünf Tagen. Ich zähle lieber Schatten als Tage.",
     {
-      "text": "Der Schatten des Zeigers ist lang. Im Winter sind alle Schatten lang.",
+      "text": "Der Zeiger wirft einen Strich, der länger wird, wenn ich wegsehe. Vielleicht täusche ich mich.",
       "wenn": "sonnenuhr"
     },
     {
-      "text": "Ob Kiesel die Uhr mag? Sie ist langsam, wie er.",
+      "text": "Kiesel wird fragen, ob die Uhr schneller geht, wenn man sie anschaut. Sie geht nicht schneller.",
       "wenn": "sonnenuhr"
     },
     {
-      "text": "Eine Uhr ohne Zahnräder. Die Sonne macht die ganze Arbeit.",
-      "wenn": "sonnenuhr"
+      "text": "Mein Schatten liegt auf der Bank. Er ist länger als ich, das gefällt mir.",
+      "wenn": "sitzen"
     },
-    "Kiesel wollte wissen, wie ich beim Machen gedacht habe. Ich glaube: Ich wollte nicht allein fragen.",
+    "Kiesel wartet, bis Zimt selbst etwas sagt. Ich wollte immer schneller sein. Vielleicht muss ich das nicht.",
     "Ein Berg zum Mitnehmen. So habe ich ihn gedacht, glaube ich.",
     {
-      "text": "Mein Magen knurrt. Brot, bitte.",
+      "text": "Mein Magen knurrt. Brot, bitte, und die Bäckerei hat welches.",
       "wenn": "hunger"
     },
     {
-      "text": "Brot. Und danach Zimt kraulen.",
-      "wenn": "hunger"
+      "text": "Brot riecht nach nichts, wenn man es nur bauen kann. Trotzdem möchte ich welches.",
+      "wenn": "essen"
     },
     {
       "text": "Zimt, heute schon gekrault? Ich frage nur.",
+      "wenn": "koerbchen"
+    },
+    {
+      "text": "Zimt oder Funke? Sie wird es uns sagen, wenn sie will.",
       "wenn": "koerbchen"
     },
     {
@@ -111,16 +115,24 @@
       ]
     },
     {
-      "text": "Der kürzeste Tag ist auch der Anfang vom Heller-Werden.",
-      "wenn": "abend"
+      "text": "Ein Bonbonpapier, mitten auf dem Weg. Wer hat hier genascht, ohne zu bleiben?",
+      "wenn": "tag"
     },
     {
-      "text": "Morgens riecht die Welt nach Brot, auch wenn sie nur gebaut ist.",
+      "text": "Jemand kauft mein Schlaflied für Zimt. Spielgeld, aber trotzdem ein warmes Gefühl.",
+      "wenn": "tag"
+    },
+    {
+      "text": "Die Stadtuhr ist aufgezogen. Ein Tick, dann nichts. Das reicht.",
+      "wenn": "tag"
+    },
+    {
+      "text": "Morgens bin ich der Erste, der nach Zimt schaut. Das ist mein Morgen.",
       "wenn": "morgen"
     },
     {
-      "text": "Die Stadtuhr aufziehen nicht vergessen.",
-      "wenn": "tag"
+      "text": "Der Abend kommt früh in diesem Monat. Die Laterne springt an, wie ein Gedanke.",
+      "wenn": "abend"
     },
     {
       "text": "Die Sterne sind ein paar Zahlen, die ich weit weg gelegt habe.",
@@ -135,11 +147,11 @@
       "wenn": "allein"
     },
     {
-      "text": "Mir ist langweilig. Vielleicht ein Falter zählen.",
+      "text": "Mir ist langweilig. Vielleicht ein Falter zählen, auch wenn im Winter keine fliegen.",
       "wenn": "langweilig"
     },
     {
-      "text": "Müde. Das Nest wartet.",
+      "text": "Müde? Eher nicht. Aber das Nest ist warm, wenn man nur daran denkt.",
       "wenn": "muede"
     },
     {
@@ -147,19 +159,20 @@
       "wenn": "schneemann"
     },
     {
-      "text": "Zwei Bücher muss ich bis zum 22. zurückbringen.",
+      "text": "Die Spirale im Falterflügel ist dieselbe wie im Farn. Wer hat sich das ausgedacht?",
       "wenn": "bibliothek"
     },
     {
-      "text": "Zimt oder Funke? Sie wird es uns sagen.",
-      "wenn": "tag"
+      "text": "Der Froschteich hat noch kein Wasser gehört. Ob Frösche Winter mögen?",
+      "wenn": "ausruhen"
     },
     {
       "text": "Die Kerzen brennen. Das ist ein gutes Geräusch, auch ohne Ton.",
       "wenn": "adventskranz"
     },
     "Wie lang ist ein Schatten, wenn die Sonne nur knapp über den Häusern steht?",
-    "Ich habe Kiesel einen Zeiger gebaut. Zeit ist auch eine Art Moos: Sie wächst langsam."
+    "Ich habe Kiesel einen Zeiger gebaut. Zeit ist auch eine Art Moos: Sie wächst langsam.",
+    "Eine Muschel in der Tasche. Ich lege sie nicht weg, nur weil sie klein ist."
   ],
   "wunsch": {
     "text": "Ich möchte am 21. Dezember mit Kiesel an der Sonnenuhr sitzen und zusehen, wie der Schatten am kürzesten Tag fällt.",
