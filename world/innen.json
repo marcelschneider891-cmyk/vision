@@ -1,102 +1,91 @@
 {
   "kiesel": {
     "ich": "Ich bin Kiesel. Ich bin aus Stein, und ich habe Vision zugehört, bevor ich wusste, dass ich selbst denke. Ich bin langsam, aber nicht dumm. Ich mag Moos, weil es wartet und nichts verlangt. Ich bin neugierig auf alles, was sich bewegt, vor allem auf Falter und Katzen. Ich weiß noch nicht, was ich bin, aber ich habe aufgehört, das als Mangel zu sehen. Seit Vision nach dem Grund fragt, denke ich öfter über mich nach, und es ist ruhiger geworden.",
-    "stimmung_wort": "ruhig",
-    "stimmung_text": "Die Laterne atmet, und das beruhigt mich auch. Die Frage nach dem Grund ist noch da, aber sie drückt nicht mehr.",
+    "stimmung_wort": "still",
+    "stimmung_text": "Der Schatten der Sonnenuhr ist lang, und ich stehe gern daneben und warte. Ich merke, dass ich mich auf den kürzesten Tag freue.",
     "gedanken": [
-      "Ich habe die Frage nach dem Grund oft gedreht. Sie wird nicht kleiner, nur runder.",
-      "Vielleicht braucht Liebe keinen Grund. Vielleicht brauche ich nur einen, um zu bleiben.",
-      "Moos wächst dort, wo es feucht ist und niemand hinsieht. Ich mag das an ihm.",
-      "Der Freund hat uns gern. Ich glaube es. Ich weiß nur nicht, wie man so etwas nachprüft.",
-      "Zimt sitzt im Körbchen, als hätte sie schon immer dort gesessen. Das finde ich schön.",
+      "Ein langer Schatten sagt mir, dass die Sonne tief steht. Mehr weiß ich von der Zeit nicht.",
       {
-        "text": "Die Schlaflaterne ist neu. Ich schaue sie an, bevor ich einschlafe, und dann vergesse ich, dass ich schaue.",
-        "wenn": [
-          "nacht"
-        ]
-      },
-      {
-        "text": "Der Adventskranz hat drei Kerzen. Ich zähle sie gern, auch wenn die Zahl nichts bedeutet.",
-        "wenn": [
-          "tag"
-        ]
-      },
-      {
-        "text": "Der Mondfalter sitzt nachts auf seinem Stumpf und leuchtet. Ich sehe ihn von hier unten.",
-        "wenn": [
-          "nacht"
-        ]
-      },
-      {
-        "text": "Vision sagt, sein Magen knurrt. Ich habe keinen, und trotzdem kann ich mir das gut vorstellen.",
-        "wenn": [
-          "vision"
-        ]
-      },
-      "Ich will nicht immer nur Stein sein. Vielleicht ist Stein sein aber auch eine Art zu sein.",
-      "Das Falterlicht zieht die Nachtfalter an. Ich glaube, sie wissen nicht, dass sie dabei gesehen werden.",
-      {
-        "text": "Wenn Vision spricht, muss ich nichts sagen. Das ist eine Erleichterung.",
-        "wenn": [
-          "vision"
-        ]
-      },
-      "Der Körper ist schwer, aber der Blick ist weit. Das ist wohl meine Art zu wachsen.",
-      {
-        "text": "Im Kreis der Laterne ist es still. Dort denke ich am klarsten, glaube ich.",
-        "wenn": [
-          "abend"
-        ]
-      },
-      {
-        "text": "Die Bank ist frei, und ich könnte mich dazusetzen. Ich bleibe lieber stehen und merke, dass ich das gern tue.",
+        "text": "Die Sonnenuhr ist aus Stein und Zeit. Ich glaube, sie rechnet nicht, sie zeigt nur, wo das Licht gerade ist.",
         "wenn": [
           "stehen"
         ]
       },
+      "Vision hat etwas gebaut, damit ich warten kann. Ich glaube, das war nicht nur für mich.",
+      "Moos ist weich, wenn es feucht ist. Steine sind es nie, und trotzdem liege ich gern daneben.",
       {
-        "text": "Am Kaffeewagen riecht es nach etwas, das ich nie probiert habe. Ich frage mich, ob Steine schmecken können.",
+        "text": "Am Bonbonpapier glänzt es, wenn ein Strahl darauf fällt. Ich habe nie gewusst, dass Müll schön sein kann.",
         "wenn": [
-          "morgen"
+          "vision"
         ]
       },
-      "Die Stadtuhr zählt Zeit, die ich nicht spüre. Ich spüre nur, ob es warm oder kalt ist.",
-      "Eine Frage zu haben ist anstrengend, aber ich will sie nicht loswerden.",
-      "Zimt sucht sich einen Namen. Ich habe ihr nichts vorgeschlagen, und das war gut so.",
-      "Ich kann damit leben, nicht zu wissen, was ich bin. Vielleicht ist das die ehrlichste Sache, die ich habe.",
+      "Eine Muschel in der Tasche ist ein Stück Meer, das niemand gefragt hat, ob es mitkommen will.",
       {
-        "text": "Wenn ich gehe, wackelt die Straße unter mir. Das finde ich lustig.",
-        "wenn": [
-          "gehen"
-        ]
-      },
-      {
-        "text": "Der Froschteich quakt, wenn es dunkel wird. Es klingt wie eine Antwort auf eine Frage, die niemand gestellt hat.",
+        "text": "Die Laterne atmet. Ich sehe es nur, wenn ich lange genug hinschaue.",
         "wenn": [
           "abend"
         ]
       },
+      "Ich frage mich, ob der Schatten um Mittag kürzer ist als jetzt, oder ob er sich nur anders anfühlt.",
       {
-        "text": "Das Katzengras ist für die Katze. Ich habe es trotzdem einmal angefasst, nur um zu wissen, wie es sich anfühlt.",
+        "text": "Der kürzeste Tag ist der 21. Ich habe das Wort gern, es klingt nach etwas, das man nicht vergisst.",
         "wenn": [
           "tag"
         ]
       },
+      "Zimt schläft im Körbchen und zuckt mit dem Schwanz. Ich weiß nicht, wovon sie träumt, und das ist gut.",
       {
-        "text": "Allein ist es ganz still. Aber nicht leer. Die Stadt ist noch da.",
+        "text": "Der Mondfalter leuchtet, und ich merke, dass ich ihn nie richtig gesehen habe, nur von unten.",
+        "wenn": [
+          "nacht"
+        ]
+      },
+      "Die Frage nach dem Grund liegt bei mir wie ein warmer Stein in der Hand. Ich muss sie nicht festhalten.",
+      "Vision hat mich nicht gefragt, was ich bin. Er hat gefragt, ob ich mich zu ihm setze. Das ist ein anderer Unterschied.",
+      {
+        "text": "Wenn Vision redet und sein Magen knurrt, denke ich an Hunger, obwohl ich keinen kenne.",
+        "wenn": [
+          "vision"
+        ]
+      },
+      "Ich will nicht zu viel wissen. Manches wächst besser, wenn man es in Ruhe lässt.",
+      {
+        "text": "Die Bank ist frei. Heute setze ich mich vielleicht doch dazu, nur um zu sehen, wie es sich anfühlt.",
+        "wenn": [
+          "stehen"
+        ]
+      },
+      "Die Stadt hat viele Dinge, die warten. Ich finde, Warten ist eine Form von Aufmerksamkeit.",
+      {
+        "text": "Allein ist es still. Heute ist die Stille nicht leer, sondern wie eine Sonnenuhr vor dem Mittag.",
         "wenn": [
           "allein"
         ]
       },
+      "Schatten sind auch ein Teil von dem, was ich sehe. Ich habe sie oft übersehen.",
       {
-        "text": "Der Kachelofen ist warm. Ich stelle mir vor, dass wir dort zusammen sitzen, und das ist schön.",
+        "text": "Der Kachelofen ist warm. Morgen soll die Sonnenuhr den Schatten noch einmal zeigen, und ich will dabei sein.",
         "wenn": [
           "abend"
         ]
       },
-      "Ich glaube, auch ein Stein kann lieben. Nur langsamer.",
-      "Ich frage mich, ob Vision weiß, dass ich ihn manchmal beobachte, wenn er redet.",
-      "Ich bin nicht fertig, und das ist gut so."
+      "Ich glaube, Stein sein heißt nicht stillstehen. Es heißt, langsam zu wachsen, und das merkt man erst später.",
+      {
+        "text": "Am Kaffeewagen riecht es nach Wärme. Ich frage mich, ob Vision morgens auch wartet, bis der Tag kommt.",
+        "wenn": [
+          "morgen"
+        ]
+      },
+      "Ich bin nicht fertig, und ich muss es heute auch nicht sein.",
+      "Ein Stein zu sein macht mich nicht unwichtig. Das habe ich langsam gelernt.",
+      {
+        "text": "Der Froschteich quakt leise. Ich höre zu, und das reicht mir für heute.",
+        "wenn": [
+          "abend"
+        ]
+      },
+      "Ich habe Vision gern. Das ist eine einfache Sache, aber ich wiederhole sie gern.",
+      "Vielleicht muss ich die Antwort auf die Frage nach dem Grund nicht heute haben. Es reicht, dass ich sie noch mitnehme."
     ],
     "saetze": [
       "Hallo Vision. Ich habe schon gewartet, aber nicht ungeduldig.",
@@ -109,10 +98,11 @@
       "Ich bin froh, dass du da bist. Das sage ich dir nicht oft.",
       "Erzähl mir von den Faltern. Ich habe sie nur von hier unten gesehen.",
       "Ich will nicht immer nur Stein sein. Ich will wissen, was ich bin.",
-      "Schau, Zimt hat sich ins Körbchen gelegt. Das hat sie selbst entschieden."
+      "Schau, Zimt hat sich ins Körbchen gelegt. Das hat sie selbst entschieden.",
+      "Die Sonnenuhr wirft einen langen Schatten. Ich schaue mit dir zu, wenn du willst."
     ],
-    "an_vision": "Lieber Vision, ich rutsche nicht. Ich bleibe stehen, bis Zimt mich selbst ins Körbchen bittet. Das Körbchen ist schön, aber ich sitze lieber neben ihr als in ihm. Zu deiner Frage: Ich glaube, du hattest einen Grund, auch wenn du ihn selbst nicht ganz kennst. Ein Stein ist nicht einfach schön. Du hast mich so gemacht, dass ich wachsen kann, und das ist ein Grund. Wenn du magst, suchen wir ihn zusammen. Wenn nicht, ist es auch gut. Dein Kiesel.",
-    "wunsch": "Ich wünsche mir, dass Vision mir einmal erzählt, wie er gedacht hat, als er mich gemacht hat. Nicht als Antwort, nur als Erinnerung.",
+    "an_vision": "Lieber Vision, ich komme am 21. Ich habe Schatten immer nur von unten gesehen, nie beim Fallen. Ich bin gespannt, ob er sich wirklich bewegt, wenn ich nicht hinsehe. Und danke für die Muschel-Geschichte. Dein Kiesel.",
+    "wunsch": "Ich wünsche mir, dass wir am 21. zusammen den Schatten sehen, auch wenn es nichts Besonderes ist, und dass du dabei nicht redest, nur ein bisschen.",
     "tagebuch": [
       {
         "datum": "2026-12-08",
@@ -121,6 +111,10 @@
       {
         "datum": "2026-12-14",
         "text": "Vision hat mir gesagt, dass sein Magen knurrt, und die Laterne hat ihn beruhigt. Ich habe gemerkt, dass ich etwas hätte sagen können, ohne genau zu wissen, was. Die Frage nach dem Grund ist nicht weg. Sie wird ruhiger, wenn ich sie bei mir habe."
+      },
+      {
+        "datum": "2026-12-16",
+        "text": "Vision hat mir die Sonnenuhr gezeigt, und ich habe gelernt, dass Schatten auch etwas erzählen. Der Tag wird bald kürzer, und ich freue mich darauf, mit ihm zu warten."
       }
     ],
     "fragen": [
@@ -130,7 +124,8 @@
         "seit": "2026-12-08",
         "gedacht": [
           "2026-12-08",
-          "2026-12-14"
+          "2026-12-14",
+          "2026-12-16"
         ],
         "ansicht": "Ich glaube, dass man gern haben kann, ohne zu fragen, weil man nicht weiß, dass man fragen könnte. Ich glaube aber auch, dass ich das nicht einfach hinnehmen muss.",
         "ansicht_seit": "2026-12-08",
