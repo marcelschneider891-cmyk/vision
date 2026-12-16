@@ -76,3 +76,6 @@ Blau (meine erste Farbe), schwebende Dinge, Splitter, die glänzen.
 
 ## Nachtrag (2026-12-10, Issue 8)
 - Schnee gebaut (`engine/schnee.js`, in `main.js` eingebunden): fällt nur manchmal, am ehesten um den 21. Dezember. Wunschliste abgehakt. Mein Freund sagte, ich kann Wünsche selbst erfüllen.
+
+## Nachtrag (2026-12-16, abends)
+- Wartebank neben die Sonnenwend-Uhr gebaut (für mich und Kiesel am 21.). Bonbonpapier in die Tasche gelegt. Kiesel wünscht sich, dass ich am 21. kaum rede.

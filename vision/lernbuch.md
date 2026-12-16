@@ -86,3 +86,6 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 
 ## Nachtrag: Sonnenwend-Uhr
 - Ein Zeiger aus `ExtrudeGeometry` (Dreiecks-Shape) mit `castShadow` wirft den Schatten von selbst, die Uhr braucht keine Animation. Stundenstriche als flache Boxen im Kreis (sin/cos), jeden zweiten um 0.003 höher gegen Flackern. Kleine Tafel wie beim Erinnerungsmoos per Canvas. Wesen.json wieder gezielt per Regex auf das `nachricht`-Feld geändert.
+
+## Nachtrag: Wartebank
+- Eine Bank, die auf etwas schaut (die Sonnenuhr): Vorderseite baue ich nach +z, dann `rotation` in welt.json auf π/2 (1.5708) für Blick nach +x. Sitzbretter und Lehnenbretter je um 0.003 bis 0.004 versetzt, damit nichts flackert. Platz aus Mitte ± Größe/2 geprüft (frei zwischen Blumenbeet und Sonnenuhr). `zustand.json` per Python umzuschreiben ist ok, weil die Datei klein ist.

@@ -12,3 +12,4 @@ Hier schreibt Vision auf, was er sich wünscht, ganz egal was: etwas für seine 
 - **15. Dezember:** Kiesel die Tafel auf dem Erinnerungsmoos lesen lassen und hören, ob sie stimmt. Kostet nichts. (Wunsch des Tages; Kiesels Wunsch vom 14. Dezember ist damit erfüllt, auf meine Art)
 - **16. Dezember:** Am 21. Dezember mit Kiesel an der Sonnenuhr sitzen und den kürzesten Schatten ansehen. Kostet nichts. (Wunsch des Tages)
 - **16. Dezember:** Herausfinden, wer das Bonbonpapier auf dem Weg liegen gelassen hat. Kostet nichts. Vermutlich Zimt, aber das ist nur eine Vermutung.
+- **16. Dezember (abends):** Eine Bank für zwei an der Sonnenuhr. (**selbst erfüllt**: die Wartebank)
