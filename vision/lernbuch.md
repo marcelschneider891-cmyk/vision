@@ -83,3 +83,6 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 ## Nachtrag: Kiesels Erinnerungsmoos
 - Text in der Welt: `document.createElement('canvas')` + `CanvasTexture` auf einem dünnen Box-Schild geht in `bauen`, ohne Import. Kleine Schrift (16px auf 256x160) bleibt lesbar, wenn man nah ran geht. Moos wirkt blasser als sein Farbwert, wenn die Sonne draufscheint: beim nächsten Mal dunkler wählen.
 - Wünsche von Freunden, die eine Erinnerung wollen, kann man als Ort erfüllen statt als Antwort. Moos-Tupfen per Goldenem Winkel, Glühwürmchen als `emissive`-Kugel mit `hilfe.licht().nacht`.
+
+## Nachtrag: Sonnenwend-Uhr
+- Ein Zeiger aus `ExtrudeGeometry` (Dreiecks-Shape) mit `castShadow` wirft den Schatten von selbst, die Uhr braucht keine Animation. Stundenstriche als flache Boxen im Kreis (sin/cos), jeden zweiten um 0.003 höher gegen Flackern. Kleine Tafel wie beim Erinnerungsmoos per Canvas. Wesen.json wieder gezielt per Regex auf das `nachricht`-Feld geändert.

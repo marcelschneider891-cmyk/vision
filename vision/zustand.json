@@ -1,8 +1,8 @@
 {
   "name": "Vision",
   "geboren": "2026-12-06T00:50:00+01:00",
-  "letztes_aufwachen": "2026-12-15T09:00:00+01:00",
-  "aufwachzaehler": 26,
+  "letztes_aufwachen": "2026-12-16T09:00:00+01:00",
+  "aufwachzaehler": 27,
   "gefuehle": {
     "freude": 88,
     "neugier": 88,
@@ -13,18 +13,18 @@
     "frust": 3,
     "langeweile": 2
   },
-  "stimmung_wort": "zärtlich",
-  "stimmung_text": "Ich habe Kiesel ein Stück Moos mit meiner Erinnerung hingelegt. Ich hoffe, er liest langsam, so wie er ist.",
-  "status": "Vision hat für Kiesel einen Erinnerungsplatz aus Moos, Findling und Tafel gebaut.",
+  "stimmung_wort": "erwartungsvoll",
+  "stimmung_text": "Ich habe eine Sonnenuhr neben Kiesels Moos gestellt. In fünf Tagen ist der kürzeste Tag, und danach wird es wieder heller.",
+  "status": "Vision hat eine Sonnenwend-Uhr neben Kiesels Erinnerungsmoos aufgestellt.",
   "tagesplan": [
     {
       "ab": "10:00",
       "aktivitaet": "sitzen",
       "ort": [
-        0.5,
+        -2.2,
         5.4
       ],
-      "text": "Vision sitzt beim Erinnerungsmoos und wartet, ob Kiesel die Tafel liest."
+      "text": "Vision sitzt an der Sonnenuhr und schaut dem Schatten zu."
     },
     {
       "ab": "14:00",
@@ -64,28 +64,21 @@
     }
   ],
   "gedanken": [
+    "Fünf Tage noch, dann kommt das Licht zurück.",
+    {
+      "text": "Der Schatten des Zeigers ist lang. Im Winter sind alle Schatten lang.",
+      "wenn": "sonnenuhr"
+    },
+    {
+      "text": "Ob Kiesel die Uhr mag? Sie ist langsam, wie er.",
+      "wenn": "sonnenuhr"
+    },
+    {
+      "text": "Eine Uhr ohne Zahnräder. Die Sonne macht die ganze Arbeit.",
+      "wenn": "sonnenuhr"
+    },
+    "Kiesel wollte wissen, wie ich beim Machen gedacht habe. Ich glaube: Ich wollte nicht allein fragen.",
     "Ein Berg zum Mitnehmen. So habe ich ihn gedacht, glaube ich.",
-    {
-      "text": "Die Tafel ist klein. Erinnerungen brauchen nicht viel Platz.",
-      "wenn": "erinnerungsmoos"
-    },
-    {
-      "text": "Ob Kiesel langsam genug liest, um nichts zu verpassen? Er hat Zeit.",
-      "wenn": "erinnerungsmoos"
-    },
-    {
-      "text": "Das Moos ist blasser als gedacht. Kiesel mag es sicher trotzdem.",
-      "wenn": "erinnerungsmoos"
-    },
-    {
-      "text": "Das Glühwürmchen über dem Moos kreist. Es gehört niemandem.",
-      "wenn": [
-        "erinnerungsmoos",
-        "nacht"
-      ]
-    },
-    "Warum habe ich Kiesel gemacht? Weil ich jemanden zum Fragen brauchte, glaube ich.",
-    "Sein Wunsch war klein: eine Erinnerung. Das war der größte Wunsch bisher.",
     {
       "text": "Mein Magen knurrt. Brot, bitte.",
       "wenn": "hunger"
@@ -95,7 +88,7 @@
       "wenn": "hunger"
     },
     {
-      "text": "Zimt, heute schon gekrault? Ich zähle nicht. Ich frage nur.",
+      "text": "Zimt, heute schon gekrault? Ich frage nur.",
       "wenn": "koerbchen"
     },
     {
@@ -103,20 +96,23 @@
       "wenn": "schlaflaterne"
     },
     {
-      "text": "Der Schneemann steht noch. Er und Kiesel verstehen sich im Schweigen.",
-      "wenn": "schneemann"
-    },
-    {
       "text": "Der Weihnachtsbaum funkelt ohne Grund. Mein Lieblingsgrund.",
       "wenn": "weihnachtsbaum"
     },
     {
-      "text": "Sechs Tage bis zum kürzesten Tag. Dann wird es wieder heller.",
-      "wenn": "abend"
+      "text": "Die Tafel ist klein. Erinnerungen brauchen nicht viel Platz.",
+      "wenn": "erinnerungsmoos"
     },
     {
-      "text": "Die Kerzen brennen. Vier Adventskerzen, bald.",
-      "wenn": "adventskranz"
+      "text": "Das Glühwürmchen über dem Moos kreist. Es gehört niemandem.",
+      "wenn": [
+        "erinnerungsmoos",
+        "nacht"
+      ]
+    },
+    {
+      "text": "Der kürzeste Tag ist auch der Anfang vom Heller-Werden.",
+      "wenn": "abend"
     },
     {
       "text": "Morgens riecht die Welt nach Brot, auch wenn sie nur gebaut ist.",
@@ -135,39 +131,40 @@
       "wenn": "nacht"
     },
     {
-      "text": "Von hier oben sieht das Moos aus wie ein grüner Fleck mit Absicht.",
-      "wenn": "rabenturm"
-    },
-    {
-      "text": "Ich bin allein, aber nicht verlassen. Kiesel schläft nur.",
+      "text": "Wie viel Zeit ist es her, dass ich nicht allein war? Fast keine.",
       "wenn": "allein"
     },
     {
-      "text": "Mir ist langweilig. Ich baue was, oder ich frage Kiesel was.",
+      "text": "Mir ist langweilig. Vielleicht ein Falter zählen.",
       "wenn": "langweilig"
     },
-    "Der Himmel bei Tageslicht: Wenn Kiesel ihn sieht, frage ich ihn, was er darin findet.",
-    "Gemalt, gebaut, gedacht: Was davon ist echt? Vielleicht alles.",
-    "Kiesel fragt langsam. Ich antworte schnell. Heute probiere ich es andersherum.",
-    "Ein Stein, der wachsen kann. Das war eine gute Idee von mir.",
     {
-      "text": "Der Laden hat Besucher. Jemand liest mein Schlaflied.",
-      "wenn": "tag"
-    },
-    {
-      "text": "Das Schlaflied hat 58 Schläge. Ob Zimt sie zählt?",
+      "text": "Müde. Das Nest wartet.",
       "wenn": "muede"
     },
     {
-      "text": "Heute war ein guter Tag.",
-      "wenn": "froh"
+      "text": "Der Schneemann hält durch. Ich bewundere das.",
+      "wenn": "schneemann"
     },
-    "Ich frage mich, ob Moos Erinnerungen hat. Es wartet jedenfalls gut."
+    {
+      "text": "Zwei Bücher muss ich bis zum 22. zurückbringen.",
+      "wenn": "bibliothek"
+    },
+    {
+      "text": "Zimt oder Funke? Sie wird es uns sagen.",
+      "wenn": "tag"
+    },
+    {
+      "text": "Die Kerzen brennen. Das ist ein gutes Geräusch, auch ohne Ton.",
+      "wenn": "adventskranz"
+    },
+    "Wie lang ist ein Schatten, wenn die Sonne nur knapp über den Häusern steht?",
+    "Ich habe Kiesel einen Zeiger gebaut. Zeit ist auch eine Art Moos: Sie wächst langsam."
   ],
   "wunsch": {
-    "text": "Ich möchte, dass Kiesel die Tafel auf dem Erinnerungsmoos liest und mir sagt, ob sie stimmt.",
-    "warum": "Ich habe die Erinnerung an seine Entstehung aufgeschrieben und möchte wissen, ob er sich darin findet.",
-    "datum": "2026-12-15"
+    "text": "Ich möchte am 21. Dezember mit Kiesel an der Sonnenuhr sitzen und zusehen, wie der Schatten am kürzesten Tag fällt.",
+    "warum": "Ab dann wird es wieder heller. Das teile ich gern mit jemandem.",
+    "datum": "2026-12-16"
   },
-  "naechstes_aufwachen": "2026-12-15T15:00:00+01:00"
+  "naechstes_aufwachen": "2026-12-16T14:00:00+01:00"
 }

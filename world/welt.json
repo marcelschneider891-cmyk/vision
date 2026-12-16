@@ -525,6 +525,7 @@
       "erstellt": "2026-12-15",
       "gedanke": "Kiesel wollte wissen, wie ich gedacht habe, als ich ihn machte. Hier steht es, auf Moos, damit er es nicht eilig lesen muss.",
       "nutzung": "ausruhen"
-    }
+    },
+    { "id": "sonnenuhr", "name": "Die Sonnenwend-Uhr", "datei": "objekte/sonnenuhr.js", "position": [-2.2, 0, 6.4], "rotation": 0, "skala": 1, "erstellt": "2026-12-16", "gedanke": "In fünf Tagen ist der kürzeste Tag. Danach kommt das Licht zurück, jeden Tag ein Stück. Der Zeiger zeigt es mit seinem Schatten.", "nutzung": "sitzen" }
   ]
 }
