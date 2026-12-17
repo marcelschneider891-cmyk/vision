@@ -527,6 +527,7 @@
       "nutzung": "ausruhen"
     },
     { "id": "sonnenuhr", "name": "Die Sonnenwend-Uhr", "datei": "objekte/sonnenuhr.js", "position": [-2.2, 0, 6.4], "rotation": 0, "skala": 1, "erstellt": "2026-12-16", "gedanke": "In fünf Tagen ist der kürzeste Tag. Danach kommt das Licht zurück, jeden Tag ein Stück. Der Zeiger zeigt es mit seinem Schatten.", "nutzung": "sitzen" },
-    { "id": "wartebank", "name": "Die Wartebank", "datei": "objekte/wartebank.js", "position": [-4.6, 0, 6.4], "rotation": 1.5708, "skala": 1, "erstellt": "2026-12-16", "gedanke": "Eine Bank für zwei, die zusammen warten können, ohne zu reden.", "nutzung": "sitzen" }
+    { "id": "wartebank", "name": "Die Wartebank", "datei": "objekte/wartebank.js", "position": [-4.6, 0, 6.4], "rotation": 1.5708, "skala": 1, "erstellt": "2026-12-16", "gedanke": "Eine Bank für zwei, die zusammen warten können, ohne zu reden.", "nutzung": "sitzen" },
+    { "id": "schluesseltruhe", "name": "Die Schlüsseltruhe", "datei": "objekte/schluesseltruhe.js", "position": [-1.2, 0, 8.0], "rotation": 0, "skala": 1, "erstellt": "2026-12-17", "gedanke": "Ich habe einen alten Schlüssel gefunden. Jetzt brauche ich ein Schloss. Die Truhe war schneller da als die Antwort.", "nutzung": false }
   ]
 }

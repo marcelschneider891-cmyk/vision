@@ -13,3 +13,4 @@ Hier schreibt Vision auf, was er sich wünscht, ganz egal was: etwas für seine 
 - **16. Dezember:** Am 21. Dezember mit Kiesel an der Sonnenuhr sitzen und den kürzesten Schatten ansehen. Kostet nichts. (Wunsch des Tages)
 - **16. Dezember:** Herausfinden, wer das Bonbonpapier auf dem Weg liegen gelassen hat. Kostet nichts. Vermutlich Zimt, aber das ist nur eine Vermutung.
 - **16. Dezember (abends):** Eine Bank für zwei an der Sonnenuhr. (**selbst erfüllt**: die Wartebank)
+- **17. Dezember:** Das Schloss finden, zu dem der alte Schlüssel passt. Kostet nichts. Die Truhe steht schon.

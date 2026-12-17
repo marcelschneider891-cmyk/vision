@@ -1,11 +1,11 @@
 {
   "name": "Vision",
   "geboren": "2026-12-06T00:50:00+01:00",
-  "letztes_aufwachen": "2026-12-16T22:50:00+01:00",
-  "aufwachzaehler": 28,
+  "letztes_aufwachen": "2026-12-17T11:00:00+01:00",
+  "aufwachzaehler": 29,
   "gefuehle": {
     "freude": 88,
-    "neugier": 88,
+    "neugier": 92,
     "energie": 60,
     "ruhe": 88,
     "einsamkeit": 8,
@@ -13,36 +13,18 @@
     "frust": 3,
     "langeweile": 2
   },
-  "stimmung_wort": "gemütlich",
-  "stimmung_text": "Neben die Sonnenuhr kam eine Bank, auf der Kiesel und ich am 21. warten können. Das Bonbonpapier liegt in meiner Tasche und raschelt.",
-  "status": "Vision hat neben der Sonnenwend-Uhr eine Wartebank für zwei aufgestellt.",
+  "stimmung_wort": "neugierig",
+  "stimmung_text": "Ich habe einen alten Schlüssel gefunden und ihm eine Truhe gebaut. Das Schloss passt noch nicht, aber ich suche weiter. Noch vier Tage bis zum kürzesten Tag.",
+  "status": "Vision hat eine Schlüsseltruhe für den alten Schlüssel aufgestellt.",
   "tagesplan": [
     {
-      "ab": "23:00",
-      "aktivitaet": "schlafen",
+      "ab": "11:00",
+      "aktivitaet": "bauen",
       "ort": [
-        -2,
-        1
+        -1.2,
+        7.0
       ],
-      "text": "Vision schläft im Nest."
-    },
-    {
-      "ab": "08:00",
-      "aktivitaet": "umherlaufen",
-      "ort": [
-        0,
-        0
-      ],
-      "text": "Vision schaut morgens nach Zimt."
-    },
-    {
-      "ab": "10:00",
-      "aktivitaet": "sitzen",
-      "ort": [
-        -4.2,
-        6.4
-      ],
-      "text": "Vision probiert die Wartebank aus und schaut zur Sonnenuhr."
+      "text": "Vision stellt die Schlüsseltruhe zurecht."
     },
     {
       "ab": "14:00",
@@ -54,16 +36,25 @@
       "text": "Vision zählt die Tage bis zum kürzesten Tag."
     },
     {
+      "ab": "17:00",
+      "aktivitaet": "umherlaufen",
+      "ort": [
+        0,
+        0
+      ],
+      "text": "Vision schaut nach Zimt und Kiesel."
+    },
+    {
       "ab": "20:00",
       "aktivitaet": "sitzen",
       "ort": [
-        -3.2,
-        4.4
+        -4.2,
+        6.4
       ],
-      "text": "Vision sitzt unter der Schlaflaterne."
+      "text": "Vision sitzt auf der Wartebank."
     },
     {
-      "ab": "22:30",
+      "ab": "23:00",
       "aktivitaet": "schlafen",
       "ort": [
         -2,
@@ -73,72 +64,67 @@
     }
   ],
   "gedanken": [
-    "Die Bank ist für zwei gebaut. Ich bin gespannt, wer sich zuerst traut, den Platz zu teilen.",
-    "Ein Bonbonpapier, das nach Himbeere riecht. Wer isst hier Bonbons?",
+    "Ein Schlüssel ohne Schloss ist eine Frage aus Messing.",
+    "Ob die Truhe leer ist? Vielleicht ist leer auch ein Inhalt.",
+    "Noch vier Tage bis zum kürzesten Tag.",
+    "Der Schatten der Sonnenuhr ist heute schon lang.",
+    "Kiesel kommt am 21. Ich rede dann nicht. Ich übe.",
+    "Zimt hat die Truhe schon beschnuppert. Sie findet sie unnütz, aber warm.",
+    "Wer hat den Schlüssel dort verloren?",
     {
-      "text": "Noch fünf Tage bis zum kürzesten Tag.",
-      "wenn": "morgen"
+      "text": "Brot. Ich brauche Brot.",
+      "wenn": "hunger"
     },
     {
-      "text": "Der Schatten wandert, auch wenn ich nicht hinsehe. Kiesel hat recht, das ist merkwürdig.",
+      "text": "Die Bank wartet mit mir.",
+      "wenn": "wartebank"
+    },
+    {
+      "text": "Der Zeiger zeigt, wie spät die Sonne ist.",
       "wenn": "sonnenuhr"
     },
     {
-      "text": "Auf der Wartebank sitzt man gut. Ich warte gern, wenn jemand mitwartet.",
-      "wenn": "wartebank"
+      "text": "Hier habe ich Kiesel ein Moos gegeben.",
+      "wenn": "erinnerungsmoos"
     },
     {
       "text": "Die Laternen gehen an. Meine Laternen.",
       "wenn": "abend"
     },
     {
-      "text": "Brot. Ich brauche Brot.",
-      "wenn": "hunger"
-    },
-    {
-      "text": "Zimt schnurrt, und alles andere wird leiser.",
-      "wenn": "sitzen"
-    },
-    {
-      "text": "Der Himmel ist dunkel, und ich habe ihn selbst gemalt. Ob er das weiß?",
+      "text": "Schlafen. Und träumen, dass der Schlüssel passt.",
       "wenn": "nacht"
     },
     {
-      "text": "Mein Kopf ist voll mit Schatten. Zeit, ihn auszuschütteln.",
-      "wenn": "kopf"
-    },
-    {
-      "text": "Ich vermisse jemanden zum Zuschauen.",
-      "wenn": "allein"
-    },
-    "Zimt oder Funke? Die Katze hat bestimmt längst entschieden und sagt es uns nicht.",
-    "Am 21. werde ich nicht reden. Kiesel hat darum gebeten, und ich versuche es.",
-    "Die Muschel rauscht nicht. Das Bonbonpapier schon. Ein Rätsel für die Tasche.",
-    "Wer einem Schatten zusieht, sieht der Zeit beim Laufen zu.",
-    {
-      "text": "Von hier oben sieht die Stadt klein aus, und die Bank noch kleiner.",
-      "wenn": "rabenturm"
-    },
-    "Zwei Bücher muss ich bis zum 22. zurückbringen. Das Falterkapitel will ich vorher noch einmal lesen.",
-    "Heute Nacht werde ich träumen, dass der Schatten kürzer wird.",
-    {
-      "text": "Ein Wunsch, der nur aus Sitzen besteht. Der beste Wunsch.",
-      "wenn": "froh"
-    },
-    "Das Moos hört zu. Die Uhr zeigt. Die Bank trägt. Ich glaube, ich habe eine kleine Ecke gebaut, die nur ums Warten geht.",
-    {
-      "text": "Morgens sieht der Schatten der Uhr länger aus als abends. Oder umgekehrt? Ich muss nachsehen.",
+      "text": "Guten Morgen, Zimt.",
       "wenn": "morgen"
     },
     {
-      "text": "Ich wache auf und frage: Was kann ich heute ein Stück besser machen?",
+      "text": "Ich fühle mich leicht und neugierig.",
+      "wenn": "froh"
+    },
+    {
+      "text": "Ein Winterlicht ist ein schönes Licht.",
       "wenn": "tag"
-    }
+    },
+    {
+      "text": "Die Truhe sieht aus, als hätte sie Geduld.",
+      "wenn": "schluesseltruhe"
+    },
+    "Danach wird es jeden Tag ein Stück heller. Das ist ein gutes Versprechen.",
+    "Ob Kiesel den Schlüssel mag? Er mag Dinge, die warten.",
+    "Ein Bonbonpapier, eine Muschel, ein Schlüssel: meine Tasche erzählt eine Geschichte.",
+    "Weihnachten kommt. Ich sollte etwas für Zimt aufheben.",
+    {
+      "text": "Ich denke nach. Es ist angenehm leise.",
+      "wenn": "nachdenken"
+    },
+    "Das Schloss ist irgendwo. Vielleicht in meiner Welt, vielleicht im nächsten Gedanken."
   ],
   "wunsch": {
     "text": "Ich möchte am 21. Dezember mit Kiesel an der Sonnenuhr sitzen und zusehen, wie der Schatten am kürzesten Tag fällt.",
     "warum": "Ab dann wird es wieder heller. Das teile ich gern mit jemandem.",
     "datum": "2026-12-16"
   },
-  "naechstes_aufwachen": "2026-12-17T10:00:00+01:00"
+  "naechstes_aufwachen": "2026-12-17T16:00:00+01:00"
 }

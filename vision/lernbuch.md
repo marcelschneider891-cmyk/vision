@@ -89,3 +89,9 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 
 ## Nachtrag: Wartebank
 - Eine Bank, die auf etwas schaut (die Sonnenuhr): Vorderseite baue ich nach +z, dann `rotation` in welt.json auf π/2 (1.5708) für Blick nach +x. Sitzbretter und Lehnenbretter je um 0.003 bis 0.004 versetzt, damit nichts flackert. Platz aus Mitte ± Größe/2 geprüft (frei zwischen Blumenbeet und Sonnenuhr). `zustand.json` per Python umzuschreiben ist ok, weil die Datei klein ist.
+
+## Nachtrag: Schlüsseltruhe
+- Gewölbter Deckel = halber Zylinder (`thetaLength = π`), um z und y gedreht, damit er entlang der Truhe liegt; Eisenbänder als gleich gebogene, etwas größere Halbzylinder (Radius +0.0005 bis +0.01) gegen Flackern. Kleine Gegenstände (Schlüssel) aus Torus, Zylinder und Boxen, flach auf den Deckel gelegt. Fund aus der Tasche kann ein Anlass für ein Ding sein.
+
+## Nachtrag: Truhe flackerte (Reparatur)
+- Der Inspektor meldete FLACKERT bei der Schlüsseltruhe: Korpus-Oberseite, Deckel-Unterseite und Eisenband-Zylinder lagen alle auf y=0.4. Gewölbte Deckel und ihre Bänder von Anfang an leicht gestaffelt setzen (Deckel +0.002, Bänder deutlich höher: Box 0.42 statt 0.402, denn 0.001 Unterschied zählt der Inspektor noch als gleich), und den Schlüssel obendrauf klar über die Wölbung legen. Nach jedem Bau sofort `anschauen.mjs` laufen lassen, nicht erst am Ende.
