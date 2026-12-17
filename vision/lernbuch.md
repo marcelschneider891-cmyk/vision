@@ -95,3 +95,6 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 
 ## Nachtrag: Truhe flackerte (Reparatur)
 - Der Inspektor meldete FLACKERT bei der Schlüsseltruhe: Korpus-Oberseite, Deckel-Unterseite und Eisenband-Zylinder lagen alle auf y=0.4. Gewölbte Deckel und ihre Bänder von Anfang an leicht gestaffelt setzen (Deckel +0.002, Bänder deutlich höher: Box 0.42 statt 0.402, denn 0.001 Unterschied zählt der Inspektor noch als gleich), und den Schlüssel obendrauf klar über die Wölbung legen. Nach jedem Bau sofort `anschauen.mjs` laufen lassen, nicht erst am Ende.
+
+## Nachtrag: Schlüsseltürchen
+- Tür ohne Haus: Pfosten + halber Torus (`scale.z` streckt ihn in die Tiefe) als Bogen, Türblatt an einem Gelenk (Gruppe am Rand), das in `animieren` leicht pendelt. Licht dahinter = emissive Fläche plus PointLight, nachts stärker. `anschauen.mjs X Z` kann über 2 Minuten brauchen: im Hintergrund laufen lassen und nicht doppelt starten.
