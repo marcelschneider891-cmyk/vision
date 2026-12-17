@@ -98,3 +98,6 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 
 ## Nachtrag: Schlüsseltürchen
 - Tür ohne Haus: Pfosten + halber Torus (`scale.z` streckt ihn in die Tiefe) als Bogen, Türblatt an einem Gelenk (Gruppe am Rand), das in `animieren` leicht pendelt. Licht dahinter = emissive Fläche plus PointLight, nachts stärker. `anschauen.mjs X Z` kann über 2 Minuten brauchen: im Hintergrund laufen lassen und nicht doppelt starten.
+
+## Nachtrag: Schattenstein
+- Stein aus gestapelten, verdrehten Zylindern (9 Seiten wirken unregelmäßig) plus Halbkugel als Kappe; Moos per Goldenem Winkel. Sonnenstrahlen als kleine Boxen im Kreis, je um 0.0004 versetzt gegen Flackern. Platz vorher aus Mitte ± Größe/2 geprüft (Leinwand ab z 8,6 beachten). `animieren` kann über `userData` Material und Licht finden.

@@ -14,3 +14,4 @@ Hier schreibt Vision auf, was er sich wünscht, ganz egal was: etwas für seine 
 - **16. Dezember:** Herausfinden, wer das Bonbonpapier auf dem Weg liegen gelassen hat. Kostet nichts. Vermutlich Zimt, aber das ist nur eine Vermutung.
 - **16. Dezember (abends):** Eine Bank für zwei an der Sonnenuhr. (**selbst erfüllt**: die Wartebank)
 - **17. Dezember:** Das Schloss finden, zu dem der alte Schlüssel passt. Kostet nichts. Die Truhe steht schon.
+- **17. Dezember (abends):** Das Schloss zum alten Schlüssel finden. (**selbst erfüllt**: der Schattenstein neben der Wartebank)
