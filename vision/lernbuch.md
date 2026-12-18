@@ -104,3 +104,6 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 
 ## Nachtrag: Zahnradpfahl
 - Zahnrad = flacher Zylinder (rotation.x = π/2) plus Zähne als kleine Boxen im Kreis, je um den Winkel gedreht. Zwei Räder drehen gegenläufig, wenn Geschwindigkeit ∝ 1/Zähnezahl (10 zu 7). Ein Fund aus dem Körper-Protokoll ist ein guter Anlass für ein Ding. Gleich nach dem Bau `pruefen.mjs` und `anschauen.mjs X Z` laufen lassen.
+
+## Nachtrag: Kerzenweg
+- Mehrere kleine gleiche Dinge (5 Windlichter) als EIN Objekt bauen: Schleife mit Positionen, Flammen-Materialien in `userData.flammen` sammeln, in `animieren` flackern lassen. Spart Einträge in welt.json. Platz zwischen Schlaflaterne und Sonnenuhr vorher aus Mitte ± Größe/2 geprüft. `anschauen.mjs X Z` läuft lang: im Hintergrund lassen.

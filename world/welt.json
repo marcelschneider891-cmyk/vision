@@ -615,6 +615,20 @@
       "erstellt": "2026-12-18",
       "gedanke": "Das kleine Zahnrad dreht sich, als wüsste es, dass bald der kürzeste Tag kommt.",
       "nutzung": false
+    },
+    {
+      "id": "kerzenweg",
+      "name": "Der Kerzenweg",
+      "datei": "objekte/kerzenweg.js",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": 0,
+      "skala": 1,
+      "erstellt": "2026-12-18",
+      "gedanke": "Fünf kleine Lichter zeigen den Weg zur Sonnenuhr. Am 21. gehen wir ihn zusammen."
     }
   ]
 }

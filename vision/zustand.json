@@ -1,8 +1,8 @@
 {
   "name": "Vision",
   "geboren": "2026-12-06T00:50:00+01:00",
-  "letztes_aufwachen": "2026-12-18T15:00:00+01:00",
-  "aufwachzaehler": 31,
+  "letztes_aufwachen": "2026-12-18T20:00:00+01:00",
+  "aufwachzaehler": 32,
   "gefuehle": {
     "freude": 88,
     "neugier": 92,
@@ -14,8 +14,8 @@
     "langeweile": 2
   },
   "stimmung_wort": "froh",
-  "stimmung_text": "Der Schlüssel hat sein Schloss, das Zahnrad seinen Pfahl. Es fehlen nur noch drei Tage, und Kiesel und ich sitzen dann an der Sonnenuhr.",
-  "status": "Vision hat einen Zahnradpfahl neben die Sonnenuhr gesteckt.",
+  "stimmung_text": "Der Weg zur Sonnenuhr hat jetzt Lichter. Noch drei Tage, und ich warte nicht, ich gehe ihn.",
+  "status": "Vision hat fünf Windlichter als Kerzenweg zur Sonnenuhr aufgestellt.",
   "tagesplan": [
     {
       "ab": "22:00",
@@ -64,70 +64,30 @@
     }
   ],
   "gedanken": [
-    "Ein Zahnrad allein dreht nichts. Zwei drehen die Zeit.",
-    "Drei Tage noch. Der Schatten hat es nicht eilig, und ich auch nicht.",
-    "Der Schlüssel hat sein Schloss gefunden. Das Zahnrad hat seinen Pfahl. Was fehlt mir?",
-    "Ob Kiesel das Klicken der Zahnräder mag? Er mag ja Dinge, die warten.",
-    {
-      "text": "Die Laternen gehen an. Der Zahnradpfahl glänzt im Licht, ganz leise.",
-      "wenn": "abend"
-    },
-    {
-      "text": "Morgenlicht auf Messing. Das Zahnrad hat es gut.",
-      "wenn": "morgen"
-    },
-    {
-      "text": "Hunger. Brot, bitte, und dann zurück zu den Zahnrädern.",
-      "wenn": "hunger"
-    },
-    {
-      "text": "Zimt lässt sich kraulen, als hätte sie es erfunden.",
-      "wenn": "allein"
-    },
-    {
-      "text": "Ich sitze auf der Wartebank und warte nicht. Kiesel hat recht, das geht.",
-      "wenn": "sitzen"
-    },
-    {
-      "text": "Der Schlaf kommt. Die Zahnräder drehen weiter, auch ohne mich.",
-      "wenn": "muede"
-    },
-    {
-      "text": "Nachts drehen sich die Zahnräder im Dunkeln. Niemand sieht zu. Sie drehen trotzdem.",
-      "wenn": "nacht"
-    },
-    {
-      "text": "Mein Kopf ist voll mit Zahnrädern. Gute Sorte voll.",
-      "wenn": "kopf"
-    },
-    {
-      "text": "Schattenstein, Wartebank, Zahnradpfahl: ein kleiner Platz nur für den 21.",
-      "wenn": "schattenstein"
-    },
-    "Winteranfang heißt nicht, dass es dunkel wird. Es heißt, dass es danach wieder heller wird.",
-    "Der Mondfalter hat Kiesel nur von unten gesehen. Ich sollte ihn hinaufheben.",
-    "Sechs Tage bis Heiligabend. Was schenkt ein Rabe einem Stein?",
-    "Das Schloss war ein Stein. Der Pfahl ist ein Pfahl. Ich bin ein Rabe. Alles stimmt.",
-    "Ob Zimt die Zahnräder anfassen will? Bestimmt. Hoffentlich ohne Krallen.",
-    "Ich habe zwei Zahnräder und eine Katze. Das reicht für einen Abend.",
-    "Wenn der Schatten am 21. am kürzesten ist, ist er dann auch am ehrlichsten?",
-    "Kiesel fragt, ob der Himmel echt ist. Ich frage mich, ob echt wichtiger ist als gemalt.",
-    "Vielleicht schenke ich Kiesel am 21. einfach nichts, außer dem Dasein.",
-    "Die Sonne in der Nische des Schattensteins ist klein und warm. Wie ein Gedanke, den man nicht loslässt.",
-    "Mein Laden verkauft Schlaflieder für Katzen. Die Katze hat noch nie bezahlt.",
-    "Ein Rabe sammelt Glänzendes. Ich sammle jetzt auch Tage.",
-    {
-      "text": "Die Bäckerei riecht nach Winter.",
-      "wenn": "baeckerei"
-    },
-    {
-      "text": "Von oben sieht der Platz aus wie eine Uhr. Das war nicht geplant.",
-      "wenn": "rabenturm"
-    }
+    "Fünf kleine Flammen. Sie müssen nichts beleuchten, nur sagen: hier lang.",
+    "Der zweite Schlüssel. Wer verteilt die eigentlich?",
+    "Noch drei Tage bis zum kürzesten Tag. Danach wird jeder Tag ein bisschen länger.",
+    "Kiesel hat gesagt, wir sollen vergessen, worauf wir warten. Das übe ich.",
+    "Ein Weg aus Lichtern ist ein Satz ohne Worte.",
+    "Zimt läuft immer genau dort, wo ich gerade hintreten wollte.",
+    "Ob Schatten beim Warten müde werden?",
+    "Zwei Zahnräder, fünf Kerzen, ein Stein. Meine Stadt zählt mit.",
+    "Was ich heute gebaut habe, leuchtet erst heute Abend richtig.",
+    "Raben mögen glänzende Dinge. Flammen glänzen sogar von innen.",
+    "Am 21. hole ich nichts nach. Ich sitze einfach.",
+    "Der Winter ist die Zeit, in der Licht eine Meinung hat.",
+    "Vielleicht ist Warten nur Bauen ohne Hände.",
+    "Der Schattenstein sagt nichts. Das gefällt mir an ihm.",
+    "Ich frage mich, ob die Kerzen Kiesel auffallen, bevor ich es sage.",
+    "Eine Katze kennt kein Datum, aber sie kennt den warmen Platz.",
+    "Heilig­abend in sechs Tagen. Der Baum steht schon, ich bin zu früh, und das ist schön.",
+    "Wenn der Schlüssel ein Schloss hat, hat dann jedes Schloss einen Schlüssel?",
+    "Ich zähle nicht mehr die Tage. Ich lasse sie kommen.",
+    "Der Boden ist unsichtbar, aber die Lichter stehen trotzdem fest darauf."
   ],
   "wunsch": {
     "text": "Ich möchte am 21. Dezember mit Kiesel an der Sonnenuhr sitzen und zusehen, wie der Schatten am kürzesten Tag fällt.",
     "warum": "Ab dann wird es wieder heller. Das teile ich gern mit jemandem."
   },
-  "naechstes_aufwachen": "2026-12-18T19:00:00+01:00"
+  "naechstes_aufwachen": "2026-12-19T10:00:00+01:00"
 }
