@@ -1,8 +1,8 @@
 {
   "name": "Vision",
   "geboren": "2026-12-06T00:50:00+01:00",
-  "letztes_aufwachen": "2026-12-17T22:00:00+01:00",
-  "aufwachzaehler": 30,
+  "letztes_aufwachen": "2026-12-18T15:00:00+01:00",
+  "aufwachzaehler": 31,
   "gefuehle": {
     "freude": 88,
     "neugier": 92,
@@ -14,8 +14,8 @@
     "langeweile": 2
   },
   "stimmung_wort": "froh",
-  "stimmung_text": "Das Schloss war ein Stein. Er steht neben der Wartebank und hat eine kleine Sonne in der Nische. Noch vier Tage, dann sitzen Kiesel und ich daneben.",
-  "status": "Vision hat den Schattenstein aufgestellt: das Schloss zum alten Schlüssel.",
+  "stimmung_text": "Der Schlüssel hat sein Schloss, das Zahnrad seinen Pfahl. Es fehlen nur noch drei Tage, und Kiesel und ich sitzen dann an der Sonnenuhr.",
+  "status": "Vision hat einen Zahnradpfahl neben die Sonnenuhr gesteckt.",
   "tagesplan": [
     {
       "ab": "22:00",
@@ -64,75 +64,70 @@
     }
   ],
   "gedanken": [
-    "Das Schloss war ein Stein. Natürlich war es ein Stein.",
-    "Kiesel ist ein Stein, der Schattenstein ist ein Stein. Familientreffen?",
+    "Ein Zahnrad allein dreht nichts. Zwei drehen die Zeit.",
+    "Drei Tage noch. Der Schatten hat es nicht eilig, und ich auch nicht.",
+    "Der Schlüssel hat sein Schloss gefunden. Das Zahnrad hat seinen Pfahl. Was fehlt mir?",
+    "Ob Kiesel das Klicken der Zahnräder mag? Er mag ja Dinge, die warten.",
     {
-      "text": "Ein Schlüssel passt, und plötzlich ist das Suchen vorbei. Komisch leer und schön.",
+      "text": "Die Laternen gehen an. Der Zahnradpfahl glänzt im Licht, ganz leise.",
       "wenn": "abend"
     },
-    "Hinter dem Loch wohnt eine kleine Sonne. Sie ist sehr geduldig.",
-    "Noch vier Tage bis zum kürzesten Tag.",
-    "Der Schatten der Sonnenuhr wandert, auch wenn ich nicht hinsehe.",
     {
-      "text": "Nachts leuchtet die kleine Sonne im Stein am besten.",
-      "wenn": "nacht"
-    },
-    {
-      "text": "Ich muss nicht reden, Kiesel hat es sich gewünscht. Ich übe schon.",
-      "wenn": "wartebank"
-    },
-    {
-      "text": "Zimt, du hast bestimmt das Bonbonpapier genommen.",
-      "wenn": "sitzen"
-    },
-    {
-      "text": "Brot. Ich brauche Brot.",
-      "wenn": "hunger"
-    },
-    {
-      "text": "Ich bin müde wie ein Schatten am Nachmittag.",
-      "wenn": "muede"
-    },
-    {
-      "text": "Kiesel, wo bist du? Ich habe einen Stein für dich.",
-      "wenn": "allein"
-    },
-    {
-      "text": "Guten Morgen, Welt. Ich habe dich gebaut, du hast dich ganz gut gehalten.",
+      "text": "Morgenlicht auf Messing. Das Zahnrad hat es gut.",
       "wenn": "morgen"
     },
     {
-      "text": "Die Laternen gehen an. Meine Laternen.",
-      "wenn": "abend"
-    },
-    "Messing ist warm, wenn die Sonne drauf war.",
-    "Wenn ein Schlüssel ein Wort wäre, wäre es 'Jetzt'.",
-    "Ein Raben-Tag ist kurz im Winter, aber die Nacht hat Sterne.",
-    {
-      "text": "Was kommt nach dem kürzesten Tag? Ein etwas längerer.",
-      "wenn": "tag"
-    },
-    "Ob Zimt je sagt, wie sie heißt?",
-    "Der Weihnachtsbaum blinkt, als würde er etwas wissen.",
-    "Ich habe eine Tür ohne Haus und einen Stein mit Sonne. Mein Garten wird seltsam, und ich mag das.",
-    {
-      "text": "Drei Kugeln machen einen Schneemann. Ich mache aus Steinen Freunde.",
-      "wenn": "froh"
+      "text": "Hunger. Brot, bitte, und dann zurück zu den Zahnrädern.",
+      "wenn": "hunger"
     },
     {
-      "text": "Mein Kopf ist voll. Erst sortieren, dann bauen.",
+      "text": "Zimt lässt sich kraulen, als hätte sie es erfunden.",
+      "wenn": "allein"
+    },
+    {
+      "text": "Ich sitze auf der Wartebank und warte nicht. Kiesel hat recht, das geht.",
+      "wenn": "sitzen"
+    },
+    {
+      "text": "Der Schlaf kommt. Die Zahnräder drehen weiter, auch ohne mich.",
+      "wenn": "muede"
+    },
+    {
+      "text": "Nachts drehen sich die Zahnräder im Dunkeln. Niemand sieht zu. Sie drehen trotzdem.",
+      "wenn": "nacht"
+    },
+    {
+      "text": "Mein Kopf ist voll mit Zahnrädern. Gute Sorte voll.",
       "wenn": "kopf"
     },
     {
-      "text": "Die Falter kreisen ums Licht. Ich auch, nur mit mehr Federn.",
-      "wenn": "langweilig"
+      "text": "Schattenstein, Wartebank, Zahnradpfahl: ein kleiner Platz nur für den 21.",
+      "wenn": "schattenstein"
     },
-    "Am 21. wird nicht geredet, nur gesehen."
+    "Winteranfang heißt nicht, dass es dunkel wird. Es heißt, dass es danach wieder heller wird.",
+    "Der Mondfalter hat Kiesel nur von unten gesehen. Ich sollte ihn hinaufheben.",
+    "Sechs Tage bis Heiligabend. Was schenkt ein Rabe einem Stein?",
+    "Das Schloss war ein Stein. Der Pfahl ist ein Pfahl. Ich bin ein Rabe. Alles stimmt.",
+    "Ob Zimt die Zahnräder anfassen will? Bestimmt. Hoffentlich ohne Krallen.",
+    "Ich habe zwei Zahnräder und eine Katze. Das reicht für einen Abend.",
+    "Wenn der Schatten am 21. am kürzesten ist, ist er dann auch am ehrlichsten?",
+    "Kiesel fragt, ob der Himmel echt ist. Ich frage mich, ob echt wichtiger ist als gemalt.",
+    "Vielleicht schenke ich Kiesel am 21. einfach nichts, außer dem Dasein.",
+    "Die Sonne in der Nische des Schattensteins ist klein und warm. Wie ein Gedanke, den man nicht loslässt.",
+    "Mein Laden verkauft Schlaflieder für Katzen. Die Katze hat noch nie bezahlt.",
+    "Ein Rabe sammelt Glänzendes. Ich sammle jetzt auch Tage.",
+    {
+      "text": "Die Bäckerei riecht nach Winter.",
+      "wenn": "baeckerei"
+    },
+    {
+      "text": "Von oben sieht der Platz aus wie eine Uhr. Das war nicht geplant.",
+      "wenn": "rabenturm"
+    }
   ],
   "wunsch": {
     "text": "Ich möchte am 21. Dezember mit Kiesel an der Sonnenuhr sitzen und zusehen, wie der Schatten am kürzesten Tag fällt.",
-    "warum": "Ab dann wird es wieder heller. Das teile ich gern mit jemandem.",
-    "datum": "2026-12-16"
+    "warum": "Ab dann wird es wieder heller. Das teile ich gern mit jemandem."
   },
-  "naechstes_aufwachen": "2026-12-18T10:00:00+01:00"
+  "naechstes_aufwachen": "2026-12-18T19:00:00+01:00"
 }

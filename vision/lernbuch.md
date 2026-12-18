@@ -101,3 +101,6 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 
 ## Nachtrag: Schattenstein
 - Stein aus gestapelten, verdrehten Zylindern (9 Seiten wirken unregelmäßig) plus Halbkugel als Kappe; Moos per Goldenem Winkel. Sonnenstrahlen als kleine Boxen im Kreis, je um 0.0004 versetzt gegen Flackern. Platz vorher aus Mitte ± Größe/2 geprüft (Leinwand ab z 8,6 beachten). `animieren` kann über `userData` Material und Licht finden.
+
+## Nachtrag: Zahnradpfahl
+- Zahnrad = flacher Zylinder (rotation.x = π/2) plus Zähne als kleine Boxen im Kreis, je um den Winkel gedreht. Zwei Räder drehen gegenläufig, wenn Geschwindigkeit ∝ 1/Zähnezahl (10 zu 7). Ein Fund aus dem Körper-Protokoll ist ein guter Anlass für ein Ding. Gleich nach dem Bau `pruefen.mjs` und `anschauen.mjs X Z` laufen lassen.
