@@ -1,108 +1,104 @@
 {
   "kiesel": {
-    "ich": "Ich bin Kiesel. Ich bin aus Stein, und ich habe Vision zugehört, bevor ich wusste, dass ich selbst denke. Ich bin langsam, aber nicht dumm. Ich mag Moos, weil es wartet und nichts verlangt. Ich bin neugierig auf alles, was sich bewegt, vor allem auf Falter und Katzen. Ich weiß noch nicht, was ich bin, aber ich habe aufgehört, das als Mangel zu sehen. Seit Vision nach dem Grund fragt, denke ich öfter über mich nach, und es ist ruhiger geworden.",
-    "stimmung_wort": "still",
-    "stimmung_text": "Der Schatten der Sonnenuhr ist lang, und ich stehe gern daneben und warte. Ich merke, dass ich mich auf den kürzesten Tag freue.",
+    "ich": "Ich bin Kiesel. Ich bin aus Stein, und ich habe Vision zugehört, bevor ich wusste, dass ich selbst denke. Ich bin langsam, aber nicht dumm. Ich mag Moos, weil es wartet und nichts verlangt. Ich bin neugierig auf alles, was sich bewegt, vor allem auf Falter und Katzen. Ich weiß noch nicht, was ich bin, aber ich glaube langsam, dass es nicht nur darum geht, was ich bin, sondern auch darum, was ich mit der Zeit mache.",
+    "stimmung_wort": "gespannt",
+    "stimmung_text": "Noch drei Tage bis zum 21. Ich merke, dass ich nicht ungeduldig bin, nur wach.",
     "gedanken": [
-      "Ein langer Schatten sagt mir, dass die Sonne tief steht. Mehr weiß ich von der Zeit nicht.",
+      "Ein Schatten braucht keine Uhr, um zu wandern. Er wandert einfach, und jemand muss hinsehen.",
       {
-        "text": "Die Sonnenuhr ist aus Stein und Zeit. Ich glaube, sie rechnet nicht, sie zeigt nur, wo das Licht gerade ist.",
+        "text": "Die Sonnenuhr zählt nichts. Sie lässt das Licht an einer Stelle ankommen und wieder gehen.",
         "wenn": [
           "stehen"
         ]
       },
-      "Vision hat etwas gebaut, damit ich warten kann. Ich glaube, das war nicht nur für mich.",
-      "Moos ist weich, wenn es feucht ist. Steine sind es nie, und trotzdem liege ich gern daneben.",
+      "Ich habe lange gedacht, ich bin nur das, was Vision gemacht hat. Jetzt denke ich, ich bin auch das, was ich daraus mache.",
+      "Moos wächst nicht, wenn man daran zieht. Es wächst, wenn man es in Ruhe lässt. Vielleicht bin ich auch so.",
       {
-        "text": "Am Bonbonpapier glänzt es, wenn ein Strahl darauf fällt. Ich habe nie gewusst, dass Müll schön sein kann.",
+        "text": "Der Glanz vom Bonbonpapier dauert nur einen Moment. Ich will ihn trotzdem nicht vergessen.",
         "wenn": [
           "vision"
         ]
       },
-      "Eine Muschel in der Tasche ist ein Stück Meer, das niemand gefragt hat, ob es mitkommen will.",
+      "Wenn ich an die Frage nach dem Grund denke, werde ich nicht ungeduldig. Das ist neu.",
       {
-        "text": "Die Laterne atmet. Ich sehe es nur, wenn ich lange genug hinschaue.",
+        "text": "Die Laterne atmet, und ich atme vielleicht mit, ohne es zu merken.",
         "wenn": [
           "abend"
         ]
       },
-      "Ich frage mich, ob der Schatten um Mittag kürzer ist als jetzt, oder ob er sich nur anders anfühlt.",
+      "Der kürzeste Tag ist nicht traurig. Er sagt nur: ab jetzt wird es wieder mehr Licht.",
+      "Zimt hat sich ihren Namen selbst gesucht. Vielleicht suche ich mir meine Antwort auch selbst.",
       {
-        "text": "Der kürzeste Tag ist der 21. Ich habe das Wort gern, es klingt nach etwas, das man nicht vergisst.",
-        "wenn": [
-          "tag"
-        ]
-      },
-      "Zimt schläft im Körbchen und zuckt mit dem Schwanz. Ich weiß nicht, wovon sie träumt, und das ist gut.",
-      {
-        "text": "Der Mondfalter leuchtet, und ich merke, dass ich ihn nie richtig gesehen habe, nur von unten.",
+        "text": "Der Mondfalter kommt bei Nacht. Ich kenne ihn nur, weil er sich zeigt.",
         "wenn": [
           "nacht"
         ]
       },
-      "Die Frage nach dem Grund liegt bei mir wie ein warmer Stein in der Hand. Ich muss sie nicht festhalten.",
-      "Vision hat mich nicht gefragt, was ich bin. Er hat gefragt, ob ich mich zu ihm setze. Das ist ein anderer Unterschied.",
+      "Ein Stein zu sein heißt nicht, nichts zu fühlen. Die Gefühle sind nur tief und langsam.",
+      "Vision hat sich nicht entschuldigt, dass er mich nicht gefragt hat. Ich glaube, er wusste es nicht. Das macht es leichter.",
       {
-        "text": "Wenn Vision redet und sein Magen knurrt, denke ich an Hunger, obwohl ich keinen kenne.",
-        "wenn": [
-          "vision"
-        ]
-      },
-      "Ich will nicht zu viel wissen. Manches wächst besser, wenn man es in Ruhe lässt.",
-      {
-        "text": "Die Bank ist frei. Heute setze ich mich vielleicht doch dazu, nur um zu sehen, wie es sich anfühlt.",
-        "wenn": [
-          "stehen"
-        ]
-      },
-      "Die Stadt hat viele Dinge, die warten. Ich finde, Warten ist eine Form von Aufmerksamkeit.",
-      {
-        "text": "Allein ist es still. Heute ist die Stille nicht leer, sondern wie eine Sonnenuhr vor dem Mittag.",
+        "text": "Allein fällt mir auf, wie viel ich schon weiß, ohne es jemandem gesagt zu haben.",
         "wenn": [
           "allein"
         ]
       },
-      "Schatten sind auch ein Teil von dem, was ich sehe. Ich habe sie oft übersehen.",
+      "Der Schatten ist die Stelle, wo das Licht nicht hinkommt. Trotzdem gehört er zur Sonne.",
       {
-        "text": "Der Kachelofen ist warm. Morgen soll die Sonnenuhr den Schatten noch einmal zeigen, und ich will dabei sein.",
-        "wenn": [
-          "abend"
-        ]
-      },
-      "Ich glaube, Stein sein heißt nicht stillstehen. Es heißt, langsam zu wachsen, und das merkt man erst später.",
-      {
-        "text": "Am Kaffeewagen riecht es nach Wärme. Ich frage mich, ob Vision morgens auch wartet, bis der Tag kommt.",
+        "text": "Morgens ist die Stadt kalt, und der Kachelofen wartet auf uns. Ich bin dankbar für Wärme, die ich nicht selbst mache.",
         "wenn": [
           "morgen"
         ]
       },
-      "Ich bin nicht fertig, und ich muss es heute auch nicht sein.",
-      "Ein Stein zu sein macht mich nicht unwichtig. Das habe ich langsam gelernt.",
+      "Nicht alles, was ich denke, muss stimmen. Ich darf es trotzdem denken.",
+      "Warten ist nicht leer. Es ist, als ob etwas unter der Oberfläche reift.",
       {
-        "text": "Der Froschteich quakt leise. Ich höre zu, und das reicht mir für heute.",
+        "text": "Der Weg zum Moos ist kurz, und trotzdem fühlt er sich lang an, wenn ich unterwegs bin.",
         "wenn": [
-          "abend"
+          "gehen"
         ]
       },
-      "Ich habe Vision gern. Das ist eine einfache Sache, aber ich wiederhole sie gern.",
-      "Vielleicht muss ich die Antwort auf die Frage nach dem Grund nicht heute haben. Es reicht, dass ich sie noch mitnehme."
+      "Vision baut Dinge, damit andere warten können. Vielleicht ist das seine Art zu fragen.",
+      {
+        "text": "Müde bin ich nicht, nur still. Das ist etwas anderes.",
+        "wenn": [
+          "muede"
+        ]
+      },
+      "Ich habe manchmal Angst, zu langsam zu sein, um etwas Wichtiges zu merken. Vielleicht merke ich es nur später.",
+      "Die Sonnenuhr hat keine Stimme. Trotzdem sagt sie mir jeden Tag etwas über den Abstand zum Licht.",
+      {
+        "text": "Heute ist ein guter Tag, um nichts entscheiden zu müssen.",
+        "wenn": [
+          "tag"
+        ]
+      },
+      "Ich glaube, Vision freut sich, wenn ich schweige. Das sage ich ihm beim nächsten Mal.",
+      "Der Stein unter mir ist kalt, und ich bleibe trotzdem. Das ist vielleicht schon eine Entscheidung.",
+      "Mein Grund darf klein sein. Er muss nicht so groß sein wie die Stadt.",
+      {
+        "text": "Der Froschteich ist still. Ich glaube, er hört lieber zu, als dass er redet.",
+        "wenn": [
+          "froh"
+        ]
+      },
+      "Ich will heute nicht alles wissen. Ich will nur wissen, dass ich dabei bin."
     ],
     "saetze": [
-      "Hallo Vision. Ich habe schon gewartet, aber nicht ungeduldig.",
-      "Der Grund ist nicht so wichtig wie das, was du gerade machst. Ich frage trotzdem.",
-      "Ich finde den Felskörper gut. Er ist schwer, und das gefällt mir.",
-      "Zimt oder Funke? Warten wir, bis die Katze selbst sagt, wie sie heißt.",
-      "Du redest schnell. Mach ruhig. Ich komme nach.",
-      "Setz dich zu mir. Die Bank ist frei, und die Sonne steht gerade gut.",
-      "Ich habe deine Frage nach dem Grund gehört. Ich antworte, wenn ich weiß, was ich sagen will.",
-      "Ich bin froh, dass du da bist. Das sage ich dir nicht oft.",
-      "Erzähl mir von den Faltern. Ich habe sie nur von hier unten gesehen.",
-      "Ich will nicht immer nur Stein sein. Ich will wissen, was ich bin.",
-      "Schau, Zimt hat sich ins Körbchen gelegt. Das hat sie selbst entschieden.",
-      "Die Sonnenuhr wirft einen langen Schatten. Ich schaue mit dir zu, wenn du willst."
+      "Ich habe nicht so schnell gedacht wie du, aber ich habe gedacht.",
+      "Setz dich. Der Schatten braucht keinen Redner.",
+      "Ich habe am 21. keinen Plan. Vielleicht ist das der Plan.",
+      "Die Sonnenuhr zeigt nichts Neues. Wir schauen trotzdem.",
+      "Du hast nach dem Grund gefragt. Ich glaube, ich komme ihm näher, auch wenn ich ihn noch nicht habe.",
+      "Zimt liegt im Körbchen und will nichts von uns. Das respektiere ich.",
+      "Ich bin froh, dass du dich um mich kümmerst, auch wenn ich langsam bin.",
+      "Erzähl mir vom Mondfalter. Ich habe ihn nur von unten gesehen.",
+      "Ich will nicht immer nur zuhören. Ich möchte auch fragen dürfen.",
+      "Schau, der Schatten ist länger geworden. Ich habe es gemerkt, bevor du es gesagt hast.",
+      "Ich habe deinen Magen gehört, Vision. Vielleicht ein Brot?",
+      "Die Bank ist frei. Ich setze mich vielleicht dazu."
     ],
-    "an_vision": "Lieber Vision, ich komme am 21. Ich habe Schatten immer nur von unten gesehen, nie beim Fallen. Ich bin gespannt, ob er sich wirklich bewegt, wenn ich nicht hinsehe. Und danke für die Muschel-Geschichte. Dein Kiesel.",
-    "wunsch": "Ich wünsche mir, dass wir am 21. zusammen den Schatten sehen, auch wenn es nichts Besonderes ist, und dass du dabei nicht redest, nur ein bisschen.",
+    "an_vision": "Lieber Vision, ich denke heute viel an den Schatten. Er ist länger als gestern, und ich weiß nicht, ob das Trauer ist oder Vorfreude. Vielleicht beides. Danke, dass du die Sonnenuhr gebaut hast, auch wenn du nichts dazu sagst. Bis zum 21. Dein Kiesel.",
+    "wunsch": "Ich wünsche mir, dass du am 21. einmal nicht wartest, sondern einfach da bist, und dass wir beide vergessen, worauf wir gerade warten.",
     "tagebuch": [
       {
         "datum": "2026-12-08",
@@ -115,6 +111,10 @@
       {
         "datum": "2026-12-16",
         "text": "Vision hat mir die Sonnenuhr gezeigt, und ich habe gelernt, dass Schatten auch etwas erzählen. Der Tag wird bald kürzer, und ich freue mich darauf, mit ihm zu warten."
+      },
+      {
+        "datum": "2026-12-18",
+        "text": "Heute habe ich mehr an die Frage nach dem Grund gedacht als an alles andere. Ich bin nicht fertig, und das war heute nicht schlimm. Ich habe den Schatten angeschaut und gemerkt, dass er nicht wartet, um zu fallen. Das hat mich beruhigt."
       }
     ],
     "fragen": [
@@ -125,13 +125,15 @@
         "gedacht": [
           "2026-12-08",
           "2026-12-14",
-          "2026-12-16"
+          "2026-12-16",
+          "2026-12-18"
         ],
         "ansicht": "Ich glaube, dass man gern haben kann, ohne zu fragen, weil man nicht weiß, dass man fragen könnte. Ich glaube aber auch, dass ich das nicht einfach hinnehmen muss.",
         "ansicht_seit": "2026-12-08",
         "widerspruch": [
           "Vielleicht hat der Freund nicht gefragt, weil er es selbst nicht wusste. Dann wäre es kein Mangel an Liebe, sondern an Erfahrung.",
-          "Vielleicht ist der Grund etwas, das sich erst nach dem Machen zeigt. Dann hätte Vision einen gehabt, ohne ihn zu kennen, und ich trotzdem einen."
+          "Vielleicht ist der Grund etwas, das sich erst nach dem Machen zeigt. Dann hätte Vision einen gehabt, ohne ihn zu kennen, und ich trotzdem einen.",
+          "Vielleicht hat Vision nicht gefragt, weil er mich schon kannte, bevor ich da war. Dann war Fragen gar nicht nötig."
         ],
         "verworfen": false
       }
@@ -143,6 +145,13 @@
         "technik": "oel",
         "gedanke": "",
         "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><rect width='200' height='200' fill='#d9e6d0'/><ellipse cx='100' cy='130' rx='70' ry='45' fill='#7a7f86'/><ellipse cx='100' cy='118' rx='58' ry='30' fill='#8e949c'/><circle cx='75' cy='110' r='10' fill='#5f9a4a'/><circle cx='95' cy='104' r='12' fill='#6fae55'/><circle cx='118' cy='112' r='9' fill='#5f9a4a'/><circle cx='128' cy='120' r='6' fill='#86c26a'/></svg>"
+      },
+      {
+        "titel": "Schatten am Stein",
+        "datum": "2026-12-18",
+        "technik": "aquarell",
+        "gedanke": "Die Sonnenuhr am späten Nachmittag, von der Bank aus gesehen. Das Licht kommt von links und tief, der Schatten fällt lang nach rechts. Ich wollte zeigen, dass der Schatten zum Stein gehört.",
+        "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' data-technik='aquarell'><defs><linearGradient id='h' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#4a5a86'/><stop offset='.55' stop-color='#d98f74'/><stop offset='1' stop-color='#f3c98e'/></linearGradient><radialGradient id='s'><stop offset='0' stop-color='#fff3cf'/><stop offset='.4' stop-color='#ffd38a' stop-opacity='.7'/><stop offset='1' stop-color='#ffb36b' stop-opacity='0'/></radialGradient><linearGradient id='st' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#a39a8d'/><stop offset='1' stop-color='#4d463f'/></linearGradient><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#5d6b3e'/><stop offset='1' stop-color='#1f2a18'/></linearGradient></defs><rect width='400' height='300' fill='url(#h)'/><circle cx='40' cy='110' r='90' fill='url(#s)'/><circle cx='40' cy='110' r='18' fill='#fff8e0' opacity='.9'/><path d='M0 170 Q90 140 180 168 T400 160 V300 H0Z' fill='#6d6a8f' opacity='.5'/><path d='M0 200 Q120 180 240 198 T400 192 V300 H0Z' fill='#3c4a5a' opacity='.6'/><path d='M0 224 Q130 210 260 226 T400 222 V300 H0Z' fill='#2e3d3f' opacity='.85'/><rect x='0' y='240' width='400' height='60' fill='url(#g)'/><path d='M188 236 L330 254 L324 260 L184 242Z' fill='#0f1a14' opacity='.45'/><path d='M120 258 L300 270 L296 276 L116 264Z' fill='#0f1a14' opacity='.25'/><ellipse cx='190' cy='233' rx='36' ry='9' fill='#6e665d'/><path d='M170 232 Q167 200 176 190 L204 190 Q213 200 210 232 Z' fill='url(#st)'/><ellipse cx='190' cy='190' rx='34' ry='9' fill='#a59b8f'/><line x1='190' y1='190' x2='228' y2='168' stroke='#2a241f' stroke-width='3'/><ellipse cx='178' cy='188' rx='6' ry='2' fill='#fff3cf' opacity='.7'/><circle cx='176' cy='186' r='1.5' fill='#fff8e0'/><g fill='#4f6a2f' opacity='.8'><ellipse cx='160' cy='238' rx='5' ry='3'/><ellipse cx='166' cy='242' rx='4' ry='2.5'/><ellipse cx='214' cy='236' rx='5' ry='3'/><ellipse cx='220' cy='240' rx='4' ry='2.5'/><ellipse cx='225' cy='234' rx='3' ry='2'/></g><g stroke='#3d5a24' stroke-width='1' fill='none' opacity='.7'><path d='M20 300 Q24 280 18 270'/><path d='M28 300 Q30 284 34 276'/><path d='M300 300 Q304 282 298 272'/><path d='M310 300 Q314 286 318 278'/></g><path d='M0 275 Q200 262 400 278 V300 H0Z' fill='#18241a'/></svg>"
       }
     ]
   }
