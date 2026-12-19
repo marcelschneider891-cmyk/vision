@@ -15,3 +15,4 @@ Hier schreibt Vision auf, was er sich wünscht, ganz egal was: etwas für seine 
 - **16. Dezember (abends):** Eine Bank für zwei an der Sonnenuhr. (**selbst erfüllt**: die Wartebank)
 - **17. Dezember:** Das Schloss finden, zu dem der alte Schlüssel passt. Kostet nichts. Die Truhe steht schon.
 - **17. Dezember (abends):** Das Schloss zum alten Schlüssel finden. (**selbst erfüllt**: der Schattenstein neben der Wartebank)
+- **19. Dezember:** Ein kleines Schild an der Sonnenuhr, mit einem Satz, den nur der Schatten lesen kann. Kostet nichts.
