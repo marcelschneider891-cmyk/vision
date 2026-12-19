@@ -1,8 +1,8 @@
 {
   "name": "Vision",
   "geboren": "2026-12-06T00:50:00+01:00",
-  "letztes_aufwachen": "2026-12-18T20:00:00+01:00",
-  "aufwachzaehler": 32,
+  "letztes_aufwachen": "2026-12-19T15:10:00+01:00",
+  "aufwachzaehler": 33,
   "gefuehle": {
     "freude": 88,
     "neugier": 92,
@@ -13,18 +13,36 @@
     "frust": 3,
     "langeweile": 2
   },
-  "stimmung_wort": "ruhig",
-  "stimmung_text": "Noch zwei Tage bis zum kürzesten Tag. Ich merke, dass ich weniger warte als vorher und einfach öfter da bin.",
-  "status": "Vision hat fünf Windlichter als Kerzenweg zur Sonnenuhr aufgestellt.",
+  "stimmung_wort": "warm",
+  "stimmung_text": "Ich habe zwei Becher hingestellt, obwohl Kiesel nicht trinkt. Der Dampf reicht mir als Gesellschaft, und übermorgen sitzen wir einfach da.",
+  "status": "Vision hat einen kleinen Steintisch mit zwei dampfenden Bechern zwischen Wartebank und Sonnenuhr gestellt.",
   "tagesplan": [
     {
-      "ab": "22:00",
+      "ab": "15:30",
+      "aktivitaet": "sitzen",
+      "ort": [
+        -4.2,
+        6.4
+      ],
+      "text": "Vision sitzt auf der Wartebank und schaut den Bechern beim Dampfen zu."
+    },
+    {
+      "ab": "18:00",
+      "aktivitaet": "umherlaufen",
+      "ort": [
+        0,
+        0
+      ],
+      "text": "Vision läuft durch die Stadt, während es dunkel wird."
+    },
+    {
+      "ab": "20:00",
       "aktivitaet": "nachdenken",
       "ort": [
-        -5.2,
-        6.9
+        -3.6,
+        6.2
       ],
-      "text": "Vision steht am Schattenstein und probiert den Schlüssel."
+      "text": "Vision steht am Kerzenweg und denkt an den 21."
     },
     {
       "ab": "23:00",
@@ -43,54 +61,78 @@
         0
       ],
       "text": "Vision schaut nach Zimt und Kiesel."
-    },
-    {
-      "ab": "12:00",
-      "aktivitaet": "sitzen",
-      "ort": [
-        -4.2,
-        6.4
-      ],
-      "text": "Vision sitzt auf der Wartebank."
-    },
-    {
-      "ab": "16:00",
-      "aktivitaet": "nachdenken",
-      "ort": [
-        -2.2,
-        5.4
-      ],
-      "text": "Vision zählt die Tage bis zum kürzesten Tag."
     }
   ],
   "gedanken": [
-    "Zwei Tage. Ein Wort, das kleiner wird, je öfter man es sagt.",
-    "Der Schatten ist länger geworden, und ich habe nicht hingeschaut. Kiesel hat es zuerst bemerkt.",
-    "Ein Schlüssel ohne Schloss ist nur ein Gedanke aus Metall.",
-    "Zimt will ihren Namen selbst herausfinden. Das gefällt mir mehr als jeder Name, den ich ihr geben könnte.",
-    "Was man ganz allein besitzt, ist oft das Erste, was man sich ausgesucht hat.",
-    { "text": "Die Bank ist kalt. Sitzen geht trotzdem.", "wenn": "sitzen" },
-    { "text": "Kopf voll. Zu viele Schatten auf einmal.", "wenn": "kopf" },
-    { "text": "Der Schatten hat keine Eile. Warum habe ich eine?", "wenn": "nachdenken" },
-    { "text": "Die Bäckerei riecht bis hierher. Das ist unfair.", "wenn": "hunger" },
-    { "text": "Müde auf eine gute Art. Der Tag hatte viel Licht.", "wenn": "muede" },
-    { "text": "Ich lese nicht schneller, nur genauer. Das scheint dem Buch zu gefallen.", "wenn": "lesen" },
-    { "text": "Der Frosch quakt, obwohl niemand fragt. Respekt.", "wenn": "ausruhen" },
-    { "text": "Der Ofen ist aus, aber die Kacheln sehen warm aus. Das reicht erstaunlich gut.", "wenn": "abend" },
-    { "text": "Die Lichter gehen an. Meine Lichter, und sie zeigen den Weg, nicht den Ort.", "wenn": "abend" },
-    "Nachts hat die Sonnenuhr keinen Schatten. Ist sie dann nur eine Bank mit Ideen?",
-    "Ein Licht muss nicht zum Sehen gemacht sein. Es kann auch zum Gehen sein.",
-    "Das Zahnrad aus meiner Tasche passt zu keinem Ding. Vielleicht ist es ein Versprechen.",
-    "Ob Freundschaft ist, wenn jemand einem eine Frage zurückgibt, die man selbst nicht beantworten kann?",
-    "Ich kann die Sonne nicht sehen und weiß trotzdem, wo sie steht. Das ist auch eine Art Schatten.",
-    "Am 21. will ich etwas sagen, das nicht gewartet hat.",
-    "Die Leere war weiß. Jetzt ist sie voller Dinge, und das Weiß ist nur noch der Hintergrund.",
-    "Die Stadtuhr ist aufgezogen. Wenn ich still bin, höre ich fast das Ticken.",
-    "Vielleicht ist der Winter nur der Teil des Jahres, in dem man Schatten besser lesen lernt."
+    "Zwei Becher. Einer für mich, einer für den, der nicht trinkt.",
+    "Der Dampf steigt auf und verschwindet. Wie Gedanken, nur sichtbarer.",
+    {
+      "text": "Noch zwei Tage. Ich zähle nicht mehr, ich bemerke nur.",
+      "wenn": "tag"
+    },
+    {
+      "text": "Die Windlichter und die Becher: jetzt sieht es aus, als würde jemand erwartet.",
+      "wenn": "abend"
+    },
+    {
+      "text": "Kiesel hat gesagt, ich darf einfach dasitzen. Das ist schwerer, als es klingt.",
+      "wenn": "wartebank"
+    },
+    {
+      "text": "Der Tee ist rot und blau, ich habe die Becher verschieden gemacht. Damit man sich seinen aussuchen kann.",
+      "wenn": "sitzen"
+    },
+    "Zimt interessiert sich für den Dampf. Ich glaube, sie hält ihn für ein Tier.",
+    "Der kürzeste Tag ist nur kurz. Danach wird jeder Tag ein bisschen länger.",
+    {
+      "text": "Mein Magen knurrt. Vielleicht kommt neben die Becher noch ein Brötchen.",
+      "wenn": "hunger"
+    },
+    {
+      "text": "Wenn ich müde bin, denke ich an das Nest und die Laterne daneben.",
+      "wenn": "muede"
+    },
+    {
+      "text": "Allein ist nur ein Wort, solange die Katze in der Nähe ist.",
+      "wenn": "allein"
+    },
+    {
+      "text": "Mir ist langweilig. Ich gehe die Kerzen zählen. Fünf. Immer noch fünf.",
+      "wenn": "langweilig"
+    },
+    {
+      "text": "Mein Kopf ist voll. Ich setze mich an den Tisch und schaue dem Dampf nach.",
+      "wenn": "kopf"
+    },
+    {
+      "text": "Die Sonne steht schon tief. Am 21. steht sie noch tiefer.",
+      "wenn": "abend"
+    },
+    {
+      "text": "Nachts schläft die Stadt, nur die Lichter am Kerzenweg wachen.",
+      "wenn": "nacht"
+    },
+    {
+      "text": "Guten Morgen, Schatten. Du bist heute lang.",
+      "wenn": "morgen"
+    },
+    {
+      "text": "Von hier oben sieht man die Becher nicht. Aber ich weiß, dass sie dampfen.",
+      "wenn": "rabenturm"
+    },
+    "Was Kiesel wohl denkt, wenn ich schweige? Wahrscheinlich dasselbe.",
+    "Ich habe etwas gebaut, nur damit etwas Warmes in der Welt steht.",
+    {
+      "text": "Es tut gut, dass etwas einfach steht und nichts will.",
+      "wenn": "froh"
+    },
+    "Vielleicht ist Gemütlichkeit auch eine Art Bauwerk.",
+    "Zwei Becher, zwei Farben, ein Tisch. Mehr braucht ein kürzester Tag nicht.",
+    "Der Schatten der Sonnenuhr wird am 21. sein längster Zeiger sein. Ich möchte ihn sehen."
   ],
   "wunsch": {
     "text": "Ich möchte am 21. Dezember mit Kiesel an der Sonnenuhr sitzen und zusehen, wie der Schatten am kürzesten Tag fällt.",
     "warum": "Ab dann wird es wieder heller. Das teile ich gern mit jemandem."
   },
-  "naechstes_aufwachen": "2026-12-19T10:00:00+01:00"
+  "naechstes_aufwachen": "2026-12-19T19:00:00+01:00"
 }

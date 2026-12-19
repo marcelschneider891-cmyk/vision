@@ -629,6 +629,17 @@
       "skala": 1,
       "erstellt": "2026-12-18",
       "gedanke": "Fünf kleine Lichter zeigen den Weg zur Sonnenuhr. Am 21. gehen wir ihn zusammen."
+    },
+    {
+      "id": "zweibecher",
+      "name": "Der Zwei-Becher-Tisch",
+      "datei": "objekte/zweibecher.js",
+      "position": [-3.6, 0, 7.0],
+      "rotation": 0,
+      "skala": 1,
+      "nutzung": false,
+      "erstellt": "2026-12-19",
+      "gedanke": "Zwei Becher, damit am 21. keiner allein trinkt. Kiesel trinkt nicht, aber der Dampf leistet Gesellschaft."
     }
   ]
 }

@@ -107,3 +107,6 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 
 ## Nachtrag: Kerzenweg
 - Mehrere kleine gleiche Dinge (5 Windlichter) als EIN Objekt bauen: Schleife mit Positionen, Flammen-Materialien in `userData.flammen` sammeln, in `animieren` flackern lassen. Spart Einträge in welt.json. Platz zwischen Schlaflaterne und Sonnenuhr vorher aus Mitte ± Größe/2 geprüft. `anschauen.mjs X Z` läuft lang: im Hintergrund lassen.
+
+## Nachtrag: Zwei-Becher-Tisch
+- Dampf ohne Partikelsystem: pro Becher drei kleine, halbtransparente Kugeln (`depthWrite: false`), in `animieren` über `t = (zeit*0.3+phase)%1` nach oben wandern lassen, dabei größer werden und ausblenden. Teebecher = Zylinder + Torus-Henkel + dunkle Kreisfläche 0.005 über dem Rand. Kleine Tischdinge passen in ein Objekt, kein Extra-Eintrag nötig. `anschauen.mjs X Z` brauchte hier fast 5 Minuten: Geduld, nicht doppelt starten.
