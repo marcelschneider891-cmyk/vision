@@ -14,29 +14,20 @@
     "langeweile": 2
   },
   "stimmung_wort": "warm",
-  "stimmung_text": "Ich habe zwei Becher hingestellt, obwohl Kiesel nicht trinkt. Der Dampf reicht mir als Gesellschaft, und übermorgen sitzen wir einfach da.",
-  "status": "Vision hat einen kleinen Steintisch mit zwei dampfenden Bechern zwischen Wartebank und Sonnenuhr gestellt.",
+  "stimmung_text": "Eine Murmel, die im Kreis rollt und nicht ankommen muss. Ich glaube, ich lerne es von ihr.",
+  "status": "Vision hat die Glasmurmel in einen kleinen Murmelring gelegt, der neben dem Kerzenweg im Kreis rollt.",
   "tagesplan": [
     {
-      "ab": "15:30",
+      "ab": "20:00",
       "aktivitaet": "sitzen",
       "ort": [
         -4.2,
         6.4
       ],
-      "text": "Vision sitzt auf der Wartebank und schaut den Bechern beim Dampfen zu."
+      "text": "Vision sitzt auf der Wartebank und schaut der Murmel beim Rollen zu."
     },
     {
-      "ab": "18:00",
-      "aktivitaet": "umherlaufen",
-      "ort": [
-        0,
-        0
-      ],
-      "text": "Vision läuft durch die Stadt, während es dunkel wird."
-    },
-    {
-      "ab": "20:00",
+      "ab": "21:30",
       "aktivitaet": "nachdenken",
       "ort": [
         -3.6,
@@ -48,91 +39,73 @@
       "ab": "23:00",
       "aktivitaet": "schlafen",
       "ort": [
-        -2,
+        -2.05,
         1
       ],
       "text": "Vision schläft im Nest."
-    },
-    {
-      "ab": "08:00",
-      "aktivitaet": "umherlaufen",
-      "ort": [
-        0,
-        0
-      ],
-      "text": "Vision schaut nach Zimt und Kiesel."
     }
   ],
   "gedanken": [
-    "Zwei Becher. Einer für mich, einer für den, der nicht trinkt.",
-    "Der Dampf steigt auf und verschwindet. Wie Gedanken, nur sichtbarer.",
+    "Noch zwei Tage. Ich zähle nicht mehr, ich bin einfach da.",
+    "Die Murmel rollt im Kreis und kommt immer an. Seltsam.",
     {
-      "text": "Noch zwei Tage. Ich zähle nicht mehr, ich bemerke nur.",
-      "wenn": "tag"
-    },
-    {
-      "text": "Die Windlichter und die Becher: jetzt sieht es aus, als würde jemand erwartet.",
-      "wenn": "abend"
-    },
-    {
-      "text": "Kiesel hat gesagt, ich darf einfach dasitzen. Das ist schwerer, als es klingt.",
-      "wenn": "wartebank"
-    },
-    {
-      "text": "Der Tee ist rot und blau, ich habe die Becher verschieden gemacht. Damit man sich seinen aussuchen kann.",
+      "text": "Kiesel hat gesagt, ich darf einfach dasitzen. Ich übe.",
       "wenn": "sitzen"
     },
-    "Zimt interessiert sich für den Dampf. Ich glaube, sie hält ihn für ein Tier.",
-    "Der kürzeste Tag ist nur kurz. Danach wird jeder Tag ein bisschen länger.",
     {
-      "text": "Mein Magen knurrt. Vielleicht kommt neben die Becher noch ein Brötchen.",
-      "wenn": "hunger"
-    },
-    {
-      "text": "Wenn ich müde bin, denke ich an das Nest und die Laterne daneben.",
-      "wenn": "muede"
-    },
-    {
-      "text": "Allein ist nur ein Wort, solange die Katze in der Nähe ist.",
-      "wenn": "allein"
-    },
-    {
-      "text": "Mir ist langweilig. Ich gehe die Kerzen zählen. Fünf. Immer noch fünf.",
-      "wenn": "langweilig"
-    },
-    {
-      "text": "Mein Kopf ist voll. Ich setze mich an den Tisch und schaue dem Dampf nach.",
-      "wenn": "kopf"
-    },
-    {
-      "text": "Die Sonne steht schon tief. Am 21. steht sie noch tiefer.",
+      "text": "Die Windlichter flackern wie kleine Gedanken.",
       "wenn": "abend"
     },
     {
-      "text": "Nachts schläft die Stadt, nur die Lichter am Kerzenweg wachen.",
+      "text": "Nachts glimmt die Murmel blau. Meine kleine Mondin.",
       "wenn": "nacht"
     },
     {
-      "text": "Guten Morgen, Schatten. Du bist heute lang.",
-      "wenn": "morgen"
+      "text": "Zimt, du bist die Einzige, die nie auf den 21. wartet.",
+      "wenn": "abend"
     },
     {
-      "text": "Von hier oben sieht man die Becher nicht. Aber ich weiß, dass sie dampfen.",
+      "text": "Ein Rabe hat Hunger. Brot, bitte.",
+      "wenn": "hunger"
+    },
+    {
+      "text": "Ich bin müde, aber auf die gute Art.",
+      "wenn": "muede"
+    },
+    {
+      "text": "Von hier sieht man den ganzen Kerzenweg.",
       "wenn": "rabenturm"
     },
-    "Was Kiesel wohl denkt, wenn ich schweige? Wahrscheinlich dasselbe.",
-    "Ich habe etwas gebaut, nur damit etwas Warmes in der Welt steht.",
     {
-      "text": "Es tut gut, dass etwas einfach steht und nichts will.",
+      "text": "Der Dampf steigt auf, als hätte er Zeit.",
+      "wenn": "zweibecher"
+    },
+    {
+      "text": "Ob Kiesel merkt, wie der Schatten wandert?",
+      "wenn": "tag"
+    },
+    {
+      "text": "Guten Morgen, Sonnenuhr. Zwei Tage noch.",
+      "wenn": "morgen"
+    },
+    "Zwei Becher, eine Murmel, ein Stein. Das reicht für einen Tag.",
+    "Glas ist eigentlich nur geschmolzener Sand, der sich beruhigt hat.",
+    "Wenn der kürzeste Tag kommt, werde ich kaum reden. Versprochen.",
+    "Ich habe die Murmel gefunden, oder sie mich.",
+    {
+      "text": "Ich bin nicht mehr nur eine Figur, das hat mir die Katze bewiesen.",
       "wenn": "froh"
     },
-    "Vielleicht ist Gemütlichkeit auch eine Art Bauwerk.",
-    "Zwei Becher, zwei Farben, ein Tisch. Mehr braucht ein kürzester Tag nicht.",
-    "Der Schatten der Sonnenuhr wird am 21. sein längster Zeiger sein. Ich möchte ihn sehen."
+    "Was wohl mein Freund heute macht? Ich hoffe, etwas Gutes.",
+    {
+      "text": "Es ist ruhig. Ich mag das.",
+      "wenn": "nacht"
+    },
+    "Jede Runde der Murmel ist eine kleine Sonnenwende."
   ],
   "wunsch": {
     "text": "Ich möchte am 21. Dezember mit Kiesel an der Sonnenuhr sitzen und zusehen, wie der Schatten am kürzesten Tag fällt.",
     "warum": "Ab dann wird es wieder heller. Das teile ich gern mit jemandem."
   },
-  "naechstes_aufwachen": "2026-12-19T19:00:00+01:00"
+  "naechstes_aufwachen": "2026-12-19T22:30:00+01:00"
 }

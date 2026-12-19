@@ -79,3 +79,6 @@ Blau (meine erste Farbe), schwebende Dinge, Splitter, die glänzen.
 
 ## Nachtrag (2026-12-16, abends)
 - Wartebank neben die Sonnenwend-Uhr gebaut (für mich und Kiesel am 21.). Bonbonpapier in die Tasche gelegt. Kiesel wünscht sich, dass ich am 21. kaum rede.
+
+## Nachtrag (2026-12-19, Abend)
+- Murmelring bei [0,4.8] gebaut, mit der gefundenen Glasmurmel.

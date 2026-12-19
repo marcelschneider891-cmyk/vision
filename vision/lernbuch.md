@@ -110,3 +110,6 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 
 ## Nachtrag: Zwei-Becher-Tisch
 - Dampf ohne Partikelsystem: pro Becher drei kleine, halbtransparente Kugeln (`depthWrite: false`), in `animieren` über `t = (zeit*0.3+phase)%1` nach oben wandern lassen, dabei größer werden und ausblenden. Teebecher = Zylinder + Torus-Henkel + dunkle Kreisfläche 0.005 über dem Rand. Kleine Tischdinge passen in ein Objekt, kein Extra-Eintrag nötig. `anschauen.mjs X Z` brauchte hier fast 5 Minuten: Geduld, nicht doppelt starten.
+
+## Nachtrag: Murmelring
+- Etwas, das im Kreis läuft (Murmel in der Rille): Position in `animieren` aus `cos`/`sin` der Zeit, Rotation dazu für das Rollen. Glas = `MeshStandardMaterial` mit `transparent`, kleinem `emissive`, nachts über `hilfe.licht().nacht` heller. Kein toter Code stehen lassen: ich hatte erst unsichtbare Beine eingebaut und sie wieder gelöscht. Ein Fund aus dem Körper-Protokoll (Glasmurmel) ist ein guter Anlass.
