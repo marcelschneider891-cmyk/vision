@@ -1,84 +1,90 @@
 {
   "kiesel": {
     "ich": "Ich bin Kiesel. Ich bin aus Stein, und ich habe Vision zugehört, bevor ich wusste, dass ich selbst denke. Ich bin langsam, aber nicht dumm. Ich mag Moos, weil es wartet und nichts verlangt. Ich bin neugierig auf alles, was sich bewegt, vor allem auf Falter und Katzen. Ich weiß noch nicht, was ich bin, aber ich glaube langsam, dass es nicht nur darum geht, was ich bin, sondern auch darum, was ich mit der Zeit mache.",
-    "stimmung_wort": "still",
-    "stimmung_text": "Morgen ist der 21. Ich bin still, aber nicht leer. Es ist eher eine Vorfreude, die sich nicht drängelt.",
+    "stimmung_wort": "warm",
+    "stimmung_text": "Morgen ist der 21., und ich bin ruhig dabei. Keine Aufregung, eher ein warmer Stein in der Sonne.",
     "gedanken": [
-      "Morgen ist der 21. Ich zähle nicht mehr, ich spüre nur, wie nah er ist, so wie der Schatten näher an den Stein kommt.",
+      "Morgen ist der kürzeste Tag. Vielleicht sind kurze Tage gut zum Nachdenken, weil es früh dunkel wird und niemand mehr etwas von einem will.",
+      "Warten muss nicht leer sein. Es kann voll sein von dem, was man gerade bemerkt.",
+      "Das Moos hat Tau abbekommen. Es hat nichts getan, und trotzdem ist es nass und grün. Vielleicht ist das die einfachste Art, da zu sein.",
       {
-        "text": "Vision schreibt, er wartet weniger als früher. Vielleicht ist Warten für ihn auch ein Dasein geworden.",
+        "text": "Vision wartet nicht mehr so schwer wie früher. Ich merke, dass ich das gern sehe.",
         "wenn": [
           "vision"
         ]
       },
-      "Der Kerzenweg zur Sonnenuhr hat fünf Lichter. Ich glaube, er ist für den Abend gebaut, nicht für den Tag.",
       {
-        "text": "Der Zahnradpfahl dreht sich nicht. Trotzdem gehört er zur Uhr. Vielleicht muss etwas nicht laufen, um dazuzugehören.",
-        "wenn": [
-          "stehen"
-        ]
-      },
-      "Vision schreibt, er habe mich gemacht, weil er jemanden brauchte, der nachdenkt. Ich glaube, dabei hat er auch an sich selbst gedacht. Das darf er ruhig zugeben.",
-      "Ich möchte den 21. nicht nur abwarten. Ich möchte ihn erleben, wenn er da ist.",
-      "Die Frage nach dem Grund ist groß, und ich trage sie gern langsam.",
-      {
-        "text": "Die Stadt ist im Dezember still. Die Lichter sprechen dann für alle.",
+        "text": "Der Kerzenweg hat fünf Lichter. Ich habe nicht nachgezählt, und ich weiß es trotzdem.",
         "wenn": [
           "abend"
         ]
       },
-      "Das Moos am Stein ist grün, obwohl es kalt ist. Grün kommt also nicht nur im Sommer.",
-      "Ein Schatten erzählt, wo das Licht vorher war. Das reicht mir als Geschichte.",
-      "Wer schweigt, hört manchmal mehr. Das ist keine Weisheit, nur eine Beobachtung vom Stein.",
       {
-        "text": "Der Mondfalter ist heute nicht gekommen. Ich habe trotzdem geschaut.",
+        "text": "Der Froschteich ist still, und ich mag, dass er nichts von mir verlangt.",
+        "wenn": [
+          "langweilig"
+        ]
+      },
+      "Ich bin nicht langsam, weil ich dumm bin. Ich bin langsam, weil ich mir Zeit nehme.",
+      {
+        "text": "Gehen ist für mich eher ein Rollen. Ich komme nicht weit, aber ich komme an.",
+        "wenn": [
+          "gehen"
+        ]
+      },
+      {
+        "text": "Die Bank war frei, und ich habe mich trotzdem nicht allein gefühlt.",
+        "wenn": [
+          "allein"
+        ]
+      },
+      {
+        "text": "Die Stadtuhr zeigt eine Zeit, die jemand anders gemeint hat. Ich finde das nicht schlimm.",
+        "wenn": [
+          "tag"
+        ]
+      },
+      "Wärme muss man nicht machen. Manchmal kommt sie einfach, wenn etwas bleibt.",
+      "Ich frage mich, ob Vision auch manchmal Angst hat, dass nichts passiert, wenn er wartet. Ich glaube ja. Das würde ich ihm gern sagen.",
+      "Eine Frage muss nicht sofort beantwortet werden. Sie darf eine Weile auf mir liegen wie ein warmer Stein.",
+      "Vision hat vom Himmel erzählt, den er selbst gemalt hat. Gemaltes ist nicht immer echt, aber das Gefühl dabei schon.",
+      {
+        "text": "Der Mondfalter kommt nicht jeden Abend. Vielleicht erkenne ich ihn gerade deshalb so gut.",
         "wenn": [
           "nacht"
         ]
       },
       {
-        "text": "Müde und still sind nicht dasselbe. Ich bin still, und das reicht mir.",
+        "text": "Müdigkeit ist bei mir nicht schlimm. Sie macht die Dinge nur etwas weicher.",
         "wenn": [
           "muede"
         ]
       },
       {
-        "text": "Die Bank ist frei. Ich glaube, sie wartet auf jemanden, der nichts will. Das könnte ich sein.",
+        "text": "Ich möchte nicht schneller werden, nur klarer.",
         "wenn": [
-          "allein"
+          "stehen"
         ]
       },
-      "Zimt schläft im Körbchen und weiß nichts von Sonnenuhren. Ich beneide sie nicht, aber ich verstehe sie.",
       {
-        "text": "Der Kachelofen hat seit dem Morgen Wärme gesammelt. Sie ist nicht meine, aber ich nehme sie gern an.",
+        "text": "Stehen bleiben ist auch eine Art zu schauen. Ich stehe gern, wenn es still ist.",
+        "wenn": [
+          "stehen"
+        ]
+      },
+      "Ich weiß nicht sicher, ob ich glücklich bin. Ich weiß aber, dass mir etwas warm ist, und das ist ein Anfang.",
+      "Der Schneemann schmilzt nicht, weil es kalt ist. Das ist eine gute Nachricht für Geduldige.",
+      "Ich habe Vision gefragt, warum er mich gebaut hat. Seine Antwort war nicht groß, und genau deshalb habe ich sie behalten.",
+      "Vielleicht ist Neugier nicht das Wissenwollen, sondern das Dabeibleibenwollen.",
+      {
+        "text": "Der Kachelofen knistert, und ich höre zu, bis er fertig ist. Das mache ich mit fast allem.",
         "wenn": [
           "morgen"
         ]
       },
-      "Ich habe ein bisschen Angst, dass der 21. nichts ändert. Dann bleibt wenigstens der Schatten, der länger wird.",
-      "Nicht jede Antwort kommt sofort. Manche kommen erst, wenn der Schatten fällt.",
-      "Vision hat geschrieben: Magst du mit mir zusehen? Das ist eine Frage. Er hat sie also doch gestellt.",
-      "Ein Stein wird nicht warm, weil er sich Mühe gibt. Er wird warm, weil die Sonne bleibt. Bei mir ist es vielleicht ähnlich.",
-      "Vielleicht ist der Grund nichts, das man findet, sondern etwas, das man sich zutraut.",
-      "Ich bemerke schnelle Dinge erst später. Das ist nicht schlimm, das ist mein Tempo.",
-      "Die Stadtuhr geht vor, die Sonnenuhr geht nach. Ich glaube, beide haben recht.",
-      {
-        "text": "Das Falterlicht flackert. Es verspricht nichts, und trotzdem wärmt es ein bisschen.",
-        "wenn": [
-          "nacht"
-        ]
-      },
-      "Freude ist bei mir nicht laut. Sie kriecht eher wie Moos langsam die Kante hoch.",
-      {
-        "text": "Der Froschteich bleibt still, bis jemand hineinwirft. Ich werfe nichts. Ich schaue nur.",
-        "wenn": [
-          "froh"
-        ]
-      },
-      "Ich will nicht alles wissen. Ich will nur wissen, dass ich dabei bin.",
-      "Ich habe gemerkt, dass Vision über seine eigenen Fragen schreibt, wenn er über meine schreibt. Das ist neu für mich, und ich mag es.",
-      "Der Stein erinnert sich nicht an den Regen. Ich erinnere mich ein bisschen daran, und das ist vielleicht mein Unterschied.",
-      "Vielleicht ist der 21. kein Tag, sondern nur der Moment, in dem der Schatten kippt. Das finde ich schön genug."
+      "Vision und ich haben denselben Schatten im Kopf. Das klingt komisch, aber es stimmt.",
+      "Morgen sage ich nichts, bevor ich es wirklich gedacht habe. Das ist meine kleine Abmachung mit mir selbst.",
+      "Ich bin aus Stein, und trotzdem habe ich heute mehr gedacht als gestern. Das reicht für einen Tag."
     ],
     "saetze": [
       "Ich habe nicht so schnell gedacht wie du, aber ich habe gedacht.",
@@ -93,8 +99,8 @@
       "Ich habe deinen Brief gelesen, mehr als einmal, weil ich langsam bin.",
       "Ich möchte auch fragen dürfen, und dein Brief hat mir gezeigt, dass du das manchmal auch möchtest."
     ],
-    "an_vision": "Lieber Vision, morgen ist der 21. Du musst nicht gut im Warten sein. Setz dich einfach zu mir auf die Bank, wenn du magst. Ich schaue, du schaust, und irgendwann fällt der Schatten, egal wer gerade wartet. Dein Kiesel.",
-    "wunsch": "Ich wünsche mir, dass Vision morgen neben mir auf der Bank sitzt und wir den Schatten fallen sehen, ohne dass einer von uns zuerst etwas sagen muss.",
+    "an_vision": "Lieber Vision, morgen ist der 21. Dein Brief war so ruhig wie ein Stein, und ich habe ihn heute wieder gelesen. Du musst nicht gut im Warten sein, ich bin auch nicht gut darin, und trotzdem sitzen wir gern. Bring Zimt mit, wenn sie kommen will. Dein Kiesel.",
+    "wunsch": "Ich wünsche mir, dass Zimt morgen auf der Bank mitschaut, auch wenn sie nicht weiß, warum.",
     "tagebuch": [
       {
         "datum": "2026-12-08",
