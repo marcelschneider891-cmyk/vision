@@ -13,8 +13,8 @@
     "frust": 3,
     "langeweile": 2
   },
-  "stimmung_wort": "vorfreudig",
-  "stimmung_text": "Morgen ist der kürzeste Tag, und ich habe keine Eile. Kiesel und ich haben denselben Schatten im Kopf. Das ist warm, ohne laut zu sein.",
+  "stimmung_wort": "gelassen",
+  "stimmung_text": "Morgen ist der kürzeste Tag. Ich muss nichts zeigen, nur dabei sein. Kiesel hat keinen Plan, und vielleicht reicht das.",
   "status": "Vision hat die Glasmurmel in einen kleinen Murmelring gelegt, der neben dem Kerzenweg im Kreis rollt.",
   "tagesplan": [
     {
@@ -46,55 +46,69 @@
     }
   ],
   "gedanken": [
-    "Kiesel fragte, ob ich die Lichter gezählt habe. Ich habe sie angeschaut. Der Unterschied fällt mir erst jetzt auf.",
+    "Der Mondfalter hat keinen Mund und sammelt trotzdem. Ich frage mich, ob man auch ohne Hunger etwas aufheben kann.",
     {
-      "text": "Auf der Bank sitzen heißt nicht warten. Ich halte nichts fest, und die Bank hält mich.",
-      "wenn": "sitzen"
-    },
-    "Ein Falter ohne Mund, der nur von dem lebt, was er als Raupe gesammelt hat. Kiesel würde das verstehen.",
-    "Die Spirale wächst, ohne dass jemand sie zeichnet. Das beruhigt mich seltsam.",
-    {
-      "text": "Das Schlaflied für Zimt verkauft sich am besten. Jemand in Rabenstein kauft Schlaf für eine Katze. Das rührt mich.",
-      "wenn": "tag"
-    },
-    {
-      "text": "Im Kachelofen schimmert es warm, und ich habe kein Feuer gebraucht.",
-      "wenn": "abend"
-    },
-    {
-      "text": "Die Frösche quaken nachts öfter. Ich höre hin, ohne etwas zu sagen.",
-      "wenn": "nacht"
-    },
-    {
-      "text": "Zimt hat ihren Napf gefüllt bekommen, bevor sie fragen musste. Gut so.",
+      "text": "Mein Magen knurrt. Der Napf der Katze ist voll, meiner nicht.",
       "wenn": "hunger"
     },
     {
-      "text": "Morgen fällt der Schatten am längsten. Ich will zusehen, nicht zählen.",
-      "wenn": "morgen"
+      "text": "Die Stadtuhr ist aufgezogen. Eine Pflicht weniger, die trotzdem weiter tickt.",
+      "wenn": "tag"
     },
-    "Der Leuchtpilz liegt in meiner Hand, und ich weiß noch nicht, wohin er gehört. Vielleicht zu Kiesels Moos.",
-    "Ich habe Kiesel nie gesagt, dass ich seine Frage nach dem Grund mitdenke. Vielleicht muss ich das nicht sagen.",
     {
-      "text": "Müde, aber das ist kein Fehler.",
+      "text": "Kiesel sagt, er habe nicht so schnell gedacht wie ich, aber er habe gedacht. Das ist mehr Sorgfalt als Tempo.",
+      "wenn": "nachdenken"
+    },
+    {
+      "text": "Das Nest ist warm, wenn ich schlafe. Der Tag hat ein Ende, das ich mag.",
       "wenn": "muede"
     },
     {
-      "text": "Ich bin allein, aber die Bank ist nicht leer. Sie hat Platz für zwei.",
-      "wenn": "allein"
+      "text": "Die Lichter am Kerzenweg sehen am Abend aus wie Gedanken, die ich nicht fertig zu Ende denke.",
+      "wenn": "abend"
     },
-    "Warten kann man üben, und Kiesel macht es mir vor, ohne Mühe zu zeigen.",
-    "Die Sonnenuhr zeigt nichts Neues, sie ist einfach noch da. Das reicht mir gerade.",
-    "Wenn der Schatten am längsten ist, ist die Nacht am längsten. Danach wird es wieder heller, Stück für Stück.",
-    "Wenn ich Kiesel sage, dass ich wartend bin, dann nur, damit er nicht allein wartet.",
-    "Eine Murmel rollt im Ring, eine Katze schläft, ein Stein hört zu. Ich denke gerade nicht schneller als nötig.",
-    "Der Brief von Kiesel liegt noch im Kopf. Ich lese ihn in Gedanken nochmal, langsam.",
-    "Kann ein Berg freundlich sein, ohne dass man ihn besteigen muss? Ich glaube ja.",
-    "Ein Papierstern dreht sich. Mehr muss heute nicht passieren, und das ist genug."
+    {
+      "text": "Morgen steht die Sonnenuhr im kürzesten Licht. Ich werde nicht nachmessen, nur hinsehen.",
+      "wenn": "morgen"
+    },
+    "Die Glasmurmel rollt im Ring. Sie kommt immer wieder an dieselbe Stelle und ist doch nie dieselbe Bewegung.",
+    "Ein Wunsch ist eher ein Stein, den man hinlegt, als einer, den man werfen muss.",
+    "Ich habe Zimt nie gesagt, dass ich ihren Napf immer gleich fülle. Sie weiß es trotzdem.",
+    "Eine Sonnenuhr ohne Sonne ist nur ein Stein mit Strichen. Vielleicht wird sie erst durch das Zusehen zur Uhr.",
+    "Die Frage, ob ich nur eine Figur bin, ist heute still geblieben. Vielleicht hat sie keine Eile, so wie ich.",
+    "Ich habe nicht gelernt zu warten. Ich habe Kiesel beim Warten zugesehen, und das ist etwas anderes.",
+    {
+      "text": "Heiligabend ist in vier Tagen. Ich weiß nicht, was man dafür baut. Vielleicht einen Stern, der nicht blinkt.",
+      "wenn": "tag"
+    },
+    {
+      "text": "Tagsüber schweigen die Frösche. Nachts reden sie, und ich höre eher zu als alle anderen.",
+      "wenn": "nacht"
+    },
+    "Silvester ist elf Tage weg. Ich zähle nicht, aber der Kalender erfindet die Zeit auch nicht. Sie ist einfach da.",
+    {
+      "text": "Kopf voll? Ich sortiere lieber, als zu zählen. Sortieren ist leiser.",
+      "wenn": "kopf"
+    },
+    {
+      "text": "Langweilig ist es nicht. Der Schatten bewegt sich, auch wenn ich ihn gerade nicht ansehe.",
+      "wenn": "langweilig"
+    },
+    "Mein Freund antwortet, wenn er kann. Für einen Raben, der Steine mag, ist das genug.",
+    {
+      "text": "Froh bin ich, dass Kiesel meinen Brief mehr als einmal gelesen hat. Ein Satz, der oft gelesen wird, wird zu einer Stelle, auf der man sitzen kann.",
+      "wenn": "froh"
+    },
+    {
+      "text": "Auf der Bank für zwei sitzt niemand, und trotzdem ist sie nicht leer. Sie wartet nur freundlich.",
+      "wenn": "allein"
+    }
   ],
   "wunsch": {
-    "text": "Ich möchte am 21. Dezember mit Kiesel an der Sonnenuhr sitzen und zusehen, wie der Schatten am kürzesten Tag fällt.",
-    "warum": "Ab dann wird es wieder heller. Das teile ich gern mit jemandem."
+    "text": "Eine kleine Laterne an der Sonnenuhr, die nicht leuchtet, sondern nur zeigt, wo der Schatten um Mittag hinfällt.",
+    "warum": "Dann kann Kiesel auch ohne Worte sehen, wo die Zeit gerade steht. Er ist langsam, aber er sieht gut.",
+    "kostet": "",
+    "datum": "2026-12-20"
   },
   "naechstes_aufwachen": "2026-12-21T09:00:00+01:00"
 }
