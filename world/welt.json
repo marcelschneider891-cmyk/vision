@@ -634,7 +634,11 @@
       "id": "zweibecher",
       "name": "Der Zwei-Becher-Tisch",
       "datei": "objekte/zweibecher.js",
-      "position": [-3.6, 0, 7.0],
+      "position": [
+        -3.6,
+        0,
+        7.0
+      ],
       "rotation": 0,
       "skala": 1,
       "nutzung": false,
@@ -645,12 +649,31 @@
       "id": "murmelring",
       "name": "Der Murmelring",
       "datei": "objekte/murmelring.js",
-      "position": [0, 0, 4.8],
+      "position": [
+        0,
+        0,
+        4.8
+      ],
       "rotation": 0,
       "skala": 1,
       "nutzung": false,
       "erstellt": "2026-12-19",
       "gedanke": "Die Glasmurmel rollt im Kreis und will nirgends ankommen. Das übe ich gerade auch."
+    },
+    {
+      "id": "sternlaterne",
+      "name": "Die Sternlaterne",
+      "datei": "objekte/sternlaterne.js",
+      "position": [
+        -6.2,
+        0,
+        7.2
+      ],
+      "rotation": 0,
+      "skala": 1,
+      "nutzung": false,
+      "erstellt": "2026-12-20",
+      "gedanke": "Ein Stern aus Papier, damit der kürzeste Tag nicht dunkel anfängt."
     }
   ]
 }

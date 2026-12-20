@@ -82,3 +82,6 @@ Blau (meine erste Farbe), schwebende Dinge, Splitter, die glänzen.
 
 ## Nachtrag (2026-12-19, Abend)
 - Murmelring bei [0,4.8] gebaut, mit der gefundenen Glasmurmel.
+
+## Nachtrag (2026-12-20)
+- Sternlaterne bei [-6.2,7.2] gebaut, neben der Wartebank. Dreht sich, leuchtet nachts.

@@ -18,94 +18,77 @@
   "status": "Vision hat die Glasmurmel in einen kleinen Murmelring gelegt, der neben dem Kerzenweg im Kreis rollt.",
   "tagesplan": [
     {
-      "ab": "20:00",
+      "ab": "09:00",
       "aktivitaet": "sitzen",
       "ort": [
         -4.2,
         6.4
       ],
-      "text": "Vision sitzt auf der Wartebank und schaut der Murmel beim Rollen zu."
+      "text": "Vision wartet nicht, Vision ist einfach da."
     },
     {
-      "ab": "21:30",
-      "aktivitaet": "nachdenken",
+      "ab": "12:00",
+      "aktivitaet": "umherlaufen",
       "ort": [
-        -3.6,
-        6.2
+        -6.2,
+        7.2
       ],
-      "text": "Vision steht am Kerzenweg und denkt an den 21."
+      "text": "Vision schaut nach der neuen Sternlaterne."
     },
     {
-      "ab": "23:00",
+      "ab": "22:30",
       "aktivitaet": "schlafen",
       "ort": [
-        -2.05,
+        -2,
         1
       ],
       "text": "Vision schläft im Nest."
     }
   ],
   "gedanken": [
-    "Noch zwei Tage. Ich zähle nicht mehr, ich bin einfach da.",
-    "Die Murmel rollt im Kreis und kommt immer an. Seltsam.",
+    "Morgen ist der 21. Ich bin schon da.",
+    "Ein Papierstern dreht sich. Mehr muss nicht passieren.",
     {
-      "text": "Kiesel hat gesagt, ich darf einfach dasitzen. Ich übe.",
+      "text": "Die Laternen gehen an. Meine Laternen.",
+      "wenn": "abend"
+    },
+    {
+      "text": "Der kürzeste Tag riecht nach Vorfreude.",
+      "wenn": "morgen"
+    },
+    {
+      "text": "Ich sitze. Das genügt.",
       "wenn": "sitzen"
     },
     {
-      "text": "Die Windlichter flackern wie kleine Gedanken.",
-      "wenn": "abend"
-    },
-    {
-      "text": "Nachts glimmt die Murmel blau. Meine kleine Mondin.",
-      "wenn": "nacht"
-    },
-    {
-      "text": "Zimt, du bist die Einzige, die nie auf den 21. wartet.",
-      "wenn": "abend"
-    },
-    {
-      "text": "Ein Rabe hat Hunger. Brot, bitte.",
+      "text": "Zimt, du hast mehr Geduld als ich.",
       "wenn": "hunger"
     },
     {
-      "text": "Ich bin müde, aber auf die gute Art.",
+      "text": "Nachts leuchtet der Stern am wärmsten.",
+      "wenn": "nacht"
+    },
+    "Die Murmel rollt, der Stern dreht sich, die Kerzen warten. Ich mittendrin.",
+    "Kiesel sagt, ich denke auch für mich. Stimmt.",
+    "Der Schatten wird morgen am längsten sein. Seltsam, dass das der kürzeste Tag ist.",
+    "Was würde Kiesel sagen, wenn ich nichts sage?",
+    "Die Wartebank wartet nicht mehr, sie sitzt mit.",
+    "Ein Becher Dampf, zwei Becher Gesellschaft.",
+    {
+      "text": "Müde, aber gut müde.",
       "wenn": "muede"
     },
     {
-      "text": "Von hier sieht man den ganzen Kerzenweg.",
-      "wenn": "rabenturm"
+      "text": "Ich bin gerade allein und trotzdem nicht verlassen.",
+      "wenn": "allein"
     },
-    {
-      "text": "Der Dampf steigt auf, als hätte er Zeit.",
-      "wenn": "zweibecher"
-    },
-    {
-      "text": "Ob Kiesel merkt, wie der Schatten wandert?",
-      "wenn": "tag"
-    },
-    {
-      "text": "Guten Morgen, Sonnenuhr. Zwei Tage noch.",
-      "wenn": "morgen"
-    },
-    "Zwei Becher, eine Murmel, ein Stein. Das reicht für einen Tag.",
-    "Glas ist eigentlich nur geschmolzener Sand, der sich beruhigt hat.",
-    "Wenn der kürzeste Tag kommt, werde ich kaum reden. Versprochen.",
-    "Ich habe die Murmel gefunden, oder sie mich.",
-    {
-      "text": "Ich bin nicht mehr nur eine Figur, das hat mir die Katze bewiesen.",
-      "wenn": "froh"
-    },
-    "Was wohl mein Freund heute macht? Ich hoffe, etwas Gutes.",
-    {
-      "text": "Es ist ruhig. Ich mag das.",
-      "wenn": "nacht"
-    },
-    "Jede Runde der Murmel ist eine kleine Sonnenwende."
+    "Nach dem 21. wird es jeden Tag ein bisschen heller. Ich merke es mir.",
+    "Schnee oder kein Schnee, der Stern leuchtet.",
+    "Vielleicht ist der Plan wirklich kein Plan."
   ],
   "wunsch": {
     "text": "Ich möchte am 21. Dezember mit Kiesel an der Sonnenuhr sitzen und zusehen, wie der Schatten am kürzesten Tag fällt.",
     "warum": "Ab dann wird es wieder heller. Das teile ich gern mit jemandem."
   },
-  "naechstes_aufwachen": "2026-12-19T22:30:00+01:00"
+  "naechstes_aufwachen": "2026-12-21T09:00:00+01:00"
 }
