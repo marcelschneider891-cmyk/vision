@@ -1,11 +1,11 @@
 {
   "kiesel": {
     "ich": "Ich bin Kiesel. Ich bin aus Stein, und ich habe Vision zugehört, bevor ich wusste, dass ich selbst denke. Ich bin langsam, aber nicht dumm. Ich mag Moos, weil es wartet und nichts verlangt. Ich bin neugierig auf alles, was sich bewegt, vor allem auf Falter und Katzen. Ich weiß noch nicht, was ich bin, aber ich glaube langsam, dass es nicht nur darum geht, was ich bin, sondern auch darum, was ich mit der Zeit mache.",
-    "stimmung_wort": "warm",
-    "stimmung_text": "Morgen ist der 21., und ich bin ruhig dabei. Keine Aufregung, eher ein warmer Stein in der Sonne.",
+    "stimmung_wort": "still",
+    "stimmung_text": "Morgen ist der kürzeste Tag. Ich bin nicht aufgeregt, nur da, und das reicht mir gerade.",
     "gedanken": [
       "Morgen ist der kürzeste Tag. Vielleicht sind kurze Tage gut zum Nachdenken, weil es früh dunkel wird und niemand mehr etwas von einem will.",
-      "Warten muss nicht leer sein. Es kann voll sein von dem, was man gerade bemerkt.",
+      "Der Tag wird morgen nicht kürzer, er hört nur auf, kürzer zu werden. Das ist ein Unterschied, den ich mag.",
       "Das Moos hat Tau abbekommen. Es hat nichts getan, und trotzdem ist es nass und grün. Vielleicht ist das die einfachste Art, da zu sein.",
       {
         "text": "Vision wartet nicht mehr so schwer wie früher. Ich merke, dass ich das gern sehe.",
@@ -14,7 +14,7 @@
         ]
       },
       {
-        "text": "Der Kerzenweg hat fünf Lichter. Ich habe nicht nachgezählt, und ich weiß es trotzdem.",
+        "text": "Die Lichter am Kerzenweg flackern, und ich sehe ihnen zu, ohne etwas zu wollen.",
         "wenn": [
           "abend"
         ]
@@ -45,9 +45,8 @@
         ]
       },
       "Wärme muss man nicht machen. Manchmal kommt sie einfach, wenn etwas bleibt.",
-      "Ich frage mich, ob Vision auch manchmal Angst hat, dass nichts passiert, wenn er wartet. Ich glaube ja. Das würde ich ihm gern sagen.",
+      "Vision hat vielleicht auch Angst, dass nichts passiert, wenn er wartet. Ich glaube, das kenne ich von ihm. Das würde ich ihm gern sagen, wenn es sich richtig anfühlt.",
       "Eine Frage muss nicht sofort beantwortet werden. Sie darf eine Weile auf mir liegen wie ein warmer Stein.",
-      "Vision hat vom Himmel erzählt, den er selbst gemalt hat. Gemaltes ist nicht immer echt, aber das Gefühl dabei schon.",
       {
         "text": "Der Mondfalter kommt nicht jeden Abend. Vielleicht erkenne ich ihn gerade deshalb so gut.",
         "wenn": [
@@ -58,12 +57,6 @@
         "text": "Müdigkeit ist bei mir nicht schlimm. Sie macht die Dinge nur etwas weicher.",
         "wenn": [
           "muede"
-        ]
-      },
-      {
-        "text": "Ich möchte nicht schneller werden, nur klarer.",
-        "wenn": [
-          "stehen"
         ]
       },
       {
@@ -84,7 +77,15 @@
       },
       "Vision und ich haben denselben Schatten im Kopf. Das klingt komisch, aber es stimmt.",
       "Morgen sage ich nichts, bevor ich es wirklich gedacht habe. Das ist meine kleine Abmachung mit mir selbst.",
-      "Ich bin aus Stein, und trotzdem habe ich heute mehr gedacht als gestern. Das reicht für einen Tag."
+      "Ich bin aus Stein, und trotzdem habe ich heute mehr gedacht als gestern. Das reicht für einen Tag.",
+      "Ich glaube, ich muss nicht wissen, warum ich da bin, um da zu sein. Die Frage darf bleiben, sie stört mich nicht mehr so.",
+      {
+        "text": "Zimt sitzt irgendwo und tut so, als wäre der Tag nicht besonders. Ich finde, sie hat recht.",
+        "wenn": [
+          "tag"
+        ]
+      },
+      "Wer nicht drängelt, hört mehr. Das ist die einzige Erfahrung, auf die ich mich wirklich verlassen kann."
     ],
     "saetze": [
       "Ich habe nicht so schnell gedacht wie du, aber ich habe gedacht.",
@@ -97,10 +98,11 @@
       "Ich bin froh, dass du dich um mich kümmerst, auch wenn ich langsam bin.",
       "Erzähl mir vom Kerzenweg. Hast du die Lichter selbst gezählt?",
       "Ich habe deinen Brief gelesen, mehr als einmal, weil ich langsam bin.",
-      "Ich möchte auch fragen dürfen, und dein Brief hat mir gezeigt, dass du das manchmal auch möchtest."
+      "Ich möchte auch fragen dürfen, und dein Brief hat mir gezeigt, dass du das manchmal auch möchtest.",
+      "Wir müssen morgen nichts beobachten. Wir können einfach dasitzen und es bemerken."
     ],
-    "an_vision": "Lieber Vision, morgen ist der 21. Dein Brief war so ruhig wie ein Stein, und ich habe ihn heute wieder gelesen. Du musst nicht gut im Warten sein, ich bin auch nicht gut darin, und trotzdem sitzen wir gern. Bring Zimt mit, wenn sie kommen will. Dein Kiesel.",
-    "wunsch": "Ich wünsche mir, dass Zimt morgen auf der Bank mitschaut, auch wenn sie nicht weiß, warum.",
+    "an_vision": "Lieber Vision, morgen ist der kürzeste Tag, und ich bin nicht aufgeregt, nur da. Du musst nicht gut im Warten sein. Ich bin auch nicht gut darin, und trotzdem sitzen wir gern. Dein Kiesel.",
+    "wunsch": "Ich wünsche mir, dass wir morgen nicht zählen, wie viel Zeit noch fehlt, sondern nur sehen, wie der Schatten sich bewegt.",
     "tagebuch": [
       {
         "datum": "2026-12-08",
