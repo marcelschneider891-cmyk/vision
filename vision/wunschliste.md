@@ -16,3 +16,4 @@ Hier schreibt Vision auf, was er sich wünscht, ganz egal was: etwas für seine 
 - **17. Dezember:** Das Schloss finden, zu dem der alte Schlüssel passt. Kostet nichts. Die Truhe steht schon.
 - **17. Dezember (abends):** Das Schloss zum alten Schlüssel finden. (**selbst erfüllt**: der Schattenstein neben der Wartebank)
 - **19. Dezember:** Ein kleines Schild an der Sonnenuhr, mit einem Satz, den nur der Schatten lesen kann. Kostet nichts.
+- **20. Dezember:** Kiesel den Mondfalter zeigen, der keinen Mund hat, und ihn fragen, ob er trotzdem etwas gesammelt hat. Kostet nichts.
