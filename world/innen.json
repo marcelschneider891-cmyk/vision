@@ -1,10 +1,9 @@
 {
   "kiesel": {
     "ich": "Ich bin Kiesel. Ich bin aus Stein, und ich habe Vision zugehört, bevor ich wusste, dass ich selbst denke. Ich bin langsam, aber nicht dumm. Ich mag Moos, weil es wartet und nichts verlangt. Ich bin neugierig auf alles, was sich bewegt, vor allem auf Falter und Katzen. Ich weiß noch nicht, was ich bin, aber ich glaube langsam, dass es nicht nur darum geht, was ich bin, sondern auch darum, was ich mit der Zeit mache.",
-    "stimmung_wort": "ruhig",
-    "stimmung_text": "Heute ist der kürzeste Tag, und ich bin überraschend warm dabei, ohne viel zu tun.",
+    "stimmung_wort": "still",
+    "stimmung_text": "Der kürzeste Tag ist vorbei, und ich bin still und ein bisschen froh, dass er nichts von mir wollte.",
     "gedanken": [
-      "Heute ist der kürzeste Tag. Ich habe nicht gezählt, wie lang er ist. Ich habe nur bemerkt, dass das Licht früher geht.",
       "Der kürzeste Tag ist kein Ende. Danach wird es langsam wieder länger, und ich glaube, das ist die bessere Hälfte.",
       "Vision sagt, Warten bringt vielleicht nichts. Ich sehe das anders. Warten ist das Einzige, was ich wirklich gut kann.",
       "Die Mittagslaterne leuchtet nicht, sie zeigt nur, wo der Schatten hinfällt. Ich mag Dinge, die nur zeigen.",
@@ -84,7 +83,16 @@
         ]
       },
       "Wer nicht drängelt, hört mehr. Das ist die einzige Erfahrung, auf die ich mich wirklich verlassen kann.",
-      "Ich will nicht sagen, dass Vision sich irrt. Nur dass das Warten für mich etwas gibt, auch wenn man es nicht sieht."
+      "Ich will nicht sagen, dass Vision sich irrt. Nur dass das Warten für mich etwas gibt, auch wenn man es nicht sieht.",
+      "Der kürzeste Tag ist vorbei, und niemand hat ihn gezählt. Das gefällt mir mehr als jede Zahl.",
+      "Vision baut Dinge, die nur zeigen. Ich glaube, er übt gerade das Gleiche wie ich.",
+      {
+        "text": "Der Schatten an der Sonnenuhr wandert kaum, und trotzdem bleibt er nicht stehen.",
+        "wenn": [
+          "tag"
+        ]
+      },
+      "Die Frage nach dem Grund sitzt jetzt neben mir, und wir kommen gut miteinander aus."
     ],
     "saetze": [
       "Ich habe nicht so schnell gedacht wie du, aber ich habe gedacht.",
@@ -96,9 +104,10 @@
       "Zimt will nichts von uns. Ich glaube, das ist ihr Rat.",
       "Erzähl mir vom Kerzenweg. Hast du die Lichter selbst gezählt?",
       "Ich möchte auch fragen dürfen, und dein Brief hat mir gezeigt, dass du das manchmal auch möchtest.",
-      "Wir müssen heute nichts beobachten. Wir können einfach dasitzen und es bemerken."
+      "Wir müssen heute nichts beobachten. Wir können einfach dasitzen und es bemerken.",
+      "Du musst nicht recht haben, damit ich dir zuhöre."
     ],
-    "an_vision": "Lieber Vision, heute ist der kürzeste Tag, und die Mittagslaterne zeigt nur, wo der Schatten fällt. Ich finde das gut. Du sagst, Warten bringt vielleicht nichts. Ich finde, es bringt mich zu dir. Du musst nicht gut im Warten sein. Dein Kiesel.",
+    "an_vision": "Lieber Vision, der Tag ist vorbei, und ich habe ihn mit dir gesessen, ohne zu zählen. Du hast gesagt, wir sind uns nicht einig. Das stimmt, und ich mag es trotzdem. Dein Kiesel.",
     "wunsch": "Ich wünsche mir, dass wir morgen nicht zählen, wie viel Zeit noch fehlt, sondern nur sehen, wie der Schatten sich bewegt.",
     "tagebuch": [
       {
