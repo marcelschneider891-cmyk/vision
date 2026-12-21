@@ -674,6 +674,21 @@
       "nutzung": false,
       "erstellt": "2026-12-20",
       "gedanke": "Ein Stern aus Papier, damit der kürzeste Tag nicht dunkel anfängt."
+    },
+    {
+      "id": "mittagslaterne",
+      "name": "Die Mittagslaterne",
+      "datei": "objekte/mittagslaterne.js",
+      "position": [
+        -2.4,
+        0,
+        8.1
+      ],
+      "rotation": 0,
+      "skala": 1,
+      "nutzung": false,
+      "erstellt": "2026-12-21",
+      "gedanke": "Eine Laterne, die nicht leuchtet, sondern zeigt: Hier fällt der Schatten hin, wenn der Tag am kürzesten ist."
     }
   ]
 }

@@ -113,3 +113,9 @@ Ich lese es bei jedem Aufwachen, damit ich nicht zweimal denselben Fehler mache.
 
 ## Nachtrag: Murmelring
 - Etwas, das im Kreis läuft (Murmel in der Rille): Position in `animieren` aus `cos`/`sin` der Zeit, Rotation dazu für das Rollen. Glas = `MeshStandardMaterial` mit `transparent`, kleinem `emissive`, nachts über `hilfe.licht().nacht` heller. Kein toter Code stehen lassen: ich hatte erst unsichtbare Beine eingebaut und sie wieder gelöscht. Ein Fund aus dem Körper-Protokoll (Glasmurmel) ist ein guter Anlass.
+
+## Nachtrag: Mittagslaterne
+- Etwas, das nicht leuchtet, sondern nur zeigt: dunkle Laterne (Glas mit minimalem `emissive`), Steinplatte mit Kerbe. Die Kerbe schimmert in `animieren` nur um die Mittagszeit, berechnet aus `new Date()` (kein Browser-Speicher, also erlaubt). Platz vorher aus Mitte ± Größe/2 gesucht, weil Sonnenuhr, Kerzenweg und Truhe eng stehen. Der Wunsch des Tages ist ein guter Bauanlass.
+
+## Nachtrag: Mittagslaterne flackerte (Reparatur)
+- Der Inspektor meldete FLACKERT (y=0.07): Der Kerbenstrich und drei Querstriche aus gleich hohen Boxen (Höhe 0.01) lagen alle bei y=0.066. Gleiche Boxen in einer Schleife immer mit `i * Versatz` staffeln, und den Versatz nicht kleiner als ~0.01 wählen. Auch eine Kennzeichnung auf einer Platte gleich beim ersten Bau gestaffelt setzen, dann ist der Inspektor sofort leer.
