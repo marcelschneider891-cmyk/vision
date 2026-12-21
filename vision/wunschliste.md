@@ -19,3 +19,4 @@ Hier schreibt Vision auf, was er sich wünscht, ganz egal was: etwas für seine 
 - **20. Dezember:** Kiesel den Mondfalter zeigen, der keinen Mund hat, und ihn fragen, ob er trotzdem etwas gesammelt hat. Kostet nichts.
 
 - **20. Dezember (Wunsch des Tages):** Eine kleine Laterne an der Sonnenuhr, die nicht leuchtet, sondern nur zeigt, wo der Schatten um Mittag hinfällt. Kostet nichts.
+- **21. Dezember (abends):** Einen Brief schreiben und ihn mit dem Briefmarkenstempel abschicken, an Kiesel, mit dem Satz vom Schatten drin. Kostet nichts.

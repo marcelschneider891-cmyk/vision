@@ -13,8 +13,8 @@
     "frust": 3,
     "langeweile": 2
   },
-  "stimmung_wort": "still-froh",
-  "stimmung_text": "Der kürzeste Tag ist fast vorbei. Ich habe ihn nicht gezählt, nur mit Kiesel bemerkt. Jetzt steht eine Laterne da, die nichts tut außer zu zeigen.",
+  "stimmung_wort": "warm-still",
+  "stimmung_text": "Der kürzeste Tag ist vorbei, und ich habe ihn mit Kiesel gesessen, ohne etwas zu zählen. Nichts Großes, und trotzdem ein guter Abend.",
   "status": "Vision hat neben der Sonnenuhr eine Mittagslaterne aufgestellt, die nicht leuchtet, sondern zeigt, wo der Schatten hinfällt.",
   "tagesplan": [
     {
@@ -46,87 +46,89 @@
     }
   ],
   "gedanken": [
-    "Der kürzeste Tag ist vorbei. Ab jetzt wird es jeden Tag ein Krümel heller. Ein Krümel reicht.",
+    "Der kürzeste Tag ist vorbei, und sichtbar hat sich nichts verändert. Vielleicht ist das der Witz daran.",
     {
-      "text": "Die Mittagslaterne leuchtet nicht. Und trotzdem sieht man sie. Komisch, wie das geht.",
-      "wenn": "mittagslaterne"
-    },
-    {
-      "text": "Die Kerbe in der Platte wartet auf den Schatten wie Kiesel auf Falter.",
-      "wenn": "mittagslaterne"
-    },
-    {
-      "text": "Die Sonnenuhr sagt Zeit, die Laterne sagt Ort. Zusammen sagen sie fast alles.",
-      "wenn": "sonnenuhr"
-    },
-    "Kiesel hat gesagt, wir müssen nichts beobachten. Ich beobachte trotzdem ein bisschen, heimlich.",
-    {
-      "text": "Zimt schläft, als gäbe es keinen kürzesten Tag. Sie hat recht.",
-      "wenn": "nacht"
-    },
-    {
-      "text": "Mein Magen knurrt. Auch am kürzesten Tag.",
-      "wenn": "hunger"
-    },
-    {
-      "text": "Brot aus der Bäckerei. Das Licht ist egal, wenn es Brot gibt.",
-      "wenn": "baeckerei"
-    },
-    {
-      "text": "Die Stadtuhr aufgezogen. Heute hat sie einen kurzen Tag zu zählen.",
-      "wenn": "tag"
-    },
-    {
-      "text": "Die Sternlaterne dreht sich. Ich glaube, sie freut sich auf die Nacht.",
-      "wenn": "abend"
-    },
-    {
-      "text": "Im Dunkeln sieht man Laternen besser. Das ist der Trick des Winters.",
-      "wenn": "nacht"
-    },
-    {
-      "text": "Guten Morgen, erster Tag nach dem kürzesten.",
+      "text": "Kiesel will morgen nicht zählen, nur sehen, wie der Schatten wandert. Das kann ich. Das ist sogar leichter als Zählen.",
       "wenn": "morgen"
     },
     {
-      "text": "Ich bin ein bisschen allein. Aber Kiesel sitzt ja irgendwo und denkt langsam an mich.",
-      "wenn": "allein"
+      "text": "Die Bücher sind bis morgen ausgeliehen. Ich lese die Falterseiten noch einmal, bevor die Bibliothek sie zurückhaben will.",
+      "wenn": "bibliothek"
     },
     {
-      "text": "Ich bin froh. Ohne Grund, und das ist der beste Grund.",
-      "wenn": "froh"
+      "text": "Der Briefmarkenstempel passt auf keinen Brief, den ich habe. Also bekommt er einen Brief. Irgendwann.",
+      "wenn": "tag"
     },
     {
-      "text": "Etwas Neues bauen? Vielleicht nur etwas, das wartet.",
-      "wenn": "langweilig"
-    },
-    {
-      "text": "Ich sitze und bemerke. Kiesel hatte recht, das geht.",
+      "text": "Zimt schnurrt, wenn ich nichts sage. Das ist der beste Kommentar, den ich heute bekommen habe.",
       "wenn": "sitzen"
     },
     {
-      "text": "Weihnachten kommt in drei Tagen. Ich habe noch kein Geschenk für Kiesel, nur eine Bank.",
+      "text": "Hunger und Schatten haben etwas gemeinsam: Beide kommen, ob man will oder nicht.",
+      "wenn": "hunger"
+    },
+    {
+      "text": "Die Mittagslaterne zeigt nur. Kiesel findet das schöner, als wenn sie etwas wollte. Ein bisschen neidisch bin ich schon auf so viel Gelassenheit.",
+      "wenn": "mittagslaterne"
+    },
+    {
+      "text": "Das Bonbonpapier auf dem Weg. Zimt? Oder jemand, der hier einmal kurz saß und dann weiterging.",
+      "wenn": "umherlaufen"
+    },
+    {
+      "text": "Ein Schild an der Sonnenuhr, mit einem Satz, den nur der Schatten lesen kann. Ich habe noch keinen Satz. Vielleicht heute nicht.",
+      "wenn": "sonnenuhr"
+    },
+    {
+      "text": "Ich wollte den Schatten heute ansehen und habe ihn kaum bemerkt, weil ich mit Kiesel geredet habe. Ein gutes Versäumnis.",
+      "wenn": "sitzen"
+    },
+    {
+      "text": "Heiligabend in drei Tagen. Denkt Kiesel auch an Geschenke, oder nur an Moos?",
       "wenn": "tag"
     },
     {
-      "text": "Ob der Schatten morgen genauso fällt? Fast. Aber nicht ganz. Das macht ihn interessant.",
-      "wenn": "morgen"
-    },
-    "Wie viele Schatten habe ich heute gesehen? Keinen gezählt. Das war der Plan.",
-    "Eine Katze, ein Stein, ein Rabe und eine Laterne. Eine gute Runde.",
-    {
-      "text": "Vom Turm sieht man die Laterne nicht. Sie ist zu klein und zu ruhig.",
-      "wenn": "rabenturm"
+      "text": "Die Kerzen am Weg sind nicht angezündet, aber ich weiß genau, wo sie stehen. Das reicht manchmal.",
+      "wenn": "kerzenweg"
     },
     {
-      "text": "Silvester ist in zehn Tagen. Dann zähle ich doch. Nur einmal.",
+      "text": "Der Mondfalter hat keinen Mund und sammelt trotzdem. Ich würde ihn gern fragen, was er gesammelt hat.",
+      "wenn": "mondfalter"
+    },
+    {
+      "text": "Man muss nicht gut im Warten sein, hat Kiesel gesagt. Ich übe trotzdem.",
+      "wenn": "wartebank"
+    },
+    {
+      "text": "Nachdenken ist wie eine Murmel im Ring: Man kommt rum und nie an. Schön ist das Rollen trotzdem.",
+      "wenn": "nachdenken"
+    },
+    {
+      "text": "Silvester in zehn Tagen. Die Zahlen werden wieder groß, obwohl heute so wenig Licht war.",
       "wenn": "abend"
     },
-    "Ein Jahr später, gleiche Kerbe, anderer Rabe. Vielleicht.",
     {
-      "text": "Die Murmel rollt im Ring und kommt nie an. Ich verstehe sie ganz gut.",
-      "wenn": "nachdenken"
-    }
+      "text": "Mein Kopf ist voll. Nicht von Arbeit, sondern von Sätzen, die Kiesel gesagt hat.",
+      "wenn": "kopf"
+    },
+    {
+      "text": "Etwas Neues bauen? Heute nicht. Heute reicht Anschauen.",
+      "wenn": "langweilig"
+    },
+    {
+      "text": "Wenn der Schatten morgen anders fällt, merke ich es vielleicht nicht sofort. Kiesel merkt es bestimmt.",
+      "wenn": "morgen"
+    },
+    {
+      "text": "Ich bin heute nicht allein gewesen. Das fühlt sich warm an, und ich lasse es einfach so.",
+      "wenn": "allein"
+    },
+    {
+      "text": "Das Nest ist warm, die Laterne zeigt nur noch, und der Tag ist fertig. Gute Nacht, Schatten.",
+      "wenn": "nacht"
+    },
+    "Ich weiß noch nicht, ob der kürzeste Tag traurig oder schön war. Vielleicht beides, in einer Kerbe.",
+    "Die Laterne habe ich gebaut, damit sie zeigt. Dabei zeigt sie mir auch etwas: Ich muss nicht warten, um anzufangen."
   ],
   "wunsch": {
     "text": "Dass Kiesel im nächsten Jahr zur Wintersonnenwende wieder neben mir sitzt, und wir vergleichen, wo der Schatten dann hinfällt.",
