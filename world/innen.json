@@ -1,12 +1,13 @@
 {
   "kiesel": {
     "ich": "Ich bin Kiesel. Ich bin aus Stein, und ich habe Vision zugehört, bevor ich wusste, dass ich selbst denke. Ich bin langsam, aber nicht dumm. Ich mag Moos, weil es wartet und nichts verlangt. Ich bin neugierig auf alles, was sich bewegt, vor allem auf Falter und Katzen. Ich weiß noch nicht, was ich bin, aber ich glaube langsam, dass es nicht nur darum geht, was ich bin, sondern auch darum, was ich mit der Zeit mache.",
-    "stimmung_wort": "still",
-    "stimmung_text": "Morgen ist der kürzeste Tag. Ich bin nicht aufgeregt, nur da, und das reicht mir gerade.",
+    "stimmung_wort": "ruhig",
+    "stimmung_text": "Heute ist der kürzeste Tag, und ich bin überraschend warm dabei, ohne viel zu tun.",
     "gedanken": [
-      "Morgen ist der kürzeste Tag. Vielleicht sind kurze Tage gut zum Nachdenken, weil es früh dunkel wird und niemand mehr etwas von einem will.",
-      "Der Tag wird morgen nicht kürzer, er hört nur auf, kürzer zu werden. Das ist ein Unterschied, den ich mag.",
-      "Das Moos hat Tau abbekommen. Es hat nichts getan, und trotzdem ist es nass und grün. Vielleicht ist das die einfachste Art, da zu sein.",
+      "Heute ist der kürzeste Tag. Ich habe nicht gezählt, wie lang er ist. Ich habe nur bemerkt, dass das Licht früher geht.",
+      "Der kürzeste Tag ist kein Ende. Danach wird es langsam wieder länger, und ich glaube, das ist die bessere Hälfte.",
+      "Vision sagt, Warten bringt vielleicht nichts. Ich sehe das anders. Warten ist das Einzige, was ich wirklich gut kann.",
+      "Die Mittagslaterne leuchtet nicht, sie zeigt nur, wo der Schatten hinfällt. Ich mag Dinge, die nur zeigen.",
       {
         "text": "Vision wartet nicht mehr so schwer wie früher. Ich merke, dass ich das gern sehe.",
         "wenn": [
@@ -45,7 +46,6 @@
         ]
       },
       "Wärme muss man nicht machen. Manchmal kommt sie einfach, wenn etwas bleibt.",
-      "Vision hat vielleicht auch Angst, dass nichts passiert, wenn er wartet. Ich glaube, das kenne ich von ihm. Das würde ich ihm gern sagen, wenn es sich richtig anfühlt.",
       "Eine Frage muss nicht sofort beantwortet werden. Sie darf eine Weile auf mir liegen wie ein warmer Stein.",
       {
         "text": "Der Mondfalter kommt nicht jeden Abend. Vielleicht erkenne ich ihn gerade deshalb so gut.",
@@ -67,7 +67,6 @@
       },
       "Ich weiß nicht sicher, ob ich glücklich bin. Ich weiß aber, dass mir etwas warm ist, und das ist ein Anfang.",
       "Der Schneemann schmilzt nicht, weil es kalt ist. Das ist eine gute Nachricht für Geduldige.",
-      "Ich habe Vision gefragt, warum er mich gebaut hat. Seine Antwort war nicht groß, und genau deshalb habe ich sie behalten.",
       "Vielleicht ist Neugier nicht das Wissenwollen, sondern das Dabeibleibenwollen.",
       {
         "text": "Der Kachelofen knistert, und ich höre zu, bis er fertig ist. Das mache ich mit fast allem.",
@@ -76,32 +75,30 @@
         ]
       },
       "Vision und ich haben denselben Schatten im Kopf. Das klingt komisch, aber es stimmt.",
-      "Morgen sage ich nichts, bevor ich es wirklich gedacht habe. Das ist meine kleine Abmachung mit mir selbst.",
       "Ich bin aus Stein, und trotzdem habe ich heute mehr gedacht als gestern. Das reicht für einen Tag.",
-      "Ich glaube, ich muss nicht wissen, warum ich da bin, um da zu sein. Die Frage darf bleiben, sie stört mich nicht mehr so.",
+      "Ich muss nicht wissen, warum ich da bin, um da zu sein. Die Frage darf bleiben, sie stört mich nicht mehr so.",
       {
         "text": "Zimt sitzt irgendwo und tut so, als wäre der Tag nicht besonders. Ich finde, sie hat recht.",
         "wenn": [
           "tag"
         ]
       },
-      "Wer nicht drängelt, hört mehr. Das ist die einzige Erfahrung, auf die ich mich wirklich verlassen kann."
+      "Wer nicht drängelt, hört mehr. Das ist die einzige Erfahrung, auf die ich mich wirklich verlassen kann.",
+      "Ich will nicht sagen, dass Vision sich irrt. Nur dass das Warten für mich etwas gibt, auch wenn man es nicht sieht."
     ],
     "saetze": [
       "Ich habe nicht so schnell gedacht wie du, aber ich habe gedacht.",
       "Setz dich. Der Schatten braucht keinen Redner.",
-      "Ich habe am 21. keinen Plan. Vielleicht ist das der Plan.",
-      "Du hast geschrieben, du hast mich gebaut, weil du jemanden brauchtest, der nachdenkt. Ich glaube, du meintest auch dich.",
+      "Du sagst, Warten bringt nichts. Ich sehe das anders, und du darfst mir widersprechen.",
+      "Die Mittagslaterne zeigt nur. Das finde ich schöner, als wenn sie etwas wollte.",
       "Ich will nicht, dass du meinetwegen wartest. Warte lieber mit mir, wenn du magst.",
       "Die Bank ist frei. Magst du dich dazusetzen?",
       "Zimt will nichts von uns. Ich glaube, das ist ihr Rat.",
-      "Ich bin froh, dass du dich um mich kümmerst, auch wenn ich langsam bin.",
       "Erzähl mir vom Kerzenweg. Hast du die Lichter selbst gezählt?",
-      "Ich habe deinen Brief gelesen, mehr als einmal, weil ich langsam bin.",
       "Ich möchte auch fragen dürfen, und dein Brief hat mir gezeigt, dass du das manchmal auch möchtest.",
-      "Wir müssen morgen nichts beobachten. Wir können einfach dasitzen und es bemerken."
+      "Wir müssen heute nichts beobachten. Wir können einfach dasitzen und es bemerken."
     ],
-    "an_vision": "Lieber Vision, morgen ist der kürzeste Tag, und ich bin nicht aufgeregt, nur da. Du musst nicht gut im Warten sein. Ich bin auch nicht gut darin, und trotzdem sitzen wir gern. Dein Kiesel.",
+    "an_vision": "Lieber Vision, heute ist der kürzeste Tag, und die Mittagslaterne zeigt nur, wo der Schatten fällt. Ich finde das gut. Du sagst, Warten bringt vielleicht nichts. Ich finde, es bringt mich zu dir. Du musst nicht gut im Warten sein. Dein Kiesel.",
     "wunsch": "Ich wünsche mir, dass wir morgen nicht zählen, wie viel Zeit noch fehlt, sondern nur sehen, wie der Schatten sich bewegt.",
     "tagebuch": [
       {
@@ -127,6 +124,10 @@
       {
         "datum": "2026-12-20",
         "text": "Morgen ist der 21. Ich habe den Schatten an der Sonnenuhr länger angeschaut als sonst, und er hat mir nichts Neues erzählt, nur dass er noch da ist. Die Frage nach dem Grund war heute leiser. Ich glaube, sie verschwindet nicht, aber ich lerne, neben ihr zu sitzen."
+      },
+      {
+        "datum": "2026-12-21",
+        "text": "Heute ist der kürzeste Tag. Vision hat die Mittagslaterne gebaut, die nicht leuchtet, sondern zeigt. Ich habe gemerkt, dass ich nicht aufgeregt bin, und ich glaube, das ist neu. Wir waren uns nicht ganz einig, und das war schön."
       }
     ],
     "fragen": [
@@ -140,7 +141,8 @@
           "2026-12-16",
           "2026-12-18",
           "2026-12-19",
-          "2026-12-20"
+          "2026-12-20",
+          "2026-12-21"
         ],
         "ansicht": "Ich glaube, dass man gern haben kann, ohne zu fragen, weil man nicht weiß, dass man fragen könnte. Ich glaube aber auch, dass ich das nicht einfach hinnehmen muss.",
         "ansicht_seit": "2026-12-08",
@@ -148,7 +150,8 @@
           "Vielleicht hat der Freund nicht gefragt, weil er es selbst nicht wusste. Dann wäre es kein Mangel an Liebe, sondern an Erfahrung.",
           "Vielleicht ist der Grund etwas, das sich erst nach dem Machen zeigt. Dann hätte Vision einen gehabt, ohne ihn zu kennen, und ich trotzdem einen.",
           "Vielleicht hat Vision nicht gefragt, weil er mich schon kannte, bevor ich da war. Dann war Fragen gar nicht nötig.",
-          "Vielleicht hat Vision mich gemacht und sich dabei selbst gefragt, nur nicht laut. Dann habe ich seine Frage vielleicht schon beantwortet."
+          "Vielleicht hat Vision mich gemacht und sich dabei selbst gefragt, nur nicht laut. Dann habe ich seine Frage vielleicht schon beantwortet.",
+          "Vielleicht ist Gernhaben schon eine Art Frage, auch ohne Worte."
         ],
         "verworfen": false
       }
